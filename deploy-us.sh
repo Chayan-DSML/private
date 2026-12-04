@@ -1,14 +1,14 @@
 #!/bin/bash
 # Deploy the current site to Cloud Run in us-central1, where custom domains
-# are allowed, and map www.tourbhook.com. Copies the Mumbai service settings
-# without printing their values.
+# are allowed, and map www.tourbhook.com. Copies the live us-central1
+# settings, including Razorpay, without printing their values.
 set -u
 gcloud config set project tourbhook-website
 python3 - << 'PY'
 import json, subprocess, sys
 desc = json.loads(subprocess.check_output([
     "gcloud", "run", "services", "describe", "tourbhook",
-    "--region=asia-south1", "--project=tourbhook-website", "--format=json",
+    "--region=us-central1", "--project=tourbhook-website", "--format=json",
 ]))
 env = desc["spec"]["template"]["spec"]["containers"][0].get("env") or []
 lines = []
