@@ -34,6 +34,7 @@ import {
   Newspaper,
   ExternalLink,
   Gift,
+  Coins,
 } from "lucide-react";
 import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
@@ -50,7 +51,8 @@ type Page =
   | "ceo"
   | "faqs"
   | "pulse"
-  | "seed";
+  | "seed"
+  | "miles";
 
 const OFFICE_MAILTO = "mailto:info@tourbhook.com";
 
@@ -97,6 +99,7 @@ const PATH_PAGES: Partial<Record<Page, string>> = {
   faqs: "/faqs",
   pulse: "/pulsebhook",
   seed: "/seedbhook",
+  miles: "/milesbhook",
 };
 
 const QUERY_PAGES: Page[] = [
@@ -240,7 +243,7 @@ const PULSE_ARTICLES: PulseArticle[] = [
   },
   {
     slug: "jaipur-vision",
-    date: "November 2026",
+    date: "28 October 2026",
     title: "A Founder’s Vision for Simpler Budget Travel",
     image: "/pulse/chayan-agarwal.jpg",
     imageAlt: "Chayan Agarwal standing in front of the TourBhook sign",
@@ -331,8 +334,8 @@ function formatInr(amount: number) {
 
 function clampSeedAmount(value: number) {
   if (!Number.isFinite(value)) return SEED_MIN;
-  const stepped = Math.round(value / 100) * 100;
-  return Math.min(SEED_MAX, Math.max(SEED_MIN, stepped));
+  const rupees = Math.round(value);
+  return Math.min(SEED_MAX, Math.max(SEED_MIN, rupees));
 }
 
 function sliderFromAmount(amount: number) {
@@ -930,6 +933,12 @@ export default function App() {
               seedBhook
             </button>
             <button
+              onClick={() => navigateTo("miles")}
+              className={`transition-colors hover:text-slate-900 ${currentPage === "miles" ? "font-semibold text-slate-900" : ""}`}
+            >
+              milesBhook
+            </button>
+            <button
               onClick={() => navigateTo("crewbhook")}
               className={`transition-colors hover:text-slate-900 ${currentPage === "crewbhook" || currentPage === "careers" || currentPage === "job-detail" ? "font-semibold text-slate-900" : ""}`}
             >
@@ -986,6 +995,12 @@ export default function App() {
                 className={`text-left font-medium ${currentPage === "seed" ? "text-teal-600" : "text-slate-600"}`}
               >
                 seedBhook
+              </button>
+              <button
+                onClick={() => navigateTo("miles")}
+                className={`text-left font-medium ${currentPage === "miles" ? "text-teal-600" : "text-slate-600"}`}
+              >
+                milesBhook
               </button>
               <button
                 onClick={() => navigateTo("home", "services")}
@@ -3953,7 +3968,87 @@ export default function App() {
           </div>
         )}
 
-        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed"].includes(currentPage) && (
+        {currentPage === "miles" && (
+          <div className="animate-in fade-in duration-500">
+            <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 px-6 py-20 text-white">
+              <div className="mx-auto max-w-3xl text-center">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-teal-300">
+                  <Coins className="h-3.5 w-3.5" /> milesBhook
+                </div>
+                <h1 className="mb-4 text-4xl font-bold md:text-6xl">Invite travellers. Collect coins.</h1>
+                <p className="text-lg text-slate-300">
+                  Share your referral code. When a new user pays for a TourBhook subscription in the mobile app, coins are added to your collection.
+                </p>
+              </div>
+            </div>
+            <div className="mx-auto max-w-6xl px-6 py-16">
+              <div className="mb-12 grid gap-4 md:grid-cols-3">
+                {[
+                  ["1", "Share your code", "A new user joins TourBhook with your referral code."],
+                  ["2", "They subscribe in the app", "The subscription is purchased only through the TourBhook mobile app."],
+                  ["3", "You collect coins", "Monthly adds 10 coins. Yearly adds 100 coins."],
+                ].map(([step, title, body]) => (
+                  <div key={step} className="rounded-2xl border border-slate-200 bg-white p-6">
+                    <div className="mb-2 text-xs font-bold uppercase tracking-widest text-teal-600">Step {step}</div>
+                    <h2 className="mb-2 text-lg font-bold text-slate-900">{title}</h2>
+                    <p className="text-sm leading-relaxed text-slate-500">{body}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="rounded-3xl border border-slate-200 bg-white p-8">
+                  <h2 className="mb-2 text-2xl font-bold text-slate-900">Coins for each paid plan</h2>
+                  <p className="mb-6 text-slate-500">
+                    Coins go to the person whose referral code the new user used. The new user must complete the payment.
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-2xl bg-slate-50 p-5">
+                      <div className="text-xs font-bold uppercase tracking-widest text-teal-600">Monthly</div>
+                      <div className="mt-2 text-4xl font-bold text-slate-900">10</div>
+                      <p className="mt-2 text-sm text-slate-500">coins when they pay for the monthly subscription</p>
+                    </div>
+                    <div className="rounded-2xl bg-slate-50 p-5">
+                      <div className="text-xs font-bold uppercase tracking-widest text-teal-600">Yearly</div>
+                      <div className="mt-2 text-4xl font-bold text-slate-900">100</div>
+                      <p className="mt-2 text-sm text-slate-500">coins when they pay for the yearly plan</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-3xl border border-slate-200 bg-white p-8">
+                  <h2 className="mb-2 text-2xl font-bold text-slate-900">Trips your collection can win</h2>
+                  <p className="mb-6 text-slate-500">
+                    The trips are based on the total coins in your collection.
+                  </p>
+                  <div className="space-y-4">
+                    <div className="rounded-2xl border border-slate-200 p-5">
+                      <div className="text-xs font-bold uppercase tracking-widest text-teal-600">5,00,000 coins</div>
+                      <p className="mt-2 font-bold text-slate-900">A free trip anywhere in India</p>
+                    </div>
+                    <div className="rounded-2xl border border-slate-200 p-5">
+                      <div className="text-xs font-bold uppercase tracking-widest text-teal-600">10,00,000 coins</div>
+                      <p className="mt-2 font-bold text-slate-900">An international trip to one South Asian country</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-8 rounded-3xl bg-slate-900 px-8 py-10 text-white">
+                <h2 className="text-2xl font-bold">Subscriptions are in the app</h2>
+                <p className="mt-3 max-w-2xl text-slate-300">
+                  A monthly or yearly subscription has to be purchased through the TourBhook mobile app. A referral code on its own does not add coins. Coins are added after that in-app payment.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => navigateTo("home", "waitlist")}
+                  className="mt-6 rounded-full bg-[#00d2eb] px-6 py-3 font-bold text-slate-900 transition hover:bg-[#7ae7f5]"
+                >
+                  Get your referral code
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles"].includes(currentPage) && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center animate-in fade-in duration-500">
             <div className="mb-6 text-7xl">🗺️</div>
             <h1 className="mb-3 text-4xl font-bold text-slate-900">Page not found</h1>
@@ -4012,7 +4107,7 @@ export default function App() {
               <h4 className="mb-4 font-bold text-slate-900">
                 Company
               </h4>
-              <ul className="grid grid-flow-col grid-rows-4 gap-x-8 gap-y-2 text-left text-sm text-slate-500">
+              <ul className="grid grid-flow-col grid-rows-5 gap-x-8 gap-y-2 text-left text-sm text-slate-500">
                 <li>
                   <button
                     onClick={() => navigateTo("about")}
@@ -4035,6 +4130,14 @@ export default function App() {
                     className="hover:text-teal-600"
                   >
                     seedBhook
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => navigateTo("miles")}
+                    className="hover:text-teal-600"
+                  >
+                    milesBhook
                   </button>
                 </li>
                 <li>

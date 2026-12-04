@@ -734,7 +734,7 @@ export function createApp(pool, uploadDir) {
     ["/delete-account", "/delete-account/"],
     sendLegalPage("delete-account/index.html"),
   );
-  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/"], (req, res, next) => {
+  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/"], (req, res, next) => {
     const home = path.join(distDir, "index.html");
     if (!fs.existsSync(home)) return next();
     res.setHeader("Cache-Control", "public, max-age=0");
