@@ -1,0 +1,43 @@
+#!/bin/bash
+# Deploy the current site to Cloud Run in us-central1, where custom domains
+# are allowed, and map www.tourbhook.com. Copies the Mumbai service settings
+# without printing their values.
+set -u
+gcloud config set project tourbhook-website
+python3 - << 'PY'
+import json, subprocess, sys
+desc = json.loads(subprocess.check_output([
+    "gcloud", "run", "services", "describe", "tourbhook",
+    "--region=asia-south1", "--project=tourbhook-website", "--format=json",
+]))
+env = desc["spec"]["template"]["spec"]["containers"][0].get("env") or []
+lines = []
+names = []
+for item in env:
+    if "value" not in item:
+        print("Cannot copy " + item.get("name", ""))
+        sys.exit(1)
+    names.append(item["name"])
+    lines.append(item["name"] + ": " + json.dumps(item["value"]))
+open("/tmp/env.yaml", "w").write("\n".join(lines) + "\n")
+print("Copied setting names: " + ", ".join(names))
+PY
+cd "$HOME/tourbhook-site" || exit 1
+gcloud run deploy tourbhook \
+  --source . \
+  --region=us-central1 \
+  --project=tourbhook-website \
+  --env-vars-file=/tmp/env.yaml \
+  --add-cloudsql-instances=tourbhook-website:us-central1:tourbhook-db \
+  --allow-unauthenticated \
+  --quiet
+rm -f /tmp/env.yaml
+echo DEPLOY_US_FINISHED
+echo "=== domain mappings in us-central1 ==="
+gcloud beta run domain-mappings list --region=us-central1 --project=tourbhook-website
+gcloud beta run domain-mappings create \
+  --service=tourbhook \
+  --domain=www.tourbhook.com \
+  --region=us-central1 \
+  --project=tourbhook-website
+echo MAP_FINISHED
