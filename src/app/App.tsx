@@ -646,6 +646,7 @@ export default function App() {
         ? `${pulseArticle.title} | pulseBhook`
         : "pulseBhook | TourBhook by PRAMAHAR",
       seed: "seedBhook | TourBhook by PRAMAHAR",
+      miles: "milesBhook | TourBhook by PRAMAHAR",
     };
     document.title = titles[currentPage] ?? "TourBhook by PRAMAHAR";
     const link = document.querySelector('link[rel="canonical"]');

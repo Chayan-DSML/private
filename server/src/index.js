@@ -13,6 +13,7 @@ import { sendCeoOfficeNote } from "./ceoMail.js";
 import { deleteResume, isCloudResume, openResume, saveResume } from "./resumes.js";
 import { joinWaitlist, readLocation } from "./waitlist.js";
 import { scheduleSheetSync } from "./sheetSync.js";
+import { applyCrawlTemplate } from "./crawlHtml.js";
 import {
   createRazorpayOrder,
   verifyPaymentSignature,
@@ -147,6 +148,10 @@ export function createApp(pool, uploadDir) {
     }),
   );
   app.use(compression({ threshold: 1024 }));
+  app.use((_req, res, next) => {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000");
+    next();
+  });
   app.use((req, res, next) => {
     const host = req.hostname;
     if (
@@ -739,19 +744,44 @@ export function createApp(pool, uploadDir) {
     ["/delete-account", "/delete-account/"],
     sendLegalPage("delete-account/index.html"),
   );
-  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/"], (req, res, next) => {
+  const publicDir = path.resolve(serverRoot, "../public");
+  const llmsPath = () => {
+    const built = path.join(distDir, "llms.txt");
+    if (fs.existsSync(built)) return built;
+    const source = path.join(publicDir, "llms.txt");
+    return fs.existsSync(source) ? source : "";
+  };
+  let appTemplate = { mtimeMs: 0, html: "" };
+  const readAppTemplate = () => {
     const home = path.join(distDir, "index.html");
-    if (!fs.existsSync(home)) return next();
+    if (!fs.existsSync(home)) return "";
+    const stat = fs.statSync(home);
+    if (stat.mtimeMs !== appTemplate.mtimeMs) {
+      appTemplate = { mtimeMs: stat.mtimeMs, html: fs.readFileSync(home, "utf8") };
+    }
+    return appTemplate.html;
+  };
+  const sendAppHtml = (req, res, next) => {
+    const template = readAppTemplate();
+    if (!template) return next();
     res.setHeader("Cache-Control", "public, max-age=0");
     res.type("html");
-    return res.sendFile(home);
+    return res.send(applyCrawlTemplate(template, req.path));
+  };
+  app.get(["/llms.txt", "/llms.txt/"], (req, res, next) => {
+    const file = llmsPath();
+    if (!file) return next();
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.type("text/plain; charset=utf-8");
+    return res.sendFile(file);
   });
+  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/"], sendAppHtml);
 
   if (fs.existsSync(path.join(distDir, "index.html"))) {
     app.use(express.static(distDir));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api")) return next();
-      res.sendFile(path.join(distDir, "index.html"));
+      return sendAppHtml(req, res, next);
     });
   }
 
