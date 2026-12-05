@@ -212,6 +212,7 @@ export function createApp(pool, uploadDir) {
         "UPDATE feature_votes SET votes = votes + 1 WHERE feature_id = ?",
         [id],
       );
+      scheduleSheetSync(pool);
       const rows = await query(
         pool,
         "SELECT votes FROM feature_votes WHERE feature_id = ?",
@@ -245,6 +246,7 @@ export function createApp(pool, uploadDir) {
         "UPDATE pulse_reads SET read_count = read_count + 1 WHERE slug = ?",
         [slug],
       );
+      scheduleSheetSync(pool);
       const rows = await query(
         pool,
         "SELECT read_count FROM pulse_reads WHERE slug = ?",
@@ -349,6 +351,7 @@ export function createApp(pool, uploadDir) {
          WHERE id = ? AND razorpay_order_id = ?`,
         [paymentId, pledgeId, orderId],
       );
+      scheduleSheetSync(pool);
       return res.json({ ok: true, amount: pledge.amount_inr });
     } catch (error) {
       return next(error);
@@ -406,7 +409,6 @@ export function createApp(pool, uploadDir) {
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [id, name || null, email, topic || null, message, location.latitude, location.longitude],
       );
-      scheduleSheetSync(pool);
       try {
         await sendCeoOfficeNote({ id, name, email, topic, message });
         await query(
@@ -417,6 +419,7 @@ export function createApp(pool, uploadDir) {
       } catch (mailError) {
         console.error("CEO office email was not sent:", mailError.message);
       }
+      scheduleSheetSync(pool);
       return res.status(201).json({ ok: true });
     } catch (error) {
       return next(error);
@@ -441,6 +444,7 @@ export function createApp(pool, uploadDir) {
          VALUES (?, ?, ?, ?, ?)`,
         [crypto.randomUUID(), email, name || null, phone || null, details || null],
       );
+      scheduleSheetSync(pool);
       return res.status(201).json({ ok: true });
     } catch (error) {
       return next(error);
@@ -484,6 +488,7 @@ export function createApp(pool, uploadDir) {
         "INSERT INTO feature_ideas (id, body) VALUES (?, ?)",
         [id, body],
       );
+      scheduleSheetSync(pool);
       return res.status(201).json({ ok: true, id });
     } catch (error) {
       return next(error);

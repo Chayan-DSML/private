@@ -29,6 +29,9 @@ gcloud run deploy tourbhook \
   --project=tourbhook-website \
   --env-vars-file=/tmp/env.yaml \
   --add-cloudsql-instances=tourbhook-website:us-central1:tourbhook-db \
+  --memory=2Gi \
+  --cpu=1 \
+  --no-cpu-throttling \
   --allow-unauthenticated \
   --quiet
 rm -f /tmp/env.yaml
