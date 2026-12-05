@@ -352,6 +352,38 @@ function amountFromSlider(position: number) {
   return clampSeedAmount(value);
 }
 
+const STORE_EMAIL_ERROR =
+  "Use a Gmail, Google Workspace, or iCloud address. It has to be one you can sign in with on Google Play or the App Store.";
+
+const STORE_ALLOWED = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "google.com",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+]);
+
+const STORE_BLOCKED = [
+  "yahoo.com", "yahoo.co.in", "yahoo.in", "yahoo.co.uk", "yahoo.ca", "yahoo.com.au", "yahoo.co.jp", "yahoo.fr", "yahoo.de", "yahoo.es", "yahoo.it", "yahoo.com.br", "yahoo.com.mx", "yahoo.com.sg", "yahoo.com.hk",
+  "ymail.com", "rocketmail.com", "rediffmail.com", "rediff.com",
+  "hotmail.com", "hotmail.co.uk", "hotmail.co.in", "hotmail.fr",
+  "outlook.com", "outlook.in", "outlook.co.in", "live.com", "live.in", "live.co.uk", "msn.com",
+  "aol.com", "aim.com", "proton.me", "protonmail.com", "pm.me",
+  "gmx.com", "gmx.net", "gmx.de", "mail.com", "email.com", "inbox.com",
+  "yandex.com", "yandex.ru", "zoho.com", "fastmail.com", "fastmail.fm",
+  "tutanota.com", "tuta.com", "mail.ru", "bk.ru", "list.ru", "inbox.ru",
+  "qq.com", "163.com", "126.com", "yeah.net", "naver.com", "daum.net", "hanmail.net",
+  "gawab.com", "indiatimes.com", "sify.com",
+];
+
+function waitlistStoreEmailError(email: string) {
+  const domain = email.trim().toLowerCase().split("@").pop()?.replace(/\.$/, "") || "";
+  if (STORE_ALLOWED.has(domain) || domain === "appleid.com" || domain.endsWith(".appleid.com")) return "";
+  const blocked = STORE_BLOCKED.some((suffix) => domain === suffix || domain.endsWith(`.${suffix}`));
+  return blocked ? STORE_EMAIL_ERROR : "";
+}
+
 function requestDeviceLocation() {
   return new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -653,6 +685,11 @@ export default function App() {
       setGateError("Enter a valid email address");
       return;
     }
+    const storeError = waitlistStoreEmailError(email);
+    if (storeError) {
+      setGateError(storeError);
+      return;
+    }
     if (!gateLocation) {
       setGateError("Location access is required. Allow location to open the site.");
       return;
@@ -685,6 +722,11 @@ export default function App() {
   const handleWaitlistSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const email = String(new FormData(e.currentTarget).get("email") || "");
+    const storeError = waitlistStoreEmailError(email);
+    if (storeError) {
+      setWaitlistError(storeError);
+      return;
+    }
     setWaitlistError("");
     setWaitlistPending(true);
     try {
@@ -1685,7 +1727,7 @@ export default function App() {
                         <input
                           type="email"
                           name="email"
-                          placeholder="Email address"
+                          placeholder="Gmail, Workspace, or iCloud"
                           className="flex-grow rounded-xl border border-slate-200 bg-gray-50 px-6 py-4 focus:outline-none focus:ring-2 focus:ring-teal-500"
                           required
                         />
@@ -1697,6 +1739,9 @@ export default function App() {
                           {waitlistPending ? "Joining..." : "Join Now"}
                         </button>
                       </div>
+                      <p className="text-sm text-slate-500">
+                        Use the Gmail, Google Workspace, or iCloud address you sign in with on Google Play or the App Store.
+                      </p>
                       {waitlistError ? (
                         <p className="text-sm text-red-600">{waitlistError}</p>
                       ) : null}
@@ -4254,7 +4299,7 @@ export default function App() {
               Enter your email to view TourBhook
             </h2>
             <p className="mb-6 text-sm text-slate-500">
-              This link was shared with you. Allow location, add your email, then the site opens.
+              This link was shared with you. Allow location, add the Gmail, Google Workspace, or iCloud address you use for Google Play or the App Store, then the site opens.
             </p>
             <p className={`mb-4 text-sm ${gateLocation ? "text-teal-700" : "text-slate-600"}`}>
               {gateLocation
@@ -4280,7 +4325,7 @@ export default function App() {
               autoFocus
               value={gateEmail}
               onChange={(e) => setGateEmail(e.target.value)}
-              placeholder="you@email.com"
+              placeholder="Gmail, Workspace, or iCloud"
               className="mb-4 w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-teal-500"
             />
             {gateError ? <p className="mb-4 text-sm text-red-600">{gateError}</p> : null}

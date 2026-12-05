@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { REFERRAL_CODE, randomReferralCode } from "./codes.js";
 import { query } from "./db.js";
+import { storeLoginEmailError } from "./storeEmail.js";
 
 function signupBody(row, count, alreadyJoined) {
   return {
@@ -65,6 +66,11 @@ export async function joinWaitlist(pool, email, rawCode, location = null) {
         true,
       ),
     };
+  }
+
+  const storeError = await storeLoginEmailError(email);
+  if (storeError) {
+    return { status: 400, body: { error: storeError } };
   }
 
   const incoming = String(rawCode || "").trim().toLowerCase();

@@ -87,7 +87,7 @@ test("waitlist signup is stored and hidden without a JWT", async () => {
   const created = await fetch(`${base}/api/waitlist`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "Early-Access@Example.com", latitude: 12.97, longitude: 77.59 }),
+    body: JSON.stringify({ email: "Early-Access.Tourbhook@gmail.com", latitude: 12.97, longitude: 77.59 }),
   });
   assert.equal(created.status, 201);
   const createdBody = await created.json();
@@ -100,7 +100,7 @@ test("waitlist signup is stored and hidden without a JWT", async () => {
   const again = await fetch(`${base}/api/waitlist`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: "early-access@example.com" }),
+    body: JSON.stringify({ email: "early-access.tourbhook@gmail.com" }),
   });
   assert.equal(again.status, 201);
   const againBody = await again.json();
@@ -117,7 +117,7 @@ test("waitlist signup is stored and hidden without a JWT", async () => {
   assert.equal(opened.status, 200);
   const body = await opened.json();
   assert.equal(body.items.length, 1);
-  assert.equal(body.items[0].email, "early-access@example.com");
+  assert.equal(body.items[0].email, "early-access.tourbhook@gmail.com");
   assert.equal(body.items[0].referral_code, createdBody.referralCode);
   assert.equal(Number(body.items[0].referral_count), 0);
 });
@@ -135,7 +135,7 @@ test("referral codes are unique and counted for the referrer", async () => {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email: "nolocation@example.com",
+      email: "nolocation.tourbhook@gmail.com",
       referralCode: referrerBody.referralCode,
     }),
   });
@@ -145,7 +145,7 @@ test("referral codes are unique and counted for the referrer", async () => {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email: "friend@example.com",
+      email: "friend.tourbhook@gmail.com",
       referralCode: referrerBody.referralCode,
       latitude: 12.9012,
       longitude: 77.5854,
@@ -160,7 +160,7 @@ test("referral codes are unique and counted for the referrer", async () => {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email: "friend@example.com",
+      email: "friend.tourbhook@gmail.com",
       referralCode: referrerBody.referralCode,
     }),
   });
