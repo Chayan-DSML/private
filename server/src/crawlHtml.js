@@ -1,0 +1,140 @@
+const SITE = "https://www.tourbhook.com";
+
+const PAGES = [
+  {
+    path: "/",
+    title: "TourBhook by PRAMAHAR",
+    description:
+      "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
+    body: `
+      <h1>TourBhook: The Smart Way to Explore the World</h1>
+      <p>TourBhook is an AI travel planner from Pramahar Technologies. It builds route-aware itineraries so a day in a new city stays in order, instead of jumping across town between disconnected stops.</p>
+      <p>Booking sites sell flights, hotels, and tickets. TourBhook starts after the booking. It groups nearby places into walking clusters, accounts for transit time and opening hours, and keeps the day from backtracking. Travelers set a destination, a duration, and a pace. The plan can then be saved, edited, or cloned from a curator and adjusted to new dates.</p>
+      <p>Recommendations prefer places rated 4.5 stars or higher. Review notes are summarized so the useful points are easy to scan. When a day runs long, the plan can suggest a break at a nearby cafe or restaurant. Packing notes follow the weather and the activities on the itinerary.</p>
+      <p>Finally, the wait is over. The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly, and the waitlist on this page continues for iOS. Visitors join that waitlist with the email they use on Google Play or the App Store. TourBhook does not replace a booking checkout, a receipt inbox, offline map downloads, or group expense splitting. Those jobs stay with the tools built for them. This website is the public home of the product. The same page has the frequently asked questions, and pulseBhook carries the official notes from the company.</p>
+      <p>seedBhook is the public seed. A contribution is any whole-rupee amount from 100 rupees to 10,00,000 rupees, paid on this site, and it is non-refundable. The published goal is 1 crore rupees. milesBhook explains referral coins. A monthly subscription bought in the mobile app adds 10 coins, and a yearly subscription adds 100 coins. A collection of 5,00,000 coins is a free trip in India. A collection of 10,00,000 coins is an international trip to one South Asian country. A referral code on its own does not add coins.</p>
+      <p>Pramahar Technologies also publishes the privacy policy and the account deletion steps here. The privacy policy describes the data the app and the website collect, including location when a feature needs it and the person allows it. Account deletion can be requested from the site without signing in. The same pages list how to reach the company.</p>
+    `,
+  },
+  {
+    path: "/faqs",
+    title: "FAQs | TourBhook by PRAMAHAR",
+    description:
+      "How TourBhook differs from booking sites, inbox organizers, and do-it-yourself map planners.",
+    body: `
+      <h1>What TourBhook is built to do</h1>
+      <p>TourBhook is not another booking engine or a static travel log. It is built for visual, route-optimized travel planning: what to do on the ground, in an order that does not waste the day. These answers explain how that differs from booking sites, inbox organizers, and do-it-yourself map planners.</p>
+      <h2>What makes TourBhook different from traditional travel booking sites like MakeMyTrip or Booking.com?</h2>
+      <p>Booking platforms focus on transactions: selling flight tickets, hotel rooms, or bus passes. Once a booking is confirmed, they do not help you figure out what to do hour by hour on the ground. TourBhook is built for post-booking execution. It handles spatial route optimization, laptop-friendly spot discovery, and cafe mapping so you do not waste time figuring out where to go next.</p>
+      <h2>How is TourBhook different from inbox organizers like TripIt?</h2>
+      <p>Organizers like TripIt scan confirmation emails to build a chronological master timeline. That is useful as a digital filing cabinet, and it requires you to already know every place you plan to visit. TourBhook actively builds the itinerary, recommending micro-spots, hidden local gems, and an optimal daily flow based on style, pacing, and budget.</p>
+      <h2>Why use TourBhook instead of DIY map planners like Wanderlog?</h2>
+      <p>Manual planners like Wanderlog place a map beside a document, and you still search, drag, drop, and check whether the day makes geographical sense. TourBhook automates that spatial logic. It groups spots into walking clusters, adjusts for transit time and opening hours, and prevents daily backtracking.</p>
+      <h2>How does TourBhook's routing engine differ from standard mapping tools?</h2>
+      <p>Standard mapping apps and generic itineraries are often linear and ignore the optimal travel path, which leads to long transit times. TourBhook uses a routing engine that factors in geographical distance, traffic models, and sequence logic to generate a more efficient daily route.</p>
+      <h2>How does TourBhook handle overwhelming, noisy online reviews?</h2>
+      <p>Instead of asking you to read hundreds of fragmented comments, TourBhook uses an AI review summarization engine. It distills community feedback into a short summary of the key pros and cons. Places with an average rating of 4.5 stars or higher are weighted and prioritized.</p>
+      <h2>What happens when my day changes or I need a break?</h2>
+      <p>Unlike a static PDF or a rigid spreadsheet, the plan builds in decision points. After a set number of activities, it suggests a break and routes you to a nearby top-rated cafe or restaurant, using the same 4.5-star priority.</p>
+      <h2>Can I copy or clone itineraries built by other travelers?</h2>
+      <p>Yes. TourBhook has a one-click clone and customize flow. You can take a verified itinerary from a local curator or a digital nomad and adapt it to your dates, budget, and preferences. Booking checkout, receipt filing, offline map downloads, and group expense splitting stay outside this job.</p>
+    `,
+  },
+  {
+    path: "/pulsebhook",
+    title: "pulseBhook | TourBhook by PRAMAHAR",
+    description: "Official notes from TourBhook: news, launches, and stories.",
+    body: `
+      <h1>News, launches, and stories</h1>
+      <p>pulseBhook is the official notes page for TourBhook, a product of Pramahar Technologies. The stories are written for readers who want the company in its own words: what the product is for, where the idea came from, and what the team is building next. This page is the index. Each story opens on its own address under pulseBhook.</p>
+      <h2>How TourBhook Is Building A Budget-First TravelTech Ecosystem For Indian Travellers</h2>
+      <p>Published on 27 November 2026. The note describes TourBhook as an Indian travel-tech startup founded by Chayan Agarwal. Booking sites have made tickets and rooms easier to buy, and travelers still switch between maps, blogs, and communities to decide where to go and what a trip will cost. The piece covers budget-first planning, SocialBhook for travel discovery, and a review ecosystem meant to favor genuine experiences over paid promotions. It traces the idea to a February 2025 Jaipur trip planned around a 5,000 rupee budget, and it places the product under Pramahar.</p>
+      <h2>A Founder's Vision for Simpler Budget Travel</h2>
+      <p>Published on 28 October 2026. The story starts from that same Jaipur week and the friction of piecing an affordable trip together from many sources. Chayan Agarwal began working on the TourBhook concept in November 2025. TourBhook is the name travelers see. PRAMAHAR is the parent company. The first release is described as a practical foundation, with later capabilities guided by what travelers actually need.</p>
+      <p>Both notes are the company's own account. They are not a press kit and they are not a booking page. Reporters who need facts about the company can use the Press and Media page. Readers who want the product can join the waitlist from the home page.</p>
+    `,
+  },
+  {
+    path: "/seedbhook",
+    title: "seedBhook | TourBhook by PRAMAHAR",
+    description:
+      "The TourBhook seed: a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal.",
+    body: `
+      <h1>Help us raise ₹1 crore.</h1>
+      <p>seedBhook is how a visitor can fund TourBhook in a portion they choose. The amount is any whole number of rupees from 100 to 10,00,000. An amount such as 1,399 stays 1,399. It is not rounded to the nearest hundred. Every contribution is non-refundable. The published goal is 1 crore rupees, and the page shows the total received against that goal.</p>
+      <h2>How a contribution works</h2>
+      <p>First, choose the portion. Second, pay on this website. The payment is handled by Razorpay, and the charge is in Indian rupees. Third, the total on the page grows with the payments that are confirmed, until the goal is reached. A contribution is not a purchase of a trip, a subscription, or equity that this page promises. It is a non-refundable seed contribution to the product.</p>
+      <p>The form asks for a name, an email, the amount, and optional notes. Location access is required to submit, the same way the other public forms on this site work. The waitlist email rule does not apply here. A seed contribution can use any valid email address. Nothing on this page adds referral coins. Coins are described on milesBhook and are tied to a subscription paid inside the mobile app. The counter on the page is the sum of confirmed contributions, and it stops at the published goal.</p>
+      <p>TourBhook is built by Pramahar Technologies. The seed page is only the funding counter and the payment form. Product questions belong on the FAQ page, and company notes belong on pulseBhook.</p>
+    `,
+  },
+  {
+    path: "/milesbhook",
+    title: "milesBhook | TourBhook by PRAMAHAR",
+    description:
+      "Referral coins for TourBhook: 10 coins for a monthly app subscription and 100 coins for a yearly one.",
+    body: `
+      <h1>Invite travellers. Collect coins.</h1>
+      <p>milesBhook is the referral coin page for TourBhook. You share a referral code. When a new user pays for a TourBhook subscription in the mobile app, coins are added to your collection. The new user has to complete that payment. A code on its own does not add coins, and the subscription cannot be bought on this website.</p>
+      <h2>Coins for each paid plan</h2>
+      <p>A monthly subscription adds 10 coins. A yearly subscription adds 100 coins. The coins go to the person whose referral code the new user used. The count is the total in that collection, not a separate balance for each friend.</p>
+      <h2>Trips the collection can reach</h2>
+      <p>At 5,00,000 coins, the collection is a free trip anywhere in India. At 10,00,000 coins, the collection is an international trip to one South Asian country. Those trips are based on the total coins collected from paid app subscriptions.</p>
+      <p>The code itself comes from the waitlist. Join with the Gmail, Google Workspace, or iCloud address you can sign in with on Google Play or the App Store. That rule is only for the waitlist. milesBhook does not take a subscription payment, and it does not ask for an address of its own. Read the coin rules here, then get the code from the home page. The three steps on the page are sharing the code, the new user subscribing in the app, and the coins landing in the collection after that payment. Monthly and yearly are the only two plans that add coins.</p>
+    `,
+  },
+];
+
+export function crawlPageForPath(pathname) {
+  const clean = String(pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
+  return PAGES.find((page) => page.path === clean) ?? null;
+}
+
+export function crawlWordCount(html) {
+  const text = String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&(?:#\d+|#x[\da-f]+|[a-z]+);/gi, " ");
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+function escapeText(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeAttr(value) {
+  return escapeText(value).replace(/"/g, "&quot;");
+}
+
+export function applyCrawlTemplate(html, pathname) {
+  const page = crawlPageForPath(pathname);
+  if (!page) return html;
+  const canonical = `${SITE}${page.path === "/" ? "/" : page.path}`;
+  let next = html;
+  const replacements = [
+    [/<title>[^<]*<\/title>/, `<title>${escapeText(page.title)}</title>`],
+    [
+      /<link rel="canonical" href="[^"]*"\s*\/?>/,
+      `<link rel="canonical" href="${canonical}" />`,
+    ],
+    [
+      /<meta name="description" content="[^"]*"\s*\/?>/,
+      `<meta name="description" content="${escapeAttr(page.description)}" />`,
+    ],
+    [
+      /<main id="crawl-summary">[\s\S]*?<\/main>/,
+      `<main id="crawl-summary">${page.body}</main>`,
+    ],
+  ];
+  for (const [pattern, value] of replacements) {
+    if (!pattern.test(next)) {
+      throw new Error(`Crawl template is missing ${pattern}`);
+    }
+    next = next.replace(pattern, value);
+  }
+  return next;
+}
