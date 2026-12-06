@@ -181,9 +181,6 @@ const PULSE_ARTICLES: PulseArticle[] = [
     layout: "editorial",
     video: {
       title: "TourBhook and PRAMAHAR — Press release",
-      src: "/pulse/android-live.mp4",
-      poster: "/pulse/android-live.jpg",
-      captions: "/pulse/android-live.vtt",
     },
   },
   {
