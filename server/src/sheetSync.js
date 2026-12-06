@@ -14,6 +14,7 @@ const FEATURE_NAMES = {
 };
 
 const STORY_NAMES = {
+  "android-live": "TourBhook is live on Android",
   "beyond-bookings": "How TourBhook Is Building A Budget-First TravelTech Ecosystem For Indian Travellers",
   "jaipur-vision": "A Founder’s Vision for Simpler Budget Travel",
 };

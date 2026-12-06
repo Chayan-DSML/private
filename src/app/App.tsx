@@ -146,6 +146,14 @@ type PulseSection = {
   website?: { label: string; href: string };
 };
 
+type PulseVideo = {
+  title: string;
+  src?: string;
+  poster?: string;
+  captions?: string;
+  youtubeId?: string;
+};
+
 type PulseArticle = {
   slug: string;
   date: string;
@@ -153,10 +161,37 @@ type PulseArticle = {
   dek?: string;
   image?: string;
   imageAlt?: string;
-  sections: PulseSection[];
+  video?: PulseVideo;
+  summary?: string;
+  pointers?: { text: string; href?: string }[];
+  sections?: PulseSection[];
 };
 
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.tourbhookmobile";
+
 const PULSE_ARTICLES: PulseArticle[] = [
+  {
+    slug: "android-live",
+    date: "6 December 2026",
+    title: "TourBhook is live on Android",
+    dek: "The app opened for everyone on 6 December 2026 at 12:00 PM IST. The film carries the launch. These are the points worth passing on.",
+    video: {
+      title: "TourBhook is live on Android",
+      src: "/pulse/android-live.mp4",
+      poster: "/pulse/android-live.jpg",
+      captions: "/pulse/android-live.vtt",
+    },
+    summary:
+      "The TourBhook app is live for everyone on Android. It launched on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly, and the waitlist continues for iOS.",
+    pointers: [
+      { text: "Android is open to everyone on Google Play." },
+      { text: "Get it on Google Play", href: PLAY_STORE_URL },
+      { text: "The launch time is 6 December 2026 at 12:00 PM IST." },
+      { text: "The iOS app will be updated shortly. The waitlist on tourbhook.com continues for iOS." },
+      { text: "Join that waitlist with the Gmail, Google Workspace, or iCloud address you sign in with on Google Play or the App Store." },
+      { text: "TourBhook plans the day after a trip is booked. Booking checkout, a receipt inbox, offline map downloads, and group expense splitting stay with the tools built for those jobs." },
+    ],
+  },
   {
     slug: "beyond-bookings",
     date: "27 November 2026",
@@ -3784,7 +3819,7 @@ export default function App() {
                             key={item.slug}
                             type="button"
                             onClick={() => openPulse(item.slug)}
-                            className={`grid w-full gap-8 border-b border-slate-200 py-12 text-left md:items-center ${item.image ? "md:grid-cols-[minmax(0,1fr)_18rem]" : ""}`}
+                            className={`grid w-full gap-8 border-b border-slate-200 py-12 text-left md:items-center ${item.image || item.video?.poster ? "md:grid-cols-[minmax(0,1fr)_18rem]" : ""}`}
                           >
                             <div>
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-600">
@@ -3797,18 +3832,18 @@ export default function App() {
                                 {item.title}
                               </h2>
                               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg">
-                                {item.dek ?? item.sections[0]?.paragraphs[0]}
+                                {item.dek ?? item.summary ?? item.sections?.[0]?.paragraphs[0]}
                               </p>
                               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
                                 Read story
                                 <ArrowRight className="h-4 w-4" />
                               </span>
                             </div>
-                            {item.image ? (
+                            {item.video?.poster || item.image ? (
                               <img
-                                src={item.image}
-                                alt={item.imageAlt}
-                                className="aspect-[4/3] w-full rounded-2xl object-cover"
+                                src={item.video?.poster ?? item.image}
+                                alt={item.video?.title ?? item.imageAlt}
+                                className={`w-full rounded-2xl object-cover ${item.video ? "aspect-video" : "aspect-[4/3]"}`}
                               />
                             ) : null}
                           </button>
@@ -3854,14 +3889,60 @@ export default function App() {
                     </div>
                   </div>
                   <div className="mx-auto max-w-3xl px-6 py-12">
-                    {article.image ? (
+                    {article.video ? (
+                      <div className="mb-10 aspect-video overflow-hidden rounded-3xl bg-slate-900">
+                        {article.video.youtubeId ? (
+                          <iframe
+                            className="h-full w-full"
+                            src={`https://www.youtube-nocookie.com/embed/${article.video.youtubeId}`}
+                            title={article.video.title}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <video
+                            className="h-full w-full"
+                            controls
+                            playsInline
+                            preload="metadata"
+                            poster={article.video.poster}
+                            src={article.video.src}
+                          >
+                            {article.video.captions ? (
+                              <track kind="captions" srcLang="en" label="English" src={article.video.captions} default />
+                            ) : null}
+                          </video>
+                        )}
+                      </div>
+                    ) : article.image ? (
                       <img
                         src={article.image}
                         alt={article.imageAlt}
                         className="mb-10 w-full rounded-3xl object-cover"
                       />
                     ) : null}
-                    {article.sections.map((section) => (
+                    {article.summary ? (
+                      <p className="mb-8 text-lg leading-relaxed text-slate-600">{article.summary}</p>
+                    ) : null}
+                    {article.pointers?.length ? (
+                      <section className="mb-10">
+                        <h2 className="mb-4 text-2xl font-bold text-slate-900">Points to share</h2>
+                        <ul className="list-disc space-y-3 pl-6">
+                          {article.pointers.map((point) => (
+                            <li key={point.text} className="text-lg leading-relaxed text-slate-600">
+                              {point.href ? (
+                                <a href={point.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700">
+                                  {point.text}
+                                </a>
+                              ) : (
+                                point.text
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : null}
+                    {(article.sections ?? []).map((section) => (
                       <section key={section.heading || "lede"} className="mb-10">
                         {section.heading ? (
                           <h2 className="mb-4 text-2xl font-bold text-slate-900">{section.heading}</h2>
