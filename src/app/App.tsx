@@ -1092,7 +1092,7 @@ export default function App() {
                 <div className="relative flex min-h-[520px] flex-col justify-center px-8 py-12 text-white sm:px-12 sm:py-16 md:min-h-[640px] md:max-w-3xl md:px-20 md:py-20">
                   <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider backdrop-blur-md">
                     <Sparkles className="h-3 w-3 text-teal-300" />{" "}
-                    AI-Optimized Travel
+                    Finally, the wait is over
                   </div>
                   <h1 className="mb-4 text-3xl font-bold leading-tight sm:text-4xl md:mb-6 md:text-6xl">
                     TourBhook: The Smart Way to{" "}
@@ -1101,9 +1101,7 @@ export default function App() {
                     </span>
                   </h1>
                   <p className="mb-6 max-w-2xl text-base text-gray-100 sm:text-lg md:mb-10 md:text-xl">
-                    Minimize planning time and maximize
-                    discovery. We use intelligent routing to
-                    build your perfect journey.
+                    The TourBhook app is live for everyone on Android. It launched on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly, and the waitlist continues for iOS.
                   </p>
 
                   {/* App Store Buttons */}
@@ -1147,9 +1145,7 @@ export default function App() {
                     </a>
 
                     <a
-                      href="https://apps.apple.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href="#waitlist"
                       className="group flex w-full items-center gap-3 rounded-2xl bg-black px-5 py-3 transition-all hover:bg-gray-900 sm:w-auto sm:px-6 sm:py-3.5 sm:hover:scale-105"
                     >
                       <svg
@@ -1161,7 +1157,7 @@ export default function App() {
                       </svg>
                       <div className="text-left">
                         <div className="text-[10px] font-medium uppercase tracking-wide text-gray-300">
-                          Download on the
+                          iOS waitlist
                         </div>
                         <div className="text-lg font-bold text-white">
                           App Store
@@ -1183,7 +1179,7 @@ export default function App() {
                           Early Adopters
                         </div>
                         <div className="text-xs text-gray-300">
-                          Already on waitlist
+                          On the iOS waitlist
                         </div>
                       </div>
                     </div>
@@ -1554,9 +1550,9 @@ export default function App() {
                       "TourBhook will offer both free and premium tiers. The free version includes basic route optimization and destination guides. Premium features include advanced AI planning and priority support. We'll announce pricing details closer to launch.",
                   },
                   {
-                    question: "When will TourBhook launch?",
+                    question: "Is the TourBhook app live?",
                     answer:
-                      "We're currently in closed beta and working hard to perfect the experience. Waitlist members will get early access starting Q3 2026. Join the waitlist to be first in line when we launch!",
+                      "Yes, on Android. The TourBhook app went live for everyone on Google Play on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly. The waitlist on this page continues for iOS.",
                   },
                   {
                     question: "What destinations do you cover?",
@@ -1675,11 +1671,10 @@ export default function App() {
               <div className="w-full max-w-4xl rounded-[2rem] border border-slate-100 bg-white p-8 shadow-2xl md:p-12">
                 <div className="text-center">
                   <h2 className="mb-4 text-4xl font-bold">
-                    Join the Waitlist
+                    The iOS waitlist
                   </h2>
                   <p className="mb-8 text-lg text-slate-500">
-                    Be the first to experience the future of
-                    travel.
+                    Android went live on Google Play on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly. Join here. The waitlist continues for iOS.
                   </p>
 
                   {waitlistSubmitted ? (
@@ -1693,7 +1688,7 @@ export default function App() {
                       <p className="mb-8 text-slate-500">
                         {referralOffer?.alreadyJoined
                           ? "This email already has a referral link. Here is the same one created the first time."
-                          : "We'll reach out as soon as we launch. Share with friends to move up the queue."}
+                          : "We'll email you when the iOS app is ready. Share the link with friends who use iPhone."}
                       </p>
                       <div className="mx-auto max-w-md rounded-2xl border border-teal-100 bg-teal-50 p-6 text-left">
                         <p className="mb-3 text-sm font-semibold text-teal-800">Your referral link</p>
@@ -1760,17 +1755,17 @@ export default function App() {
             {/* App Store Pre-registration */}
             <div className="bg-slate-900 px-6 py-20">
               <div className="mx-auto max-w-3xl text-center">
-                <div className="mb-4 text-xs font-bold uppercase tracking-widest text-teal-400">Download</div>
-                <h2 className="mb-4 text-4xl font-bold text-white">Available on iOS & Android</h2>
-                <p className="mb-10 text-slate-400">TourBhook is on Google Play. The iOS app is still on the way.</p>
+                <div className="mb-4 text-xs font-bold uppercase tracking-widest text-teal-400">Finally, the wait is over</div>
+                <h2 className="mb-4 text-4xl font-bold text-white">Live on Android</h2>
+                <p className="mb-10 text-slate-400">The TourBhook app went live for everyone on Google Play on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly. The waitlist continues for iOS.</p>
                 <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                  <a href="#" onClick={(e) => e.preventDefault()} className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-8 py-4 text-white backdrop-blur transition hover:bg-white/20 sm:w-auto">
+                  <a href="#waitlist" className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-8 py-4 text-white backdrop-blur transition hover:bg-white/20 sm:w-auto">
                     <svg className="h-7 w-7 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
                     </svg>
                     <div className="text-left">
-                      <div className="text-xs text-slate-400">Pre-register on</div>
-                      <div className="font-bold">App Store</div>
+                      <div className="text-xs text-slate-400">iOS waitlist</div>
+                      <div className="font-bold">Join for iOS</div>
                     </div>
                   </a>
                   <a href="https://play.google.com/store/apps/details?id=com.tourbhookmobile" target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-8 py-4 text-white backdrop-blur transition hover:bg-white/20 sm:w-auto">
@@ -1783,7 +1778,7 @@ export default function App() {
                     </div>
                   </a>
                 </div>
-                <p className="mt-6 text-xs text-slate-500">The iOS listing will be added when it is approved.</p>
+                <p className="mt-6 text-xs text-slate-500">Google Play is open now. The App Store listing will be added when the iOS app is ready.</p>
               </div>
             </div>
 
