@@ -432,6 +432,7 @@ export default function App() {
   const [seedAmount, setSeedAmount] = useState(1200);
   const [seedAmountInput, setSeedAmountInput] = useState("1200");
   const [seedSubmitted, setSeedSubmitted] = useState(false);
+  const [seedRecordedAmount, setSeedRecordedAmount] = useState(0);
   const [seedError, setSeedError] = useState("");
   const [seedPending, setSeedPending] = useState(false);
   const [seedRaised, setSeedRaised] = useState(0);
@@ -805,6 +806,7 @@ export default function App() {
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
               });
+              setSeedRecordedAmount(amount);
               setSeedSubmitted(true);
               resolve();
             } catch (err) {
@@ -3936,7 +3938,14 @@ export default function App() {
                       <button
                         key={amount}
                         type="button"
-                        onClick={() => applySeedAmount(amount)}
+                        onClick={() => {
+                          applySeedAmount(amount);
+                          if (seedSubmitted) {
+                            setSeedSubmitted(false);
+                            setSeedAccepted(false);
+                            setSeedError("");
+                          }
+                        }}
                         className={`rounded-2xl border p-4 text-left transition ${seedAmount === amount ? "border-teal-500 bg-teal-50" : "border-slate-200 bg-white hover:border-teal-200"}`}
                       >
                         <div className="text-lg font-bold text-slate-900">{formatInr(amount)}</div>
@@ -3950,8 +3959,9 @@ export default function App() {
                     <CheckCircle className="mx-auto mb-4 h-12 w-12 text-teal-500" />
                     <h2 className="mb-2 text-2xl font-bold text-slate-900">Payment received</h2>
                     <p className="text-slate-500">
-                      {formatInr(seedAmount)} is recorded. This contribution is non-refundable.
+                      {formatInr(seedRecordedAmount)} is recorded. This contribution is non-refundable.
                     </p>
+                    <p className="mt-3 text-sm text-slate-500">Pick another amount to contribute again.</p>
                   </div>
                 ) : (
                   <form onSubmit={handleSeedSubmit} className="space-y-5">
