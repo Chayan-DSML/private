@@ -65,6 +65,7 @@ export async function migrate(pool) {
 }
 
 const PULSE_READ_START = {
+  "android-live": 512,
   "beyond-bookings": 624,
   "jaipur-vision": 487,
 };

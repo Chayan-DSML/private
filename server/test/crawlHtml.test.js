@@ -26,7 +26,7 @@ const template = `<!DOCTYPE html>
 </body>
 </html>`;
 
-const routes = ["/", "/faqs", "/pulsebhook", "/seedbhook", "/milesbhook"];
+const routes = ["/", "/faqs", "/pulsebhook", "/pulsebhook/android-live", "/seedbhook", "/milesbhook"];
 
 test("each public route has one h1, its own canonical, and at least 250 words", () => {
   const titles = new Set();
