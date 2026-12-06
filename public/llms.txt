@@ -8,7 +8,7 @@ The website publishes the product, a FAQ, company stories, a public seed, referr
 
 - [Home](https://www.tourbhook.com/): What TourBhook is and how to join the waitlist
 - [FAQs](https://www.tourbhook.com/faqs): How TourBhook differs from booking sites, inbox organizers, and map planners
-- [pulseBhook](https://www.tourbhook.com/pulsebhook): Official notes, including the Android launch dated 6 December 2026
+- [pulseBhook](https://www.tourbhook.com/pulsebhook): Official notes, including the PRAMAHAR editorial and the Android launch dated 6 December 2026
 - [seedBhook](https://www.tourbhook.com/seedbhook): A non-refundable seed contribution toward the 1 crore rupee goal
 - [milesBhook](https://www.tourbhook.com/milesbhook): Referral coins for subscriptions bought in the mobile app
 - [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location

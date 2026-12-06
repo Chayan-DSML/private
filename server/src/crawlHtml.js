@@ -47,13 +47,33 @@ const PAGES = [
     body: `
       <h1>News, launches, and stories</h1>
       <p>pulseBhook is the official notes page for TourBhook, a product of Pramahar Technologies. The stories are written for readers who want the company in its own words: what the product is for, where the idea came from, and what the team is building next. This page is the index. Each story opens on its own address under pulseBhook.</p>
+      <h2>Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision</h2>
+      <p>Published on 6 December 2026. The note is the company's account of PRAMAHAR and TourBhook. The story page opens with the film in a rounded frame, then an executive summary, the meaning of the name PRAMAHAR, five vision pillars, twelve questions from the press conference, and a closing statement. PRAMAHAR is described as emotion and TourBhook as purpose. Android readers can still get the app on Google Play. The full note lives at its own address under pulseBhook.</p>
       <h2>TourBhook is live on Android</h2>
       <p>Published on 6 December 2026. The TourBhook app went live for everyone on Android at 12:00 PM IST. The story plays the launch film, then gives a short summary and the points worth sharing. Google Play is open. The iOS app will be updated shortly, and the waitlist continues for iOS. That waitlist uses the Gmail, Google Workspace, or iCloud address a person signs in with on Google Play or the App Store. The note lives at its own address under pulseBhook.</p>
       <h2>How TourBhook Is Building A Budget-First TravelTech Ecosystem For Indian Travellers</h2>
       <p>Published on 27 November 2026. The note describes TourBhook as an Indian travel-tech startup founded by Chayan Agarwal. Booking sites have made tickets and rooms easier to buy, and travelers still switch between maps, blogs, and communities to decide where to go and what a trip will cost. The piece covers budget-first planning, SocialBhook for travel discovery, and a review ecosystem meant to favor genuine experiences over paid promotions. It traces the idea to a February 2025 Jaipur trip planned around a 5,000 rupee budget, and it places the product under Pramahar.</p>
       <h2>A Founder's Vision for Simpler Budget Travel</h2>
       <p>Published on 28 October 2026. The story starts from that same Jaipur week and the friction of piecing an affordable trip together from many sources. Chayan Agarwal began working on the TourBhook concept in November 2025. TourBhook is the name travelers see. PRAMAHAR is the parent company. The first release is described as a practical foundation, with later capabilities guided by what travelers actually need.</p>
-      <p>These notes are the company's own account, including the Android launch. They are not a press kit and they are not a booking page. Reporters who need facts about the company can use the Press and Media page. Android readers can get the app on Google Play at https://play.google.com/store/apps/details?id=com.tourbhookmobile. The iOS app will be updated shortly, and the waitlist on the home page continues for iOS.</p>
+      <p>These notes are the company's own account, including the PRAMAHAR editorial and the Android launch. They are not a booking page. Reporters who need facts about the company can use the Press and Media page. Android readers can get the app on Google Play at https://play.google.com/store/apps/details?id=com.tourbhookmobile. The iOS app will be updated shortly, and the waitlist on the home page continues for iOS.</p>
+    `,
+  },
+  {
+    path: "/pulsebhook/pramahar-editorial",
+    title: "Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision | pulseBhook",
+    description:
+      "The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards a travel-tech ecosystem.",
+    body: `
+      <h1>Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision</h1>
+      <p>The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards building a globally recognised travel-tech ecosystem. The page opens with the film in a rounded frame. The writing below is the company's own account.</p>
+      <h2>Executive summary</h2>
+      <p>TourBhook is an emerging Indian travel-tech platform built with the ambition of transforming how people discover destinations, plan journeys, manage travel budgets and connect with fellow travellers. Unlike conventional travel platforms that primarily focus on transactional services such as flight and hotel bookings, TourBhook aims to strengthen the entire travel decision-making journey through discovery, affordability, authentic information, technology and human connections.</p>
+      <p>The philosophy behind TourBhook is simple: technology should simplify travel, not complicate it further. The company recognises fragmented travel planning, misleading online information, financial constraints, difficulty finding compatible travel companions and concerns surrounding traveller safety. Through a community-driven and budget-first approach, TourBhook aims to make travel more accessible to students, working professionals, families, solo travellers and adventure enthusiasts. Its longer aim includes employment, local businesses, partnerships and people's lives, beyond downloads and revenue.</p>
+      <h2>The story behind PRAMAHAR</h2>
+      <p>PRAMAHAR represents three individuals who hold significant importance in the entrepreneur's personal journey, and the entrepreneur considers himself the fourth pillar. PRA is Pramila, described as mother. MA is Manoj, described as father. HAR is Harshita, described as someone who holds a special place in the entrepreneur's life. The name was conceived in February 2026, several months before the company's incorporation on August 27, 2026, according to the entrepreneurial account provided. The note states that PRAMAHAR represents emotion and TourBhook represents a purpose.</p>
+      <h2>Vision and questions</h2>
+      <p>The vision sits on five areas: travel discovery, travel affordability, human connections, technology and AI, and trust and authenticity. The page then sets out twelve questions for the article, covering why another travel application is needed, how TourBhook differs from established companies, access across income groups, fake reviews, travelling with strangers, artificial intelligence, a sustainable business, partners in aviation and hospitality, a global presence, the emotional meaning of PRAMAHAR, who inspires the entrepreneur, and the legacy the company wants to create.</p>
+      <p>The close says PRAMAHAR is the foundation, TourBhook is the vision, and human experiences are the purpose. Android readers can get the app on Google Play. The iOS app will be updated shortly, and the waitlist on the home page continues for iOS.</p>
     `,
   },
   {

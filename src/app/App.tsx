@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
+import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
 
 type Page =
   | "home"
@@ -165,11 +166,26 @@ type PulseArticle = {
   summary?: string;
   pointers?: { text: string; href?: string }[];
   sections?: PulseSection[];
+  layout?: "editorial";
 };
 
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.tourbhookmobile";
 
 const PULSE_ARTICLES: PulseArticle[] = [
+  {
+    slug: "pramahar-editorial",
+    date: "6 December 2026",
+    title:
+      "Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision",
+    dek: "The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards building a globally recognised travel-tech ecosystem.",
+    layout: "editorial",
+    video: {
+      title: "TourBhook and PRAMAHAR — Press release",
+      src: "/pulse/android-live.mp4",
+      poster: "/pulse/android-live.jpg",
+      captions: "/pulse/android-live.vtt",
+    },
+  },
   {
     slug: "android-live",
     date: "6 December 2026",
@@ -3863,6 +3879,19 @@ export default function App() {
                   </div>
                 );
               }
+              if (article.layout === "editorial") {
+                return (
+                  <PulseEditorial
+                    date={article.date}
+                    reads={pulseReads[article.slug]}
+                    videoSrc={article.video?.youtubeId ? `https://www.youtube.com/watch?v=${article.video.youtubeId}` : article.video?.src}
+                    posterSrc={article.video?.poster}
+                    captionsSrc={article.video?.captions}
+                    videoCaption={article.video?.title ?? article.title}
+                    onBack={() => openPulse()}
+                  />
+                );
+              }
               return (
                 <article>
                   <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 px-6 py-20 text-white">
@@ -3890,30 +3919,12 @@ export default function App() {
                   </div>
                   <div className="mx-auto max-w-3xl px-6 py-12">
                     {article.video ? (
-                      <div className="mb-10 aspect-video overflow-hidden rounded-3xl bg-slate-900">
-                        {article.video.youtubeId ? (
-                          <iframe
-                            className="h-full w-full"
-                            src={`https://www.youtube-nocookie.com/embed/${article.video.youtubeId}`}
-                            title={article.video.title}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                          />
-                        ) : (
-                          <video
-                            className="h-full w-full"
-                            controls
-                            playsInline
-                            preload="metadata"
-                            poster={article.video.poster}
-                            src={article.video.src}
-                          >
-                            {article.video.captions ? (
-                              <track kind="captions" srcLang="en" label="English" src={article.video.captions} default />
-                            ) : null}
-                          </video>
-                        )}
-                      </div>
+                      <RoundedVideoBox
+                        videoSrc={article.video.youtubeId ? `https://www.youtube.com/watch?v=${article.video.youtubeId}` : article.video.src}
+                        posterSrc={article.video.poster}
+                        captionsSrc={article.video.captions}
+                        caption={article.video.title}
+                      />
                     ) : article.image ? (
                       <img
                         src={article.image}
