@@ -1550,9 +1550,9 @@ export default function App() {
                       "TourBhook will offer both free and premium tiers. The free version includes basic route optimization and destination guides. Premium features include advanced AI planning and priority support. We'll announce pricing details closer to launch.",
                   },
                   {
-                    question: "Is the TourBhook app live?",
+                    question: "When will TourBhook launch?",
                     answer:
-                      "Yes, on Android. The TourBhook app went live for everyone on Google Play on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly. The waitlist on this page continues for iOS.",
+                      "The TourBhook app launched on 6 December 2026 at 12:00 PM IST. It is live for everyone on Android, on Google Play. The iOS app will be updated shortly. The waitlist on this page continues for iOS.",
                   },
                   {
                     question: "What destinations do you cover?",
