@@ -25,7 +25,7 @@ const STEPS = [
   ["Apply with your Instagram profile", "Use the website registration form to share your Instagram handle, preferred content language, a sample Reel, and recent Instagram Insights."],
   ["Get approved and learn the app", "TourBhook reviews your Instagram profile and follower count. If you’re shortlisted, the team confirms your tier and start date and shares the product walkthrough, feature checklist, and your referral link and code."],
   ["Publish in your own voice", "Start creating content on your confirmed start date. From that date, you have 21 days to show real travel use cases in your own language. Share your referral link or code so viewers can use your unique code when purchasing on TourBhook."],
-  ["Track referrals and submit your posts", "Check your referral progress during the challenge and submit your published post links before it closes. TourBhook verifies the results before announcing the winners."],
+  ["Track referrals and submit your posts", "No link submission is required. Tag TourBhook on Instagram when you publish each challenge post, and keep the post public for at least six months. TourBhook verifies the results before announcing the winners."],
 ] as const;
 
 const FAQS: { q: string; a: string[] }[] = [
@@ -65,39 +65,42 @@ const FAQS: { q: string; a: string[] }[] = [
   },
   {
     q: "What’s the difference between my tier’s target and the Average Expectations range, and what’s the exact minimum I need to qualify?",
-    a: ["The target is the benchmark shown for your creator tier. The lower end of your tier’s Average Expectations range is the exact reward eligibility minimum. For example, Micro creators need at least 3,713 verified purchasers. Check Targets & Rewards for the minimum in your tier."],
+    a: [],
   },
   {
     q: "Does every creator who reaches the minimum receive the tier reward, or are there limited winners?",
-    a: ["Reaching the minimum makes you eligible for your tier’s reward, subject to final verification. TourBhook will confirm whether winner caps apply in the final challenge Terms & Conditions."],
+    a: [],
   },
   {
     q: "When and how are cash rewards paid?",
-    a: ["TourBhook will email confirmed cash reward recipients with the payout method, any verification steps, and the expected payment timeline after results are finalized."],
+    a: [],
   },
   {
     q: "What expenses are covered by the sponsored trip, and which costs do I pay?",
-    a: ["The trip duration and destination are listed under Targets & Rewards. TourBhook will confirm which expenses are covered and which you’ll pay before you accept the trip. Check the final Terms & Conditions for coverage details."],
+    a: [],
   },
   {
     q: "How are the closest near misses selected for TourBhook merchandise, and what happens if creators tie for the last spot?",
-    a: ["Each tier can award merchandise to up to five eligible creators whose verified purchaser counts come closest to the tier’s minimum without reaching it. If creators tie for the last spot, TourBhook will apply the tie-break rule published in the final Terms & Conditions."],
+    a: [],
   },
   {
     q: "When will I hear if I’m shortlisted, and when does my 21-day challenge start and end?",
-    a: ["If you’re shortlisted, TourBhook will email you at the address you registered with. Your challenge runs for 21 days from the start date confirmed in that email. Follow the dates in your confirmation, including the submission deadline."],
+    a: [],
   },
   {
     q: "How many posts or reels do I need to publish, and are there required formats or platforms?",
-    a: ["There is no minimum or maximum number of pieces of content. You can publish Instagram Stories, feed posts, or Reels during the challenge. Publish all challenge content on your own Instagram account that TourBhook verified and approved for participation."],
+    a: [],
   },
   {
     q: "How and when do I submit my published post links?",
-    a: ["Submit your Instagram post and Reel links before your 21-day challenge closes, using the instructions sent by TourBhook. Since Stories expire, follow the submission instructions for saving and sharing proof of each Story before it disappears."],
+    a: [
+      "No link submission is required. Tag TourBhook on Instagram when you publish each challenge post. Keep the post public and visible to everyone, including TourBhook, for at least six months from the date you publish it. If you delete, archive, remove, or otherwise make the post unavailable to the public before the six months are up, the post becomes invalid and all referral counts attributed to it are disqualified, including any already credited.",
+      "After the 21-day challenge ends, TourBhook will monitor your published challenge content for six months. We will compile a performance report and review how your content performed and grew over that period.",
+    ],
   },
   {
     q: "When will TourBhook confirm the final referral counts and announce the results?",
-    a: ["TourBhook will confirm final referral counts after verifying qualifying purchases and accounting for cancellations, refunds, and disputes. TourBhook will share the results announcement date with participants. TourBhook will track the performance of your challenge content for six months after the 21-day challenge ends."],
+    a: [],
   },
 ];
 
@@ -351,32 +354,37 @@ export function UdaanBhook() {
       </section>
 
       <section className="mx-auto max-w-3xl px-6 py-16">
-        <h2 className="text-3xl font-bold text-slate-900">FAQs</h2>
-        <div className="mt-6 divide-y divide-slate-200 border-y border-slate-200">
+        <h2 className="text-3xl font-bold text-slate-900">Frequently asked questions</h2>
+        <ol className="mt-6 list-decimal space-y-0 divide-y divide-slate-200 border-y border-slate-200 pl-6">
           {FAQS.map((item, index) => {
             const open = openFaq === index;
+            const hasAnswer = item.a.length > 0;
             return (
-              <div key={item.q}>
-                <button
-                  type="button"
-                  className="flex w-full items-center justify-between gap-4 py-5 text-left"
-                  aria-expanded={open}
-                  onClick={() => setOpenFaq(open ? -1 : index)}
-                >
-                  <span className="font-semibold text-slate-900">{item.q}</span>
-                  <span className="text-teal-600" aria-hidden="true">{open ? "–" : "+"}</span>
-                </button>
-                {open ? (
-                  <div className="space-y-3 pb-5">
+              <li key={item.q} className="py-5">
+                {hasAnswer ? (
+                  <button
+                    type="button"
+                    className="flex w-full items-start justify-between gap-4 text-left"
+                    aria-expanded={open}
+                    onClick={() => setOpenFaq(open ? -1 : index)}
+                  >
+                    <span className="font-semibold text-slate-900">{item.q}</span>
+                    <span className="text-teal-600" aria-hidden="true">{open ? "–" : "+"}</span>
+                  </button>
+                ) : (
+                  <p className="font-semibold text-slate-900">{item.q}</p>
+                )}
+                {open && hasAnswer ? (
+                  <div className="mt-3 space-y-3">
                     {item.a.map((paragraph) => (
                       <p key={paragraph} className="text-sm leading-relaxed text-slate-600">{paragraph}</p>
                     ))}
                   </div>
                 ) : null}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </section>
     </div>
   );
