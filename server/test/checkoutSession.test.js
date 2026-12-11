@@ -15,12 +15,20 @@ test("closing after a failure reports the failure", () => {
   session.paymentFailed();
   session.paymentFailed();
   assert.equal(session.dismissed(), "failed");
-  assert.equal(session.paymentSucceeded(), "ignored");
+  assert.equal(session.dismissed(), "ignored");
 });
 
 test("closing before any attempt cancels the checkout", () => {
   const session = createCheckoutSession();
   assert.equal(session.dismissed(), "cancelled");
   assert.equal(session.paymentFailed(), undefined);
+  assert.equal(session.dismissed(), "ignored");
+});
+
+test("a payment that completes after the window closes is still recorded", () => {
+  const session = createCheckoutSession();
+  assert.equal(session.dismissed(), "cancelled");
+  assert.equal(session.paymentSucceeded(), "late");
+  assert.equal(session.paymentSucceeded(), "ignored");
   assert.equal(session.dismissed(), "ignored");
 });

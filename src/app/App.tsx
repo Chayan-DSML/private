@@ -877,7 +877,8 @@ export default function App() {
             razorpay_payment_id: string;
             razorpay_signature: string;
           }) => {
-            if (session.paymentSucceeded() !== "paid") return;
+            const result = session.paymentSucceeded();
+            if (result === "ignored") return;
             try {
               await postJson("/api/seed-payments/verify", {
                 pledgeId: order.pledgeId,
@@ -885,11 +886,14 @@ export default function App() {
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
               });
+              setSeedError("");
               setSeedRecordedAmount(amount);
               setSeedSubmitted(true);
-              resolve();
+              if (result === "paid") resolve();
             } catch (err) {
-              reject(err);
+              const message = err instanceof Error ? err.message : "Could not confirm the payment";
+              if (result === "paid") reject(err);
+              else setSeedError(message);
             }
           },
           modal: {

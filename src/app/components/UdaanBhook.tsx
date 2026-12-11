@@ -133,7 +133,7 @@ function payRegistrationFee(order: {
   amountPaise: number;
   orderId: string;
   feeId: string;
-}, name: string, email: string) {
+}, name: string, email: string, onLatePayment: (fee: PaidFee) => void) {
   return new Promise<PaidFee | null>((resolve, reject) => {
     if (!window.Razorpay) {
       reject(new Error("Could not open the payment window"));
@@ -153,13 +153,16 @@ function payRegistrationFee(order: {
         razorpay_payment_id: string;
         razorpay_signature: string;
       }) => {
-        if (session.paymentSucceeded() !== "paid") return;
-        resolve({
+        const result = session.paymentSucceeded();
+        if (result === "ignored") return;
+        const paid = {
           feeId: order.feeId,
           orderId: response.razorpay_order_id,
           paymentId: response.razorpay_payment_id,
           signature: response.razorpay_signature,
-        });
+        };
+        if (result === "late") onLatePayment(paid);
+        else resolve(paid);
       },
       modal: {
         ondismiss: () => {
@@ -225,7 +228,17 @@ export function UdaanBhook() {
         const ready = await loadRazorpay();
         if (!ready) throw new Error("Could not open the payment window");
         setSubmitting(false);
-        fee = await payRegistrationFee(order, name, email);
+        const captured = { current: null as PaidFee | null };
+        let checkoutClosed = false;
+        fee = await payRegistrationFee(order, name, email, (paid) => {
+          captured.current = paid;
+          setPaidFee(paid);
+          if (checkoutClosed) {
+            setFeedback("The ₹11 fee is paid. Submit the application to finish.");
+          }
+        });
+        checkoutClosed = true;
+        fee = fee || captured.current;
         if (!fee) {
           setFeedback("The ₹11 registration fee is required.");
           return;

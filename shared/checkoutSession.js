@@ -1,18 +1,19 @@
 export function createCheckoutSession() {
-  let settled = false;
+  let closed = false;
+  let paid = false;
   let failed = false;
   return {
     paymentFailed() {
       failed = true;
     },
     paymentSucceeded() {
-      if (settled) return "ignored";
-      settled = true;
-      return "paid";
+      if (paid) return "ignored";
+      paid = true;
+      return closed ? "late" : "paid";
     },
     dismissed() {
-      if (settled) return "ignored";
-      settled = true;
+      if (paid || closed) return "ignored";
+      closed = true;
       return failed ? "failed" : "cancelled";
     },
   };
