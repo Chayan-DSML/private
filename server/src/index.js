@@ -10,6 +10,9 @@ import multer from "multer";
 import { ensureAdmin, loginAdmin, requireAdmin } from "./auth.js";
 import { createPool, featureVoteIds, migrate, pulseReadSlugs, query } from "./db.js";
 import { sendCeoOfficeNote } from "./ceoMail.js";
+import { CREATOR_FEE_INR } from "./creatorFee.js";
+import { contentLanguagePair } from "../../shared/contentLanguages.js";
+import { attachmentDisposition } from "./attachmentName.js";
 import { deleteResume, isCloudResume, openResume, saveResume } from "./resumes.js";
 import { joinWaitlist, readLocation } from "./waitlist.js";
 import { scheduleSheetSync } from "./sheetSync.js";
@@ -34,6 +37,7 @@ function requireLocation(body, res) {
   return location;
 }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INSTAGRAM_HANDLE = /^@?[A-Za-z0-9._]{1,30}$/;
 const CEO_TOPICS = new Set([
   "Product improvement",
   "New feature",
@@ -135,6 +139,32 @@ export function createApp(pool, uploadDir) {
       const allowed = ext === ".pdf" || ext === ".doc" || ext === ".docx";
       callback(
         allowed ? null : new Error("Resume must be a PDF, DOC, or DOCX"),
+        allowed,
+      );
+    },
+  });
+  const INSIGHT_TYPES = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".pdf": "application/pdf",
+  };
+  const insightUpload = multer({
+    storage: resumeBucket
+      ? multer.memoryStorage()
+      : multer.diskStorage({
+          destination: uploadDir,
+          filename: (_req, file, callback) => {
+            const ext = path.extname(file.originalname).toLowerCase();
+            callback(null, `${crypto.randomUUID()}${ext}`);
+          },
+        }),
+    limits: { fileSize: 5 * 1024 * 1024 },
+    fileFilter: (_req, file, callback) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const allowed = Object.prototype.hasOwnProperty.call(INSIGHT_TYPES, ext);
+      callback(
+        allowed ? null : new Error("Insights must be a PNG, JPG, or PDF"),
         allowed,
       );
     },
@@ -589,6 +619,166 @@ export function createApp(pool, uploadDir) {
     },
   );
 
+  app.post("/api/creator-fee-orders", publicWrite, async (req, res, next) => {
+    try {
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      if (!email || !EMAIL.test(email)) {
+        return res.status(400).json({ error: "A valid email is required" });
+      }
+      const location = requireLocation(req.body, res);
+      if (!location) return;
+      const id = crypto.randomUUID();
+      let order;
+      try {
+        order = await createRazorpayOrder({ amountInr: CREATOR_FEE_INR, receipt: id });
+      } catch (error) {
+        return res.status(error.status || 502).json({ error: error.message });
+      }
+      await query(
+        pool,
+        `INSERT INTO creator_registration_fees
+           (id, email, amount_inr, razorpay_order_id, status, latitude, longitude)
+         VALUES (?, ?, ?, ?, 'pending', ?, ?)`,
+        [id, email, CREATOR_FEE_INR, order.orderId, location.latitude, location.longitude],
+      );
+      return res.status(201).json({
+        ok: true,
+        feeId: id,
+        orderId: order.orderId,
+        amountPaise: order.amountPaise,
+        currency: "INR",
+        keyId: order.keyId,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post(
+    "/api/creator-applications",
+    publicWrite,
+    insightUpload.single("instagramInsights"),
+    async (req, res, next) => {
+      const removeUpload = async () => {
+        if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {});
+      };
+      try {
+        const fullName = text(req.body?.name, 200);
+        const email = text(req.body?.email, 320)?.toLowerCase();
+        const instagramHandle = text(req.body?.instagramHandle, 31);
+        const languages = contentLanguagePair(req.body?.contentLanguage, req.body?.contentLanguage2);
+        const sampleReelUrl = optionalUrl(req.body?.sampleReelUrl);
+        if (
+          !fullName ||
+          !email ||
+          !EMAIL.test(email) ||
+          !instagramHandle ||
+          !INSTAGRAM_HANDLE.test(instagramHandle) ||
+          !languages ||
+          !sampleReelUrl ||
+          !req.file
+        ) {
+          await removeUpload();
+          return res.status(400).json({
+            error: languages
+              ? "Name, email, Instagram handle, reel link, and Insights file are required"
+              : "Choose two different languages from the list",
+          });
+        }
+        const place = requireLocation(req.body, res);
+        if (!place) {
+          await removeUpload();
+          return;
+        }
+        const feeId = text(req.body?.feeId, 36);
+        const orderId = text(req.body?.razorpayOrderId, 64);
+        const paymentId = text(req.body?.razorpayPaymentId, 64);
+        const signature = text(req.body?.razorpaySignature, 128);
+        if (!feeId || !orderId || !paymentId || !signature || !verifyPaymentSignature(orderId, paymentId, signature)) {
+          await removeUpload();
+          return res.status(400).json({ error: "The ₹11 registration fee is required" });
+        }
+        const id = crypto.randomUUID();
+        const ext = path.extname(req.file.originalname).toLowerCase();
+        const storedName = resumeBucket
+          ? `insights/${crypto.randomUUID()}${ext}`
+          : req.file.filename;
+        if (resumeBucket) {
+          await saveResume(
+            resumeBucket,
+            storedName,
+            req.file.buffer,
+            INSIGHT_TYPES[ext] || "application/octet-stream",
+          );
+        }
+        const connection = await pool.getConnection();
+        try {
+          await connection.beginTransaction();
+          const [fees] = await connection.query(
+            `SELECT id, email, amount_inr, razorpay_order_id, status
+             FROM creator_registration_fees WHERE id = ? FOR UPDATE`,
+            [feeId],
+          );
+          const fee = fees[0];
+          if (
+            !fee ||
+            fee.status !== "pending" ||
+            fee.email !== email ||
+            fee.razorpay_order_id !== orderId ||
+            Number(fee.amount_inr) !== CREATOR_FEE_INR
+          ) {
+            await connection.rollback();
+            await removeUpload();
+            if (resumeBucket) await deleteResume(resumeBucket, storedName);
+            return res.status(400).json({ error: "The ₹11 registration fee is required" });
+          }
+          await connection.query(
+            `INSERT INTO creator_applications (
+               id, full_name, email, instagram_handle, content_language,
+               content_language_2, sample_reel_url, insights_filename,
+               insights_stored_name, registration_fee_inr, razorpay_order_id,
+               razorpay_payment_id, latitude, longitude
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              id,
+              fullName,
+              email,
+              instagramHandle,
+              languages.primary,
+              languages.alternate,
+              sampleReelUrl,
+              path.basename(req.file.originalname).replace(/[\r\n"]/g, ""),
+              storedName,
+              CREATOR_FEE_INR,
+              orderId,
+              paymentId,
+              place.latitude,
+              place.longitude,
+            ],
+          );
+          await connection.query(
+            `UPDATE creator_registration_fees
+             SET status = 'used', razorpay_payment_id = ?
+             WHERE id = ? AND status = 'pending'`,
+            [paymentId, feeId],
+          );
+          await connection.commit();
+          scheduleSheetSync(pool);
+        } catch (error) {
+          await connection.rollback().catch(() => {});
+          if (resumeBucket) await deleteResume(resumeBucket, storedName);
+          throw error;
+        } finally {
+          connection.release();
+        }
+        return res.status(201).json({ ok: true, id });
+      } catch (error) {
+        await removeUpload();
+        return next(error);
+      }
+    },
+  );
+
   app.post("/api/admin/login", adminLogin, async (req, res, next) => {
     try {
       const session = await loginAdmin(pool, req.body?.email, req.body?.password);
@@ -708,10 +898,7 @@ export function createApp(pool, uploadDir) {
       if (isCloudResume(row.resume_stored_name)) {
         const stream = await openResume(resumeBucket, row.resume_stored_name);
         if (!stream) return res.status(404).json({ error: "Resume file not found" });
-        res.setHeader(
-          "Content-Disposition",
-          `attachment; filename="${downloadName}"`,
-        );
+        res.setHeader("Content-Disposition", attachmentDisposition(row.resume_filename));
         stream.on("error", next);
         return stream.pipe(res);
       }
@@ -719,6 +906,49 @@ export function createApp(pool, uploadDir) {
       const filePath = path.join(uploadDir, stored);
       if (!fs.existsSync(filePath)) {
         return res.status(404).json({ error: "Resume file not found" });
+      }
+      return res.download(filePath, downloadName);
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.get("/api/admin/creator-applications", requireAdmin, async (_req, res, next) => {
+    try {
+      const items = await query(
+        pool,
+        `SELECT id, full_name, email, instagram_handle, content_language,
+                content_language_2, sample_reel_url, insights_filename,
+                registration_fee_inr, razorpay_payment_id, created_at
+         FROM creator_applications ORDER BY created_at DESC`,
+      );
+      res.json({ items });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/creator-applications/:id/insights", requireAdmin, async (req, res, next) => {
+    try {
+      const rows = await query(
+        pool,
+        "SELECT insights_filename, insights_stored_name FROM creator_applications WHERE id = ?",
+        [req.params.id],
+      );
+      const row = rows[0];
+      if (!row) return res.status(404).json({ error: "Application not found" });
+      const downloadName = path.basename(row.insights_filename).replace(/[\r\n"]/g, "");
+      if (isCloudResume(row.insights_stored_name)) {
+        const stream = await openResume(resumeBucket, row.insights_stored_name);
+        if (!stream) return res.status(404).json({ error: "Insights file not found" });
+        res.setHeader("Content-Disposition", attachmentDisposition(row.insights_filename));
+        stream.on("error", next);
+        return stream.pipe(res);
+      }
+      const stored = path.basename(row.insights_stored_name);
+      const filePath = path.join(uploadDir, stored);
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ error: "Insights file not found" });
       }
       return res.download(filePath, downloadName);
     } catch (error) {
@@ -739,6 +969,15 @@ export function createApp(pool, uploadDir) {
   app.get(
     ["/privacy-policy", "/privacy-policy/"],
     sendLegalPage("privacy-policy/index.html"),
+  );
+  app.get(["/terms", "/terms/"], sendLegalPage("terms/index.html"));
+  app.get(
+    ["/cookie-policy", "/cookie-policy/"],
+    sendLegalPage("cookie-policy/index.html"),
+  );
+  app.get(
+    ["/disclaimer", "/disclaimer/"],
+    sendLegalPage("disclaimer/index.html"),
   );
   app.get(
     ["/delete-account", "/delete-account/"],
@@ -775,7 +1014,7 @@ export function createApp(pool, uploadDir) {
     res.type("text/plain; charset=utf-8");
     return res.sendFile(file);
   });
-  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/"], sendAppHtml);
+  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/"], sendAppHtml);
 
   if (fs.existsSync(path.join(distDir, "index.html"))) {
     app.use(express.static(distDir));
@@ -787,12 +1026,13 @@ export function createApp(pool, uploadDir) {
 
   app.use((error, _req, res, _next) => {
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({ error: "Resume must be 5MB or smaller" });
+      const label = error.field === "instagramInsights" ? "Insights" : "Resume";
+      return res.status(400).json({ error: `${label} must be 5MB or smaller` });
     }
     if (error?.type === "entity.parse.failed") {
       return res.status(400).json({ error: "Invalid JSON" });
     }
-    if (error instanceof Error && /Resume must be/.test(error.message)) {
+    if (error instanceof Error && /^(Resume|Insights) must be/.test(error.message)) {
       return res.status(400).json({ error: error.message });
     }
     console.error(error);

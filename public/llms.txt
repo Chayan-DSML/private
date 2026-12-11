@@ -2,16 +2,20 @@
 
 > TourBhook is an AI travel planner from Pramahar Technologies. It builds route-aware itineraries for a day in a new city, after the trip is booked.
 
-The website publishes the product, a FAQ, company stories, a public seed, referral coins, the privacy policy, and account deletion steps. Subscriptions are sold in the mobile app. Seed contributions are paid on the website.
+The website publishes the product, a FAQ, company stories, a public seed, referral coins, the udaanBhook creator challenge, the privacy policy, the terms of use, the cookie policy, the disclaimer, and account deletion steps. Subscriptions are sold in the mobile app. Seed contributions are paid on the website.
 
 ## Pages
 
 - [Home](https://www.tourbhook.com/): What TourBhook is and how to join the waitlist
 - [FAQs](https://www.tourbhook.com/faqs): How TourBhook differs from booking sites, inbox organizers, and map planners
-- [pulseBhook](https://www.tourbhook.com/pulsebhook): Official notes, including the founder story dated 28 October 2026
+- [pulseBhook](https://www.tourbhook.com/pulsebhook): Official notes, including the PRAMAHAR editorial and the Android launch dated 6 December 2026
 - [seedBhook](https://www.tourbhook.com/seedbhook): A non-refundable seed contribution toward the 1 crore rupee goal
 - [milesBhook](https://www.tourbhook.com/milesbhook): Referral coins for subscriptions bought in the mobile app
-- [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location
+- [udaanBhook](https://www.tourbhook.com/udaanbhook): TourBhook’s 21-day creator challenge. Creators share a referral code and compete for a tier reward.
+- [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location, seedBhook, crewBhook, partner applications and the CEO’s office
+- [Terms and conditions](https://www.tourbhook.com/terms): Terms of use for the app and the website, including plans, refunds and account deletion
+- [Cookie policy](https://www.tourbhook.com/cookie-policy): Strictly necessary cookies on tourbhook.com, the app, and the PRAMAHAR website
+- [Disclaimer](https://www.tourbhook.com/disclaimer): TourBhook is a planning tool, and travel details must be confirmed with the provider
 - [Delete account](https://www.tourbhook.com/delete-account): How to ask for account deletion without signing in
 
 ## Optional

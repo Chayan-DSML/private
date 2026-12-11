@@ -47,11 +47,48 @@ const PAGES = [
     body: `
       <h1>News, launches, and stories</h1>
       <p>pulseBhook is the official notes page for TourBhook, a product of Pramahar Technologies. The stories are written for readers who want the company in its own words: what the product is for, where the idea came from, and what the team is building next. This page is the index. Each story opens on its own address under pulseBhook.</p>
+      <h2>Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision</h2>
+      <p>Published on 6 December 2026. The note is the company's account of PRAMAHAR and TourBhook. The story page opens with a rounded frame for the press film, then an executive summary, the meaning of the name PRAMAHAR, five vision pillars, twelve questions from the press conference, and a closing statement. PRAMAHAR is described as emotion and TourBhook as purpose. Android readers can still get the app on Google Play. The full note lives at its own address under pulseBhook.</p>
+      <h2>TourBhook is live on Android</h2>
+      <p>Published on 6 December 2026. The TourBhook app went live for everyone on Android at 12:00 PM IST. The story plays the launch film, then gives a short summary and the points worth sharing. Google Play is open. The iOS app will be updated shortly, and the waitlist continues for iOS. That waitlist uses the Gmail, Google Workspace, or iCloud address a person signs in with on Google Play or the App Store. The note lives at its own address under pulseBhook.</p>
       <h2>How TourBhook Is Building A Budget-First TravelTech Ecosystem For Indian Travellers</h2>
       <p>Published on 27 November 2026. The note describes TourBhook as an Indian travel-tech startup founded by Chayan Agarwal. Booking sites have made tickets and rooms easier to buy, and travelers still switch between maps, blogs, and communities to decide where to go and what a trip will cost. The piece covers budget-first planning, SocialBhook for travel discovery, and a review ecosystem meant to favor genuine experiences over paid promotions. It traces the idea to a February 2025 Jaipur trip planned around a 5,000 rupee budget, and it places the product under Pramahar.</p>
       <h2>A Founder's Vision for Simpler Budget Travel</h2>
       <p>Published on 28 October 2026. The story starts from that same Jaipur week and the friction of piecing an affordable trip together from many sources. Chayan Agarwal began working on the TourBhook concept in November 2025. TourBhook is the name travelers see. PRAMAHAR is the parent company. The first release is described as a practical foundation, with later capabilities guided by what travelers actually need.</p>
-      <p>Both notes are the company's own account. They are not a press kit and they are not a booking page. Reporters who need facts about the company can use the Press and Media page. Readers who want the product can join the waitlist from the home page.</p>
+      <p>These notes are the company's own account, including the PRAMAHAR editorial and the Android launch. They are not a booking page. Reporters who need facts about the company can use the Press and Media page. Android readers can get the app on Google Play at https://play.google.com/store/apps/details?id=com.tourbhookmobile. The iOS app will be updated shortly, and the waitlist on the home page continues for iOS.</p>
+    `,
+  },
+  {
+    path: "/pulsebhook/pramahar-editorial",
+    title: "Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision | pulseBhook",
+    description:
+      "The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards a travel-tech ecosystem.",
+    body: `
+      <h1>Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision</h1>
+      <p>The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards building a globally recognised travel-tech ecosystem. The page opens with a rounded frame for the press film. The writing below is the company's own account. The Android launch film stays on its own story.</p>
+      <h2>Executive summary</h2>
+      <p>TourBhook is an emerging Indian travel-tech platform built with the ambition of transforming how people discover destinations, plan journeys, manage travel budgets and connect with fellow travellers. Unlike conventional travel platforms that primarily focus on transactional services such as flight and hotel bookings, TourBhook aims to strengthen the entire travel decision-making journey through discovery, affordability, authentic information, technology and human connections.</p>
+      <p>The philosophy behind TourBhook is simple: technology should simplify travel, not complicate it further. The company recognises fragmented travel planning, misleading online information, financial constraints, difficulty finding compatible travel companions and concerns surrounding traveller safety. Through a community-driven and budget-first approach, TourBhook aims to make travel more accessible to students, working professionals, families, solo travellers and adventure enthusiasts. Its longer aim includes employment, local businesses, partnerships and people's lives, beyond downloads and revenue.</p>
+      <h2>The story behind PRAMAHAR</h2>
+      <p>PRAMAHAR represents three individuals who hold significant importance in the entrepreneur's personal journey, and the entrepreneur considers himself the fourth pillar. PRA is Pramila, described as mother. MA is Manoj, described as father. HAR is Harshita, described as someone who holds a special place in the entrepreneur's life. The name was conceived in February 2026, several months before the company's incorporation on August 27, 2026, according to the entrepreneurial account provided. The note states that PRAMAHAR represents emotion and TourBhook represents a purpose.</p>
+      <h2>Vision and questions</h2>
+      <p>The vision sits on five areas: travel discovery, travel affordability, human connections, technology and AI, and trust and authenticity. The page then sets out twelve questions for the article, covering why another travel application is needed, how TourBhook differs from established companies, access across income groups, fake reviews, travelling with strangers, artificial intelligence, a sustainable business, partners in aviation and hospitality, a global presence, the emotional meaning of PRAMAHAR, who inspires the entrepreneur, and the legacy the company wants to create.</p>
+      <p>The close says PRAMAHAR is the foundation, TourBhook is the vision, and human experiences are the purpose. Android readers can get the app on Google Play. The iOS app will be updated shortly, and the waitlist on the home page continues for iOS.</p>
+    `,
+  },
+  {
+    path: "/pulsebhook/android-live",
+    title: "TourBhook is live on Android | pulseBhook",
+    description:
+      "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
+    body: `
+      <h1>TourBhook is live on Android</h1>
+      <p>The TourBhook app is live for everyone on Android. It launched on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly, and the waitlist continues for iOS. This note is the company's own account of that launch. The film on the story page carries the announcement. The lines below are the points worth sharing, and they match what the home page already says.</p>
+      <h2>Points to share</h2>
+      <p>Android is open to everyone on Google Play. The listing is the one published on the home page, for the app id com.tourbhookmobile. The launch time is 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly. The waitlist on this website continues for iOS. Join that waitlist with the Gmail, Google Workspace, or iCloud address you sign in with on Google Play or the App Store.</p>
+      <p>TourBhook is an AI travel planner from Pramahar Technologies. It builds route-aware itineraries so a day in a new city stays in order, instead of jumping across town between disconnected stops. Booking sites sell flights, hotels, and tickets. TourBhook starts after the booking. It groups nearby places into walking clusters, accounts for transit time and opening hours, and keeps the day from backtracking. Travelers set a destination, a duration, and a pace. The plan can then be saved, edited, or cloned from a curator and adjusted to new dates.</p>
+      <p>Recommendations prefer places rated 4.5 stars or higher. Review notes are summarized so the useful points are easy to scan. When a day runs long, the plan can suggest a break at a nearby cafe or restaurant. Packing notes follow the weather and the activities on the itinerary. TourBhook does not replace a booking checkout, a receipt inbox, offline map downloads, or group expense splitting. Those jobs stay with the tools built for them.</p>
+      <p>The same launch is on the home page. Visitors who use iPhone still join the waitlist there. pulseBhook is the index of official notes, and this page is the launch story. seedBhook is the public seed, a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal. milesBhook explains referral coins: a monthly subscription bought in the mobile app adds 10 coins, and a yearly subscription adds 100 coins. A referral code on its own does not add coins. Reporters who need company facts can use the Press and Media page.</p>
     `,
   },
   {
@@ -81,6 +118,25 @@ const PAGES = [
       <h2>Trips the collection can reach</h2>
       <p>At 5,00,000 coins, the collection is a free trip anywhere in India. At 10,00,000 coins, the collection is an international trip to one South Asian country. Those trips are based on the total coins collected from paid app subscriptions.</p>
       <p>The code itself comes from the waitlist. Join with the Gmail, Google Workspace, or iCloud address you can sign in with on Google Play or the App Store. That rule is only for the waitlist. milesBhook does not take a subscription payment, and it does not ask for an address of its own. Read the coin rules here, then get the code from the home page. The three steps on the page are sharing the code, the new user subscribing in the app, and the coins landing in the collection after that payment. Monthly and yearly are the only two plans that add coins.</p>
+    `,
+  },
+  {
+    path: "/udaanbhook",
+    title: "udaanBhook | TourBhook by PRAMAHAR",
+    description:
+      "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
+    body: `
+      <h1>udaanBhook</h1>
+      <p>TourBhook’s 21-Day Creator Challenge. Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.</p>
+      <h2>Why udaanBhook?</h2>
+      <p>udaan means flight. Bhook is the hunger to explore. Together, they capture the urge to go somewhere new and bring back a story worth sharing. Join to learn TourBhook hands-on, create in your own voice, and track referrals over 21 days.</p>
+      <h2>Creator tier eligibility</h2>
+      <p>Micro is 1,000 to 9,999 Instagram followers. Middle is 10,000 to 99,999. Upper 1 is 1,00,000 to 1,99,999. Upper 2 is 2,00,000 to 2,99,999. Upper 3 is 3,00,000 to 3,99,999. Upper 4 is 4,00,000 to 4,99,999. Higher is 5,00,000 or more.</p>
+      <h2>How to apply</h2>
+      <p>Apply with your Instagram profile, two different preferred content languages, a sample Reel, and recent Instagram Insights. TourBhook reviews the profile and follower count. If you are shortlisted, the team confirms your tier and start date and shares the product walkthrough, feature checklist, and your referral link and code. From that start date you have 21 days to publish in your own language and share the code. No link submission is required. Tag TourBhook on Instagram when you publish each challenge post and keep that post public for at least six months. TourBhook verifies the results before announcing the winners.</p>
+      <h2>Targets and rewards</h2>
+      <p>Each verified user counts once when they complete a purchase on TourBhook using your unique referral code. A download, sign-up, or Instagram follow alone does not count. You qualify when your count reaches the lower end of the Average Expectations range. For Micro, the minimum is 3,713 verified purchasers. Micro’s target is 5,000 and the reward is a BANGE Travel Backpack. Middle’s target is 10,000 and the reward is the MOKOBARA The Transit Backpack 2.0 30L. Upper 1’s target is 15,000 and the reward is the MOKOBARA Transit Cabin Pro trolley. Upper 2’s target is 25,000 and the reward is a two-week sponsored trip to Nepal, Sri Lanka, or Bhutan. Upper 3’s target is 50,000 and the reward is a two-week sponsored trip to Thailand. Upper 4’s target is 75,000 and the reward is a two-week sponsored trip to Vietnam. Higher’s target is 1,00,000 or more and the reward is one week in Kuala Lumpur and one week in Singapore.</p>
+      <p>In each tier, up to five creators below the reward eligibility minimum receive TourBhook merchandise. The creators closest to that minimum rank first. Registration is on this page and includes a fee of ₹11. The form asks for the name as on the PAN card, email, Instagram handle, two different content languages, a Reel link, and an Insights file. Location access is required to send it, as with the other public forms.</p>
     `,
   },
 ];

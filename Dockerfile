@@ -15,6 +15,7 @@ WORKDIR /app
 COPY server/package.json server/package-lock.json ./server/
 RUN npm ci --omit=dev --prefix server
 COPY server ./server
+COPY shared ./shared
 COPY --from=web /src/dist ./dist
 ENV NODE_ENV=production
 ENV STATIC_DIR=/app/dist

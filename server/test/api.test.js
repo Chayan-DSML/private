@@ -42,6 +42,7 @@ async function clearLeads() {
     "seed_pledges",
     "contact_messages",
     "job_applications",
+    "creator_applications",
     "partner_applications",
     "feature_ideas",
   ]) {
@@ -341,6 +342,8 @@ test("opening a pulse story adds one read", async () => {
   const listedResponse = await fetch(`${base}/api/pulse-reads`);
   assert.equal(listedResponse.status, 200);
   const listed = await listedResponse.json();
+  assert.ok(listed.reads["pramahar-editorial"] >= 400);
+  assert.ok(listed.reads["android-live"] >= 400);
   assert.ok(listed.reads["beyond-bookings"] >= 400);
   assert.ok(listed.reads["jaipur-vision"] >= 400);
   const opened = await fetch(`${base}/api/pulse-reads/beyond-bookings`, { method: "POST" });

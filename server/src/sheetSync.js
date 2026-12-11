@@ -5,36 +5,6 @@ import { query } from "./db.js";
 const SHEET_ID = "1Keb7wKRBunizhsx6CxpOnQomf2FpfrvB13-ilq5PXak";
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 
-const FEATURE_NAMES = {
-  f1: "AI Itinerary Builder",
-  f2: "Offline Maps",
-  f3: "Group Trip Planning",
-  f4: "Live Transit Tracking",
-  f5: "Local Food Discovery",
-};
-
-const STORY_NAMES = {
-  "beyond-bookings": "How TourBhook Is Building A Budget-First TravelTech Ecosystem For Indian Travellers",
-  "jaipur-vision": "A Founder’s Vision for Simpler Budget Travel",
-};
-
-function formatIst(value) {
-  if (!value) return "";
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-  const get = (type) => parts.find((part) => part.type === type)?.value || "";
-  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")} IST`;
-}
-
 export function sheetCell(value) {
   return String(value ?? "").replace(/[\t\r\n]/g, " ").trim();
 }
@@ -71,6 +41,41 @@ export function parseSheetCsv(text) {
   return rows.filter((item) => item.some((value) => value !== ""));
 }
 
+const NUMERIC_HEADERS = new Set(["registration_fee_inr", "latitude", "longitude"]);
+
+export function sameSheetCell(left, right, numeric = false) {
+  const a = sheetCell(left);
+  const b = sheetCell(right);
+  if (a === b) return true;
+  if (!numeric || a === "" || b === "") return false;
+  const an = Number(a);
+  const bn = Number(b);
+  return Number.isFinite(an) && Number.isFinite(bn) && an === bn;
+}
+
+export function plainNumber(value) {
+  if (value === null || value === undefined || value === "") return "";
+  const n = Number(value);
+  return Number.isFinite(n) ? String(n) : sheetCell(value);
+}
+
+function looksLikeSheetNumber(text) {
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
+}
+
+export function sheetKeystrokes(value, asNumber = false) {
+  const text = sheetCell(value);
+  if (!text) return "";
+  const keepLiteral =
+    text.startsWith("@") ||
+    text.startsWith("=") ||
+    text.startsWith("+") ||
+    text.startsWith("-") ||
+    (!asNumber && looksLikeSheetNumber(text));
+  if (keepLiteral) return `="${text.replaceAll('"', '""')}"`;
+  return text;
+}
+
 export function planSheetWrites(headers, desired, existingRows) {
   const wanted = desired.filter((row) => sheetCell(row[0]) !== "");
   if (!existingRows) {
@@ -97,131 +102,84 @@ export function planSheetWrites(headers, desired, existingRows) {
       next += 1;
       continue;
     }
-    if (values.some((value, index) => sheetCell(current.values[index]) !== sheetCell(value))) {
+    if (values.some((value, index) => !sameSheetCell(
+      current.values[index],
+      value,
+      NUMERIC_HEADERS.has(sheetCell(headers[index])),
+    ))) {
       writes.push({ row: current.row, values });
     }
   }
   return writes;
 }
 
-function place(row) {
-  return [row.latitude ?? "", row.longitude ?? ""];
+export function formatIst(value) {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type) => parts.find((part) => part.type === type)?.value || "";
+  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")} IST`;
 }
 
-async function loadRows(pool) {
-  const waitlist = await query(
+export const UDAAN_HEADERS = [
+  "application_id",
+  "full_name",
+  "email",
+  "instagram_handle",
+  "content_language",
+  "content_language_2",
+  "sample_reel_url",
+  "insights_filename",
+  "registration_fee_inr",
+  "razorpay_order_id",
+  "razorpay_payment_id",
+  "created_at",
+  "latitude",
+  "longitude",
+];
+
+export function udaanSheetRows(applications) {
+  return applications.map((row) => [
+    row.id,
+    row.full_name,
+    row.email,
+    row.instagram_handle,
+    row.content_language,
+    row.content_language_2 || "",
+    row.sample_reel_url,
+    row.insights_filename,
+    plainNumber(row.registration_fee_inr),
+    row.razorpay_order_id || "",
+    row.razorpay_payment_id || "",
+    formatIst(row.created_at),
+    plainNumber(row.latitude),
+    plainNumber(row.longitude),
+  ]);
+}
+
+async function loadUdaan(pool) {
+  const applications = await query(
     pool,
-    `SELECT s.referral_code, s.email, s.referred_by_code, s.reward_credits,
-            s.created_at, s.latitude, s.longitude,
-            (SELECT COUNT(*) FROM waitlist_signups c WHERE c.referred_by_code = s.referral_code) AS referral_count
-     FROM waitlist_signups s ORDER BY s.created_at`,
+    `SELECT id, full_name, email, instagram_handle, content_language,
+            content_language_2, sample_reel_url, insights_filename,
+            registration_fee_inr, razorpay_order_id, razorpay_payment_id,
+            created_at, latitude, longitude
+     FROM creator_applications ORDER BY created_at`,
   );
-  const referrals = await query(
-    pool,
-    `SELECT id, referrer_email, referral_code, referred_email, created_at
-     FROM waitlist_referrals ORDER BY created_at`,
-  );
-  const crew = await query(
-    pool,
-    `SELECT id, role_id, role_title, full_name, email, phone, linkedin_url, experience,
-            github_url, why_join, resume_filename, created_at, latitude, longitude
-     FROM job_applications ORDER BY created_at`,
-  );
-  const seed = await query(
-    pool,
-    `SELECT id, name, amount_inr, email, note, razorpay_payment_id, razorpay_order_id,
-            status, created_at, latitude, longitude
-     FROM seed_pledges ORDER BY created_at`,
-  );
-  const ceo = await query(
-    pool,
-    `SELECT id, name, email, topic, message, created_at, notified_at, latitude, longitude
-     FROM ceo_office_messages ORDER BY created_at`,
-  );
-  const contact = await query(
-    pool,
-    `SELECT id, name, email, message, created_at, latitude, longitude
-     FROM contact_messages ORDER BY created_at`,
-  );
-  const partner = await query(
-    pool,
-    `SELECT id, full_name, phone, experience, location, created_at, latitude, longitude
-     FROM partner_applications ORDER BY created_at`,
-  );
-  const ideas = await query(
-    pool,
-    "SELECT id, body, created_at FROM feature_ideas ORDER BY created_at",
-  );
-  const deletions = await query(
-    pool,
-    `SELECT id, email, name, phone, details, created_at
-     FROM account_deletion_requests ORDER BY created_at`,
-  );
-  const votes = await query(
-    pool,
-    "SELECT feature_id, votes FROM feature_votes ORDER BY feature_id",
-  );
-  const reads = await query(
-    pool,
-    "SELECT slug, read_count FROM pulse_reads ORDER BY slug",
-  );
-  return [
-    {
-      name: "waitlist",
-      headers: ["referral_id", "email", "referred_by_referral_id", "referral_count", "reward_credits", "created_at", "existing_referral_id_if_duplicate", "latitude", "longitude"],
-      rows: waitlist.map((row) => [row.referral_code, row.email, row.referred_by_code || "", row.referral_count, row.reward_credits, formatIst(row.created_at), "", ...place(row)]),
-    },
-    {
-      name: "referrals",
-      headers: ["referral_event_id", "referrer_email", "referral_code", "referred_email", "created_at"],
-      rows: referrals.map((row) => [row.id, row.referrer_email, row.referral_code, row.referred_email, formatIst(row.created_at)]),
-    },
-    {
-      name: "crewBhook",
-      headers: ["application_id", "role_id", "role_title", "full_name", "email", "phone", "linkedin_url", "experience", "github_url", "why_join", "resume_filename", "created_at", "latitude", "longitude"],
-      rows: crew.map((row) => [row.id, row.role_id, row.role_title, row.full_name, row.email, row.phone || "", row.linkedin_url || "", row.experience, row.github_url || "", row.why_join, row.resume_filename, formatIst(row.created_at), ...place(row)]),
-    },
-    {
-      name: "seedBhook",
-      headers: ["session_id", "name", "amount", "email", "notes", "payment_id", "order_id", "status", "created_at", "latitude", "longitude"],
-      rows: seed.map((row) => [row.id, row.name, row.amount_inr, row.email, row.note || "", row.razorpay_payment_id || "", row.razorpay_order_id || "", row.status, formatIst(row.created_at), ...place(row)]),
-    },
-    {
-      name: "ceo-office",
-      headers: ["message_id", "name", "email", "topic", "message", "created_at", "notified_at", "latitude", "longitude"],
-      rows: ceo.map((row) => [row.id, row.name || "", row.email, row.topic || "", row.message, formatIst(row.created_at), formatIst(row.notified_at), ...place(row)]),
-    },
-    {
-      name: "contact-us",
-      headers: ["message_id", "name", "email", "message", "created_at", "latitude", "longitude"],
-      rows: contact.map((row) => [row.id, row.name, row.email, row.message, formatIst(row.created_at), ...place(row)]),
-    },
-    {
-      name: "partner",
-      headers: ["application_id", "full_name", "phone", "experience", "location", "created_at", "latitude", "longitude"],
-      rows: partner.map((row) => [row.id, row.full_name, row.phone, row.experience, row.location, formatIst(row.created_at), ...place(row)]),
-    },
-    {
-      name: "ideas",
-      headers: ["idea_id", "idea", "created_at"],
-      rows: ideas.map((row) => [row.id, row.body, formatIst(row.created_at)]),
-    },
-    {
-      name: "account-deletions",
-      headers: ["request_id", "email", "name", "phone", "details", "created_at"],
-      rows: deletions.map((row) => [row.id, row.email, row.name || "", row.phone || "", row.details || "", formatIst(row.created_at)]),
-    },
-    {
-      name: "feature-votes",
-      headers: ["feature_id", "feature", "votes"],
-      rows: votes.map((row) => [row.feature_id, FEATURE_NAMES[row.feature_id] || row.feature_id, row.votes]),
-    },
-    {
-      name: "pulse-reads",
-      headers: ["slug", "story", "reads"],
-      rows: reads.map((row) => [row.slug, STORY_NAMES[row.slug] || row.slug, row.read_count]),
-    },
-  ];
+  return {
+    name: "udaanBhook",
+    headers: UDAAN_HEADERS,
+    rows: udaanSheetRows(applications),
+  };
 }
 
 async function workbookSheetNames() {
@@ -331,10 +289,11 @@ async function goTo(page, cell) {
   await delay(220);
 }
 
-async function writeRow(page, rowNumber, values) {
+async function writeRow(page, rowNumber, values, headers = []) {
   await goTo(page, `A${rowNumber}`);
   for (let column = 0; column < values.length; column += 1) {
-    const value = sheetCell(values[column]);
+    const asNumber = rowNumber > 1 && NUMERIC_HEADERS.has(sheetCell(headers[column]));
+    const value = sheetKeystrokes(values[column], asNumber);
     if (value) await page.keyboard.type(value);
     else await page.keyboard.press("Delete");
     if (column < values.length - 1) await page.keyboard.press("Tab");
@@ -343,18 +302,12 @@ async function writeRow(page, rowNumber, values) {
   await delay(350);
 }
 
-async function syncAll(pool) {
-  const tables = await loadRows(pool);
+async function syncUdaan(pool) {
+  const table = await loadUdaan(pool);
   const names = new Set(await workbookSheetNames());
-  const jobs = [];
-  for (const table of tables) {
-    const existing = names.has(table.name) ? await readSheet(table.name) : null;
-    const writes = planSheetWrites(table.headers, table.rows, existing);
-    if (!names.has(table.name) || writes.length) {
-      jobs.push({ name: table.name, create: !names.has(table.name), writes });
-    }
-  }
-  if (!jobs.length) return;
+  const existing = names.has(table.name) ? await readSheet(table.name) : null;
+  const writes = planSheetWrites(table.headers, table.rows, existing);
+  if (names.has(table.name) && !writes.length) return;
   const browser = await puppeteer.launch({
     executablePath: chromePath(),
     headless: true,
@@ -366,12 +319,10 @@ async function syncAll(pool) {
     await page.goto(SHEET_URL, { waitUntil: "domcontentloaded", timeout: 90000 });
     await page.waitForSelector(".docs-sheet-tab", { timeout: 60000 });
     await delay(1200);
-    for (const job of jobs) {
-      if (job.create) await createSheet(page, job.name);
-      else await selectSheet(page, job.name);
-      for (const write of job.writes) {
-        await writeRow(page, write.row, write.values);
-      }
+    if (!names.has(table.name)) await createSheet(page, table.name);
+    else await selectSheet(page, table.name);
+    for (const write of writes) {
+      await writeRow(page, write.row, write.values, table.headers);
     }
   } finally {
     await browser.close();
@@ -390,7 +341,7 @@ export function scheduleSheetSync(pool) {
     timer = setTimeout(() => {
       waiting = null;
       chain = chain
-        .then(() => syncAll(pool))
+        .then(() => syncUdaan(pool))
         .catch((error) => {
           console.error("sheet sync failed:", error.message);
         })

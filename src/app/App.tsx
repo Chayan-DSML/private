@@ -13,7 +13,6 @@ import {
   Linkedin,
   Twitter,
   Youtube,
-  X,
   CheckCircle,
   MapPin,
   Calendar,
@@ -36,9 +35,11 @@ import {
   Gift,
   Coins,
 } from "lucide-react";
+import { createCheckoutSession } from "../../shared/checkoutSession.js";
 import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
-
+import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
+import { UdaanBhook } from "./components/UdaanBhook";
 type Page =
   | "home"
   | "about"
@@ -52,7 +53,8 @@ type Page =
   | "faqs"
   | "pulse"
   | "seed"
-  | "miles";
+  | "miles"
+  | "udaan";
 
 const OFFICE_MAILTO = "mailto:info@tourbhook.com";
 
@@ -100,6 +102,7 @@ const PATH_PAGES: Partial<Record<Page, string>> = {
   pulse: "/pulsebhook",
   seed: "/seedbhook",
   miles: "/milesbhook",
+  udaan: "/udaanbhook",
 };
 
 const QUERY_PAGES: Page[] = [
@@ -146,6 +149,14 @@ type PulseSection = {
   website?: { label: string; href: string };
 };
 
+type PulseVideo = {
+  title: string;
+  src?: string;
+  poster?: string;
+  captions?: string;
+  youtubeId?: string;
+};
+
 type PulseArticle = {
   slug: string;
   date: string;
@@ -153,10 +164,49 @@ type PulseArticle = {
   dek?: string;
   image?: string;
   imageAlt?: string;
-  sections: PulseSection[];
+  video?: PulseVideo;
+  summary?: string;
+  pointers?: { text: string; href?: string }[];
+  sections?: PulseSection[];
+  layout?: "editorial";
 };
 
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.tourbhookmobile";
+
 const PULSE_ARTICLES: PulseArticle[] = [
+  {
+    slug: "pramahar-editorial",
+    date: "6 December 2026",
+    title:
+      "Redefining Travel Through Technology, Human Connections and a Purpose-Driven Vision",
+    dek: "The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards building a globally recognised travel-tech ecosystem.",
+    layout: "editorial",
+    video: {
+      title: "TourBhook and PRAMAHAR — Press release",
+    },
+  },
+  {
+    slug: "android-live",
+    date: "6 December 2026",
+    title: "TourBhook is live on Android",
+    dek: "The app opened for everyone on 6 December 2026 at 12:00 PM IST. The film carries the launch. These are the points worth passing on.",
+    video: {
+      title: "TourBhook is live on Android",
+      src: "/pulse/android-live.mp4",
+      poster: "/pulse/android-live.jpg",
+      captions: "/pulse/android-live.vtt",
+    },
+    summary:
+      "The TourBhook app is live for everyone on Android. It launched on 6 December 2026 at 12:00 PM IST. The iOS app will be updated shortly, and the waitlist continues for iOS.",
+    pointers: [
+      { text: "Android is open to everyone on Google Play." },
+      { text: "Get it on Google Play", href: PLAY_STORE_URL },
+      { text: "The launch time is 6 December 2026 at 12:00 PM IST." },
+      { text: "The iOS app will be updated shortly. The waitlist on tourbhook.com continues for iOS." },
+      { text: "Join that waitlist with the Gmail, Google Workspace, or iCloud address you sign in with on Google Play or the App Store." },
+      { text: "TourBhook plans the day after a trip is booked. Booking checkout, a receipt inbox, offline map downloads, and group expense splitting stay with the tools built for those jobs." },
+    ],
+  },
   {
     slug: "beyond-bookings",
     date: "27 November 2026",
@@ -402,6 +452,29 @@ function requestDeviceLocation() {
   });
 }
 
+const HOME_DESCRIPTION =
+  "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.";
+
+function pageDescription(page: Page, article?: PulseArticle) {
+  if (article?.slug === "pramahar-editorial") {
+    return "The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards a travel-tech ecosystem.";
+  }
+  if (article?.slug === "android-live") return HOME_DESCRIPTION;
+  if (article?.dek) return article.dek;
+  if (article?.summary) return article.summary;
+  if (article?.slug === "jaipur-vision") {
+    return "A Jaipur trip planned around a ₹5,000 budget became the starting point for TourBhook.";
+  }
+  const descriptions: Partial<Record<Page, string>> = {
+    faqs: "How TourBhook differs from booking sites, inbox organizers, and do-it-yourself map planners.",
+    pulse: "Official notes from TourBhook: news, launches, and stories.",
+    seed: "The TourBhook seed: a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal.",
+    miles: "Referral coins for TourBhook: 10 coins for a monthly app subscription and 100 coins for a yearly one.",
+    udaan: "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
+  };
+  return descriptions[page] ?? HOME_DESCRIPTION;
+}
+
 export default function App() {
   const initialLocation = locationState();
   const [currentPage, setCurrentPage] = useState<Page>(initialLocation.page);
@@ -437,7 +510,6 @@ export default function App() {
   const [seedPending, setSeedPending] = useState(false);
   const [seedRaised, setSeedRaised] = useState(0);
   const [seedAccepted, setSeedAccepted] = useState(false);
-  const [showTermsModal, setShowTermsModal] = useState(false);
   const [waitlistSubmitted, setWaitlistSubmitted] =
     useState(false);
   const [contactSubmitted, setContactSubmitted] =
@@ -648,7 +720,12 @@ export default function App() {
         : "pulseBhook | TourBhook by PRAMAHAR",
       seed: "seedBhook | TourBhook by PRAMAHAR",
       miles: "milesBhook | TourBhook by PRAMAHAR",
+      udaan: "udaanBhook | TourBhook by PRAMAHAR",
     };
+    const description = document.querySelector('meta[name="description"]');
+    if (description) {
+      description.setAttribute("content", pageDescription(currentPage, pulseArticle));
+    }
     document.title = titles[currentPage] ?? "TourBhook by PRAMAHAR";
     const link = document.querySelector('link[rel="canonical"]');
     if (link) {
@@ -786,6 +863,7 @@ export default function App() {
       }
       setSeedPending(false);
       await new Promise<void>((resolve, reject) => {
+        const session = createCheckoutSession();
         const checkout = new window.Razorpay!({
           key: order.keyId,
           amount: order.amountPaise,
@@ -799,6 +877,8 @@ export default function App() {
             razorpay_payment_id: string;
             razorpay_signature: string;
           }) => {
+            const result = session.paymentSucceeded();
+            if (result === "ignored") return;
             try {
               await postJson("/api/seed-payments/verify", {
                 pledgeId: order.pledgeId,
@@ -806,19 +886,29 @@ export default function App() {
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
               });
+              setSeedError("");
               setSeedRecordedAmount(amount);
               setSeedSubmitted(true);
-              resolve();
+              if (result === "paid") resolve();
             } catch (err) {
-              reject(err);
+              const message = err instanceof Error ? err.message : "Could not confirm the payment";
+              if (result === "paid") reject(err);
+              else setSeedError(message);
             }
           },
           modal: {
-            ondismiss: () => resolve(),
+            ondismiss: () => {
+              const outcome = session.dismissed();
+              if (outcome === "failed") {
+                reject(new Error("Payment did not go through. You can try again."));
+                return;
+              }
+              if (outcome === "cancelled") resolve();
+            },
           },
         });
         checkout.on("payment.failed", () => {
-          reject(new Error("Payment did not go through. You can try again."));
+          session.paymentFailed();
         });
         checkout.open();
       });
@@ -936,6 +1026,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white">
+      <>
       {/* Navigation */}
       <nav className="sticky top-0 z-40 w-full border-b border-slate-100/50 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-12">
@@ -982,6 +1073,12 @@ export default function App() {
               className={`transition-colors hover:text-slate-900 ${currentPage === "miles" ? "font-semibold text-slate-900" : ""}`}
             >
               milesBhook
+            </button>
+            <button
+              onClick={() => navigateTo("udaan")}
+              className={`transition-colors hover:text-slate-900 ${currentPage === "udaan" ? "font-semibold text-slate-900" : ""}`}
+            >
+              udaanBhook
             </button>
             <button
               onClick={() => navigateTo("crewbhook")}
@@ -1046,6 +1143,12 @@ export default function App() {
                 className={`text-left font-medium ${currentPage === "miles" ? "text-teal-600" : "text-slate-600"}`}
               >
                 milesBhook
+              </button>
+              <button
+                onClick={() => navigateTo("udaan")}
+                className={`text-left font-medium ${currentPage === "udaan" ? "text-teal-600" : "text-slate-600"}`}
+              >
+                udaanBhook
               </button>
               <button
                 onClick={() => navigateTo("home", "services")}
@@ -3784,7 +3887,7 @@ export default function App() {
                             key={item.slug}
                             type="button"
                             onClick={() => openPulse(item.slug)}
-                            className={`grid w-full gap-8 border-b border-slate-200 py-12 text-left md:items-center ${item.image ? "md:grid-cols-[minmax(0,1fr)_18rem]" : ""}`}
+                            className={`grid w-full gap-8 border-b border-slate-200 py-12 text-left md:items-center ${item.image || item.video?.poster ? "md:grid-cols-[minmax(0,1fr)_18rem]" : ""}`}
                           >
                             <div>
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-600">
@@ -3797,18 +3900,18 @@ export default function App() {
                                 {item.title}
                               </h2>
                               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg">
-                                {item.dek ?? item.sections[0]?.paragraphs[0]}
+                                {item.dek ?? item.summary ?? item.sections?.[0]?.paragraphs[0]}
                               </p>
                               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-900">
                                 Read story
                                 <ArrowRight className="h-4 w-4" />
                               </span>
                             </div>
-                            {item.image ? (
+                            {item.video?.poster || item.image ? (
                               <img
-                                src={item.image}
-                                alt={item.imageAlt}
-                                className="aspect-[4/3] w-full rounded-2xl object-cover"
+                                src={item.video?.poster ?? item.image}
+                                alt={item.video?.title ?? item.imageAlt}
+                                className={`w-full rounded-2xl object-cover ${item.video ? "aspect-video" : "aspect-[4/3]"}`}
                               />
                             ) : null}
                           </button>
@@ -3826,6 +3929,19 @@ export default function App() {
                       Back to pulseBhook
                     </button>
                   </div>
+                );
+              }
+              if (article.layout === "editorial") {
+                return (
+                  <PulseEditorial
+                    date={article.date}
+                    reads={pulseReads[article.slug]}
+                    videoSrc={article.video?.youtubeId ? `https://www.youtube.com/watch?v=${article.video.youtubeId}` : article.video?.src}
+                    posterSrc={article.video?.poster}
+                    captionsSrc={article.video?.captions}
+                    videoCaption={article.video?.title ?? article.title}
+                    onBack={() => openPulse()}
+                  />
                 );
               }
               return (
@@ -3854,14 +3970,42 @@ export default function App() {
                     </div>
                   </div>
                   <div className="mx-auto max-w-3xl px-6 py-12">
-                    {article.image ? (
+                    {article.video ? (
+                      <RoundedVideoBox
+                        videoSrc={article.video.youtubeId ? `https://www.youtube.com/watch?v=${article.video.youtubeId}` : article.video.src}
+                        posterSrc={article.video.poster}
+                        captionsSrc={article.video.captions}
+                        caption={article.video.title}
+                      />
+                    ) : article.image ? (
                       <img
                         src={article.image}
                         alt={article.imageAlt}
                         className="mb-10 w-full rounded-3xl object-cover"
                       />
                     ) : null}
-                    {article.sections.map((section) => (
+                    {article.summary ? (
+                      <p className="mb-8 text-lg leading-relaxed text-slate-600">{article.summary}</p>
+                    ) : null}
+                    {article.pointers?.length ? (
+                      <section className="mb-10">
+                        <h2 className="mb-4 text-2xl font-bold text-slate-900">Points to share</h2>
+                        <ul className="list-disc space-y-3 pl-6">
+                          {article.pointers.map((point) => (
+                            <li key={point.text} className="text-lg leading-relaxed text-slate-600">
+                              {point.href ? (
+                                <a href={point.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal-700">
+                                  {point.text}
+                                </a>
+                              ) : (
+                                point.text
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : null}
+                    {(article.sections ?? []).map((section) => (
                       <section key={section.heading || "lede"} className="mb-10">
                         {section.heading ? (
                           <h2 className="mb-4 text-2xl font-bold text-slate-900">{section.heading}</h2>
@@ -4099,7 +4243,9 @@ export default function App() {
           </div>
         )}
 
-        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles"].includes(currentPage) && (
+        {currentPage === "udaan" && <UdaanBhook />}
+
+        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan"].includes(currentPage) && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center animate-in fade-in duration-500">
             <div className="mb-6 text-7xl">🗺️</div>
             <h1 className="mb-3 text-4xl font-bold text-slate-900">Page not found</h1>
@@ -4159,78 +4305,30 @@ export default function App() {
                 Company
               </h4>
               <ul className="grid grid-flow-col grid-rows-5 gap-x-8 gap-y-2 text-left text-sm text-slate-500">
-                <li>
-                  <button
-                    onClick={() => navigateTo("about")}
-                    className="hover:text-teal-600"
-                  >
-                    About Us
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("pulse")}
-                    className="hover:text-teal-600"
-                  >
-                    pulseBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("seed")}
-                    className="hover:text-teal-600"
-                  >
-                    seedBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("miles")}
-                    className="hover:text-teal-600"
-                  >
-                    milesBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("crewbhook")}
-                    className="hover:text-teal-600"
-                  >
-                    crewBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("partner")}
-                    className="hover:text-teal-600"
-                  >
-                    Partner with Us
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => { navigateTo("roadmap"); window.scrollTo(0,0); }}
-                    className="hover:text-teal-600"
-                  >
-                    Wishlist
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => { navigateTo("press"); window.scrollTo(0,0); }}
-                    className="hover:text-teal-600"
-                  >
-                    Press &amp; Media
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("ceo")}
-                    className="hover:text-teal-600"
-                  >
-                    CEO's Office
-                  </button>
-                </li>
+                {(
+                  [
+                    ["pulse", "pulseBhook"],
+                    ["seed", "seedBhook"],
+                    ["miles", "milesBhook"],
+                    ["udaan", "udaanBhook"],
+                    ["crewbhook", "crewBhook"],
+                    ["about", "About Us"],
+                    ["partner", "Partner with Us"],
+                    ["roadmap", "Wishlist"],
+                    ["press", "Press & Media"],
+                    ["ceo", "CEO's Office"],
+                  ] as const
+                ).map(([page, label]) => (
+                  <li key={page}>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(page)}
+                      className="hover:text-teal-600"
+                    >
+                      {label}
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
@@ -4270,15 +4368,17 @@ export default function App() {
           <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-sm font-normal leading-none text-slate-500 md:flex-row">
             <p className="m-0">© 2026 TourBhook Inc.</p>
             <div className="flex items-center gap-6">
-              <button
-                type="button"
-                onClick={() => setShowTermsModal(true)}
-                className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900"
-              >
+              <a href="/terms" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
                 Terms
-              </button>
+              </a>
               <a href="/privacy-policy" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
                 Privacy
+              </a>
+              <a href="/cookie-policy" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
+                Cookies
+              </a>
+              <a href="/disclaimer" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
+                Disclaimer
               </a>
               <a href="/delete-account" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
                 Delete account
@@ -4287,6 +4387,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      </>
 
       {/* Referral gate */}
       {referralGateOpen && (
@@ -4346,71 +4447,17 @@ export default function App() {
         </div>
       )}
 
-      {/* Terms Modal */}
       {/* Cookie Consent Banner */}
       {!cookieDismissed && !referralGateOpen && (
         <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white px-6 py-4 shadow-lg md:bottom-6 md:left-6 md:right-auto md:max-w-md md:rounded-2xl md:border md:shadow-xl">
-          <p className="mb-3 text-sm text-slate-600">We use minimal cookies to keep the site working and understand how visitors interact with it. No ad tracking, ever.</p>
+          <p className="mb-3 text-sm text-slate-600">We use only strictly necessary cookies to keep the site working. We do not use analytics, advertising or tracking cookies.</p>
           <div className="flex items-center gap-3">
             <button onClick={() => setCookieDismissed(true)} className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white transition hover:bg-slate-700">
               Got it
             </button>
-            <a href="/privacy-policy" className="text-sm text-slate-400 underline transition hover:text-slate-600">
-              Privacy Policy
+            <a href="/cookie-policy" className="text-sm text-slate-400 underline transition hover:text-slate-600">
+              Cookie Policy
             </a>
-          </div>
-        </div>
-      )}
-
-      {showTermsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 p-6">
-              <h3 className="text-xl font-bold text-slate-900">
-                Terms and Conditions
-              </h3>
-              <button
-                onClick={() => setShowTermsModal(false)}
-                className="rounded-full p-2 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="overflow-y-auto p-6">
-              <div className="space-y-5 text-sm text-slate-600 leading-relaxed">
-                <p className="text-slate-400 text-xs">Last updated: September 2026</p>
-                {[
-                  { title: "1. Acceptance of Terms", body: "By accessing or using TourBhook (\"the App\"), operated by Pramahar Technologies, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the App." },
-                  { title: "2. Use of the Service", body: "TourBhook provides AI-assisted travel planning and itinerary management. The App is currently in pre-launch phase. Features displayed may change before the official release. You may not use the service for any unlawful purpose or in a way that could damage, disable, or impair the service." },
-                  { title: "3. Waitlist & Early Access", body: "By joining the waitlist, you agree to receive email communications from TourBhook regarding product updates and launch announcements. You may unsubscribe at any time. Waitlist position is not guaranteed and may change." },
-                  { title: "4. Intellectual Property", body: "All content, branding, and technology within TourBhook — including the TB logo, product name, and AI systems — are the intellectual property of Pramahar Technologies. You may not reproduce, distribute, or create derivative works without prior written permission." },
-                  { title: "5. Third-Party Services", body: "The App may integrate with third-party services including mapping providers, booking platforms, and AI APIs. We are not responsible for the availability, accuracy, or content of third-party services." },
-                  { title: "6. Limitation of Liability", body: "TourBhook and Pramahar Technologies shall not be liable for any indirect, incidental, or consequential damages arising from your use of the App, including travel disruptions, booking errors, or reliance on AI-generated itineraries." },
-                  { title: "7. Changes to Terms", body: "We reserve the right to modify these Terms at any time. Continued use of the App after changes are posted constitutes your acceptance of the revised Terms." },
-                  { title: "8. Contact", body: "For any questions about these Terms, use the button below. It opens the mail app on this device." },
-                ].map((section, i) => (
-                  <div key={i}>
-                    <div className="mb-1 font-semibold text-slate-800">{section.title}</div>
-                    <p>{section.body}</p>
-                    {section.title.startsWith("8.") ? (
-                      <EmailOfficeButton
-                        label="Email us"
-                        subject="Terms question"
-                        className="mt-3 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 font-semibold text-white"
-                      />
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="border-t border-slate-100 bg-slate-50 p-6 text-right">
-              <button
-                onClick={() => setShowTermsModal(false)}
-                className="rounded-lg bg-slate-900 px-6 py-2 text-white"
-              >
-                Close
-              </button>
-            </div>
           </div>
         </div>
       )}

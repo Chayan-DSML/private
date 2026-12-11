@@ -25,6 +25,12 @@ function legalPagePaths() {
         const suffix = query ? `?${query}` : "";
         if (pathname === "/privacy-policy" || pathname === "/privacy-policy/") {
           req.url = `/privacy-policy/index.html${suffix}`;
+        } else if (pathname === "/terms" || pathname === "/terms/") {
+          req.url = `/terms/index.html${suffix}`;
+        } else if (pathname === "/cookie-policy" || pathname === "/cookie-policy/") {
+          req.url = `/cookie-policy/index.html${suffix}`;
+        } else if (pathname === "/disclaimer" || pathname === "/disclaimer/") {
+          req.url = `/disclaimer/index.html${suffix}`;
         } else if (pathname === "/delete-account" || pathname === "/delete-account/") {
           req.url = `/delete-account/index.html${suffix}`;
         } else if (
@@ -35,7 +41,9 @@ function legalPagePaths() {
           pathname === "/seedbhook" ||
           pathname === "/seedbhook/" ||
           pathname === "/milesbhook" ||
-          pathname === "/milesbhook/"
+          pathname === "/milesbhook/" ||
+          pathname === "/udaanbhook" ||
+          pathname === "/udaanbhook/"
         ) {
           req.url = `/index.html${suffix}`;
         }
