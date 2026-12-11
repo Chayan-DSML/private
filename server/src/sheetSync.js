@@ -41,6 +41,31 @@ export function parseSheetCsv(text) {
   return rows.filter((item) => item.some((value) => value !== ""));
 }
 
+export function sameSheetCell(left, right) {
+  const a = sheetCell(left);
+  const b = sheetCell(right);
+  if (a === b) return true;
+  if (a === "" || b === "") return false;
+  const an = Number(a);
+  const bn = Number(b);
+  return Number.isFinite(an) && Number.isFinite(bn) && an === bn;
+}
+
+export function plainNumber(value) {
+  if (value === null || value === undefined || value === "") return "";
+  const n = Number(value);
+  return Number.isFinite(n) ? String(n) : sheetCell(value);
+}
+
+export function sheetKeystrokes(value) {
+  const text = sheetCell(value);
+  if (!text) return "";
+  if (text.startsWith("@") || text.startsWith("=") || text.startsWith("+")) {
+    return `="${text.replaceAll('"', '""')}"`;
+  }
+  return text;
+}
+
 export function planSheetWrites(headers, desired, existingRows) {
   const wanted = desired.filter((row) => sheetCell(row[0]) !== "");
   if (!existingRows) {
@@ -67,7 +92,7 @@ export function planSheetWrites(headers, desired, existingRows) {
       next += 1;
       continue;
     }
-    if (values.some((value, index) => sheetCell(current.values[index]) !== sheetCell(value))) {
+    if (values.some((value, index) => !sameSheetCell(current.values[index], value))) {
       writes.push({ row: current.row, values });
     }
   }
@@ -118,12 +143,12 @@ export function udaanSheetRows(applications) {
     row.content_language_2 || "",
     row.sample_reel_url,
     row.insights_filename,
-    row.registration_fee_inr,
+    plainNumber(row.registration_fee_inr),
     row.razorpay_order_id || "",
     row.razorpay_payment_id || "",
     formatIst(row.created_at),
-    row.latitude ?? "",
-    row.longitude ?? "",
+    plainNumber(row.latitude),
+    plainNumber(row.longitude),
   ]);
 }
 
@@ -253,7 +278,7 @@ async function goTo(page, cell) {
 async function writeRow(page, rowNumber, values) {
   await goTo(page, `A${rowNumber}`);
   for (let column = 0; column < values.length; column += 1) {
-    const value = sheetCell(values[column]);
+    const value = sheetKeystrokes(values[column]);
     if (value) await page.keyboard.type(value);
     else await page.keyboard.press("Delete");
     if (column < values.length - 1) await page.keyboard.press("Tab");

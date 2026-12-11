@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planSheetWrites, parseSheetCsv, udaanSheetRows, UDAAN_HEADERS } from "../src/sheetSync.js";
+import { planSheetWrites, parseSheetCsv, udaanSheetRows, UDAAN_HEADERS, sheetKeystrokes } from "../src/sheetSync.js";
 
 const headers = ["message_id", "name", "email"];
 
@@ -63,16 +63,33 @@ test("an udaanBhook application becomes one sheet row", () => {
       razorpay_order_id: "order_1",
       razorpay_payment_id: "pay_1",
       created_at: "2026-12-11T12:00:00.000Z",
-      latitude: 12.97,
-      longitude: 77.59,
+      latitude: "12.970000",
+      longitude: "77.590000",
     },
   ]);
   assert.equal(rows[0].length, UDAAN_HEADERS.length);
   assert.equal(rows[0][0], "app-1");
   assert.equal(rows[0][1], "Asha Rao");
   assert.equal(rows[0][5], "English");
-  assert.equal(rows[0][8], 11);
+  assert.equal(rows[0][8], "11");
+  assert.equal(rows[0][12], "12.97");
+  assert.equal(rows[0][13], "77.59");
   assert.equal(rows[0][11], "2026-12-11 17:30 IST");
+});
+
+test("sheet coordinates match after trailing zeros are dropped", () => {
+  const headers = ["application_id", "latitude", "longitude"];
+  const writes = planSheetWrites(
+    headers,
+    [["app-1", "12.97", "77.59"]],
+    [headers, ["app-1", "12.970000", "77.590000"]],
+  );
+  assert.deepEqual(writes, []);
+});
+
+test("an Instagram handle is entered as text", () => {
+  assert.equal(sheetKeystrokes("@asha"), '="@asha"');
+  assert.equal(sheetKeystrokes("asha"), "asha");
 });
 
 test("quoted commas in a sheet export stay in one cell", () => {
