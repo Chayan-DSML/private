@@ -1,0 +1,72 @@
+.table-wrap {
+  overflow-x: auto;
+  margin: 16px 0 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.table-wrap table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.table-wrap table:has(th:nth-child(3)),
+.table-wrap table:has(td:nth-child(3)) {
+  min-width: 720px;
+}
+
+.table-wrap th,
+.table-wrap td {
+  border: 0;
+  padding: 16px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table-wrap thead th {
+  background: #0f172a;
+  color: #fff;
+  font-weight: 600;
+}
+
+.table-wrap tbody td,
+.table-wrap tbody th {
+  border-top: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.table-wrap tbody td:first-child,
+.table-wrap tbody th:first-child {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.table-wrap tbody tr {
+  background: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.table-wrap tbody tr:hover {
+  background: #f8fafc;
+}
+
+.table-wrap tbody tr.is-selected,
+.table-wrap tbody tr.is-selected:hover {
+  background: #f0fdfa;
+}
+
+.table-wrap tbody tr:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: -2px;
+}
+
+.table-selection {
+  margin: 0 0 18px;
+  color: #0f766e;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
