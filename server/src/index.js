@@ -763,6 +763,7 @@ export function createApp(pool, uploadDir) {
             [paymentId, feeId],
           );
           await connection.commit();
+          scheduleSheetSync(pool);
         } catch (error) {
           await connection.rollback().catch(() => {});
           if (resumeBucket) await deleteResume(resumeBucket, storedName);

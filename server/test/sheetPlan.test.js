@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { planSheetWrites, parseSheetCsv } from "../src/sheetSync.js";
+import { planSheetWrites, parseSheetCsv, udaanSheetRows, UDAAN_HEADERS } from "../src/sheetSync.js";
 
 const headers = ["message_id", "name", "email"];
 
@@ -46,6 +46,33 @@ test("a new response is appended after the last stored row", () => {
   assert.deepEqual(writes, [
     { row: 3, values: ["c", "Lin", "lin@example.com"] },
   ]);
+});
+
+test("an udaanBhook application becomes one sheet row", () => {
+  const rows = udaanSheetRows([
+    {
+      id: "app-1",
+      full_name: "Asha Rao",
+      email: "asha@example.com",
+      instagram_handle: "asha",
+      content_language: "Hindi",
+      content_language_2: "English",
+      sample_reel_url: "https://www.instagram.com/reel/abc",
+      insights_filename: "insights.png",
+      registration_fee_inr: 11,
+      razorpay_order_id: "order_1",
+      razorpay_payment_id: "pay_1",
+      created_at: "2026-12-11T12:00:00.000Z",
+      latitude: 12.97,
+      longitude: 77.59,
+    },
+  ]);
+  assert.equal(rows[0].length, UDAAN_HEADERS.length);
+  assert.equal(rows[0][0], "app-1");
+  assert.equal(rows[0][1], "Asha Rao");
+  assert.equal(rows[0][5], "English");
+  assert.equal(rows[0][8], 11);
+  assert.equal(rows[0][11], "2026-12-11 17:30 IST");
 });
 
 test("quoted commas in a sheet export stay in one cell", () => {
