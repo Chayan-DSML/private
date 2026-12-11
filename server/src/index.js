@@ -740,6 +740,7 @@ export function createApp(pool, uploadDir) {
     ["/privacy-policy", "/privacy-policy/"],
     sendLegalPage("privacy-policy/index.html"),
   );
+  app.get(["/terms", "/terms/"], sendLegalPage("terms/index.html"));
   app.get(
     ["/delete-account", "/delete-account/"],
     sendLegalPage("delete-account/index.html"),

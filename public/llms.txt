@@ -2,7 +2,7 @@
 
 > TourBhook is an AI travel planner from Pramahar Technologies. It builds route-aware itineraries for a day in a new city, after the trip is booked.
 
-The website publishes the product, a FAQ, company stories, a public seed, referral coins, the privacy policy, and account deletion steps. Subscriptions are sold in the mobile app. Seed contributions are paid on the website.
+The website publishes the product, a FAQ, company stories, a public seed, referral coins, the privacy policy, the terms of use, and account deletion steps. Subscriptions are sold in the mobile app. Seed contributions are paid on the website.
 
 ## Pages
 
@@ -11,7 +11,8 @@ The website publishes the product, a FAQ, company stories, a public seed, referr
 - [pulseBhook](https://www.tourbhook.com/pulsebhook): Official notes, including the PRAMAHAR editorial and the Android launch dated 6 December 2026
 - [seedBhook](https://www.tourbhook.com/seedbhook): A non-refundable seed contribution toward the 1 crore rupee goal
 - [milesBhook](https://www.tourbhook.com/milesbhook): Referral coins for subscriptions bought in the mobile app
-- [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location
+- [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location, seedBhook, crewBhook, partner applications and the CEO’s office
+- [Terms and conditions](https://www.tourbhook.com/terms): Terms of use for the app and the website, including plans, refunds and account deletion
 - [Delete account](https://www.tourbhook.com/delete-account): How to ask for account deletion without signing in
 
 ## Optional

@@ -25,6 +25,8 @@ function legalPagePaths() {
         const suffix = query ? `?${query}` : "";
         if (pathname === "/privacy-policy" || pathname === "/privacy-policy/") {
           req.url = `/privacy-policy/index.html${suffix}`;
+        } else if (pathname === "/terms" || pathname === "/terms/") {
+          req.url = `/terms/index.html${suffix}`;
         } else if (pathname === "/delete-account" || pathname === "/delete-account/") {
           req.url = `/delete-account/index.html${suffix}`;
         } else if (

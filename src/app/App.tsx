@@ -13,7 +13,6 @@ import {
   Linkedin,
   Twitter,
   Youtube,
-  X,
   CheckCircle,
   MapPin,
   Calendar,
@@ -485,7 +484,6 @@ export default function App() {
   const [seedPending, setSeedPending] = useState(false);
   const [seedRaised, setSeedRaised] = useState(0);
   const [seedAccepted, setSeedAccepted] = useState(false);
-  const [showTermsModal, setShowTermsModal] = useState(false);
   const [waitlistSubmitted, setWaitlistSubmitted] =
     useState(false);
   const [contactSubmitted, setContactSubmitted] =
@@ -4359,13 +4357,9 @@ export default function App() {
           <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-sm font-normal leading-none text-slate-500 md:flex-row">
             <p className="m-0">© 2026 TourBhook Inc.</p>
             <div className="flex items-center gap-6">
-              <button
-                type="button"
-                onClick={() => setShowTermsModal(true)}
-                className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900"
-              >
+              <a href="/terms" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
                 Terms
-              </button>
+              </a>
               <a href="/privacy-policy" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
                 Privacy
               </a>
@@ -4435,7 +4429,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Terms Modal */}
       {/* Cookie Consent Banner */}
       {!cookieDismissed && !referralGateOpen && (
         <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white px-6 py-4 shadow-lg md:bottom-6 md:left-6 md:right-auto md:max-w-md md:rounded-2xl md:border md:shadow-xl">
@@ -4447,59 +4440,6 @@ export default function App() {
             <a href="/privacy-policy" className="text-sm text-slate-400 underline transition hover:text-slate-600">
               Privacy Policy
             </a>
-          </div>
-        </div>
-      )}
-
-      {showTermsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 p-6">
-              <h3 className="text-xl font-bold text-slate-900">
-                Terms and Conditions
-              </h3>
-              <button
-                onClick={() => setShowTermsModal(false)}
-                className="rounded-full p-2 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="overflow-y-auto p-6">
-              <div className="space-y-5 text-sm text-slate-600 leading-relaxed">
-                <p className="text-slate-400 text-xs">Last updated: September 2026</p>
-                {[
-                  { title: "1. Acceptance of Terms", body: "By accessing or using TourBhook (\"the App\"), operated by Pramahar Technologies, you agree to be bound by these Terms and Conditions. If you do not agree, please do not use the App." },
-                  { title: "2. Use of the Service", body: "TourBhook provides AI-assisted travel planning and itinerary management. The App is currently in pre-launch phase. Features displayed may change before the official release. You may not use the service for any unlawful purpose or in a way that could damage, disable, or impair the service." },
-                  { title: "3. Waitlist & Early Access", body: "By joining the waitlist, you agree to receive email communications from TourBhook regarding product updates and launch announcements. You may unsubscribe at any time. Waitlist position is not guaranteed and may change." },
-                  { title: "4. Intellectual Property", body: "All content, branding, and technology within TourBhook — including the TB logo, product name, and AI systems — are the intellectual property of Pramahar Technologies. You may not reproduce, distribute, or create derivative works without prior written permission." },
-                  { title: "5. Third-Party Services", body: "The App may integrate with third-party services including mapping providers, booking platforms, and AI APIs. We are not responsible for the availability, accuracy, or content of third-party services." },
-                  { title: "6. Limitation of Liability", body: "TourBhook and Pramahar Technologies shall not be liable for any indirect, incidental, or consequential damages arising from your use of the App, including travel disruptions, booking errors, or reliance on AI-generated itineraries." },
-                  { title: "7. Changes to Terms", body: "We reserve the right to modify these Terms at any time. Continued use of the App after changes are posted constitutes your acceptance of the revised Terms." },
-                  { title: "8. Contact", body: "For any questions about these Terms, use the button below. It opens the mail app on this device." },
-                ].map((section, i) => (
-                  <div key={i}>
-                    <div className="mb-1 font-semibold text-slate-800">{section.title}</div>
-                    <p>{section.body}</p>
-                    {section.title.startsWith("8.") ? (
-                      <EmailOfficeButton
-                        label="Email us"
-                        subject="Terms question"
-                        className="mt-3 inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2 font-semibold text-white"
-                      />
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="border-t border-slate-100 bg-slate-50 p-6 text-right">
-              <button
-                onClick={() => setShowTermsModal(false)}
-                className="rounded-lg bg-slate-900 px-6 py-2 text-white"
-              >
-                Close
-              </button>
-            </div>
           </div>
         </div>
       )}
