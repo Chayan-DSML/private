@@ -4291,86 +4291,30 @@ export default function App() {
                 Company
               </h4>
               <ul className="grid grid-flow-col grid-rows-5 gap-x-8 gap-y-2 text-left text-sm text-slate-500">
-                <li>
-                  <button
-                    onClick={() => navigateTo("about")}
-                    className="hover:text-teal-600"
-                  >
-                    About Us
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("pulse")}
-                    className="hover:text-teal-600"
-                  >
-                    pulseBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("seed")}
-                    className="hover:text-teal-600"
-                  >
-                    seedBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("miles")}
-                    className="hover:text-teal-600"
-                  >
-                    milesBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("udaan")}
-                    className="hover:text-teal-600"
-                  >
-                    udaanBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("crewbhook")}
-                    className="hover:text-teal-600"
-                  >
-                    crewBhook
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("partner")}
-                    className="hover:text-teal-600"
-                  >
-                    Partner with Us
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => { navigateTo("roadmap"); window.scrollTo(0,0); }}
-                    className="hover:text-teal-600"
-                  >
-                    Wishlist
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => { navigateTo("press"); window.scrollTo(0,0); }}
-                    className="hover:text-teal-600"
-                  >
-                    Press &amp; Media
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => navigateTo("ceo")}
-                    className="hover:text-teal-600"
-                  >
-                    CEO's Office
-                  </button>
-                </li>
+                {(
+                  [
+                    ["pulse", "pulseBhook"],
+                    ["seed", "seedBhook"],
+                    ["miles", "milesBhook"],
+                    ["udaan", "udaanBhook"],
+                    ["crewbhook", "crewBhook"],
+                    ["about", "About Us"],
+                    ["partner", "Partner with Us"],
+                    ["roadmap", "Wishlist"],
+                    ["press", "Press & Media"],
+                    ["ceo", "CEO's Office"],
+                  ] as const
+                ).map(([page, label]) => (
+                  <li key={page}>
+                    <button
+                      type="button"
+                      onClick={() => navigateTo(page)}
+                      className="hover:text-teal-600"
+                    >
+                      {label}
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
