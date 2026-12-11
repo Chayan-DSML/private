@@ -87,10 +87,43 @@ test("sheet coordinates match after trailing zeros are dropped", () => {
   assert.deepEqual(writes, []);
 });
 
+test("a registration fee matches after trailing zeros are dropped", () => {
+  const headers = ["application_id", "registration_fee_inr"];
+  const writes = planSheetWrites(
+    headers,
+    [["app-1", "11"]],
+    [headers, ["app-1", "11.00"]],
+  );
+  assert.deepEqual(writes, []);
+});
+
 test("an Instagram handle is entered as text", () => {
   assert.equal(sheetKeystrokes("@asha"), '="@asha"');
   assert.equal(sheetKeystrokes("-2+2"), '="-2+2"');
   assert.equal(sheetKeystrokes("asha"), "asha");
+  assert.equal(sheetKeystrokes("00123"), '="00123"');
+  assert.equal(sheetKeystrokes("1e5"), '="1e5"');
+  assert.equal(sheetKeystrokes("1.50"), '="1.50"');
+  assert.equal(sheetKeystrokes("12.97", true), "12.97");
+});
+
+test("a numeric-looking handle is rewritten when digits were dropped", () => {
+  const headers = ["application_id", "instagram_handle", "latitude"];
+  const writes = planSheetWrites(
+    headers,
+    [["app-1", "00123", "12.97"], ["app-2", "1e5", "12.97"], ["app-3", "1.50", "12.97"]],
+    [
+      headers,
+      ["app-1", "123", "12.970000"],
+      ["app-2", "100000", "12.97"],
+      ["app-3", "1.5", "12.97"],
+    ],
+  );
+  assert.deepEqual(writes, [
+    { row: 2, values: ["app-1", "00123", "12.97"] },
+    { row: 3, values: ["app-2", "1e5", "12.97"] },
+    { row: 4, values: ["app-3", "1.50", "12.97"] },
+  ]);
 });
 
 test("quoted commas in a sheet export stay in one cell", () => {

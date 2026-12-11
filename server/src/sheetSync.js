@@ -41,11 +41,13 @@ export function parseSheetCsv(text) {
   return rows.filter((item) => item.some((value) => value !== ""));
 }
 
-export function sameSheetCell(left, right) {
+const NUMERIC_HEADERS = new Set(["registration_fee_inr", "latitude", "longitude"]);
+
+export function sameSheetCell(left, right, numeric = false) {
   const a = sheetCell(left);
   const b = sheetCell(right);
   if (a === b) return true;
-  if (a === "" || b === "") return false;
+  if (!numeric || a === "" || b === "") return false;
   const an = Number(a);
   const bn = Number(b);
   return Number.isFinite(an) && Number.isFinite(bn) && an === bn;
@@ -57,12 +59,20 @@ export function plainNumber(value) {
   return Number.isFinite(n) ? String(n) : sheetCell(value);
 }
 
-export function sheetKeystrokes(value) {
+function looksLikeSheetNumber(text) {
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
+}
+
+export function sheetKeystrokes(value, asNumber = false) {
   const text = sheetCell(value);
   if (!text) return "";
-  if (text.startsWith("@") || text.startsWith("=") || text.startsWith("+") || text.startsWith("-")) {
-    return `="${text.replaceAll('"', '""')}"`;
-  }
+  const keepLiteral =
+    text.startsWith("@") ||
+    text.startsWith("=") ||
+    text.startsWith("+") ||
+    text.startsWith("-") ||
+    (!asNumber && looksLikeSheetNumber(text));
+  if (keepLiteral) return `="${text.replaceAll('"', '""')}"`;
   return text;
 }
 
@@ -92,7 +102,11 @@ export function planSheetWrites(headers, desired, existingRows) {
       next += 1;
       continue;
     }
-    if (values.some((value, index) => !sameSheetCell(current.values[index], value))) {
+    if (values.some((value, index) => !sameSheetCell(
+      current.values[index],
+      value,
+      NUMERIC_HEADERS.has(sheetCell(headers[index])),
+    ))) {
       writes.push({ row: current.row, values });
     }
   }
@@ -275,10 +289,11 @@ async function goTo(page, cell) {
   await delay(220);
 }
 
-async function writeRow(page, rowNumber, values) {
+async function writeRow(page, rowNumber, values, headers = []) {
   await goTo(page, `A${rowNumber}`);
   for (let column = 0; column < values.length; column += 1) {
-    const value = sheetKeystrokes(values[column]);
+    const asNumber = rowNumber > 1 && NUMERIC_HEADERS.has(sheetCell(headers[column]));
+    const value = sheetKeystrokes(values[column], asNumber);
     if (value) await page.keyboard.type(value);
     else await page.keyboard.press("Delete");
     if (column < values.length - 1) await page.keyboard.press("Tab");
@@ -307,7 +322,7 @@ async function syncUdaan(pool) {
     if (!names.has(table.name)) await createSheet(page, table.name);
     else await selectSheet(page, table.name);
     for (const write of writes) {
-      await writeRow(page, write.row, write.values);
+      await writeRow(page, write.row, write.values, table.headers);
     }
   } finally {
     await browser.close();
