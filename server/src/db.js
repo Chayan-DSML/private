@@ -59,6 +59,12 @@ export async function migrate(pool) {
     );
   }
   await ensureWaitlistReferrals(pool);
+  await ensureColumn(
+    pool,
+    "creator_applications",
+    "content_language_2",
+    "VARCHAR(80) NOT NULL DEFAULT ''",
+  );
   await ensureSeedPayments(pool);
   await ensurePulseReads(pool);
   await ensureFeatureVotes(pool);

@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { CONTENT_LANGUAGES } from "../../../shared/contentLanguages.js";
 import { postForm } from "../api";
 
 const ELIGIBILITY = [
@@ -22,7 +23,7 @@ const REWARDS = [
 ] as const;
 
 const STEPS = [
-  ["Apply with your Instagram profile", "Use the website registration form to share your Instagram handle, preferred content language, a sample Reel, and recent Instagram Insights."],
+  ["Apply with your Instagram profile", "Use the website registration form to share your Instagram handle, two different preferred content languages, a sample Reel, and recent Instagram Insights."],
   ["Get approved and learn the app", "TourBhook reviews your Instagram profile and follower count. If you’re shortlisted, the team confirms your tier and start date and shares the product walkthrough, feature checklist, and your referral link and code."],
   ["Publish in your own voice", "Start creating content on your confirmed start date. From that date, you have 21 days to show real travel use cases in your own language. Share your referral link or code so viewers can use your unique code when purchasing on TourBhook."],
   ["Track referrals and submit your posts", "No link submission is required. Tag TourBhook on Instagram when you publish each challenge post, and keep the post public for at least six months. TourBhook verifies the results before announcing the winners."],
@@ -126,6 +127,8 @@ export function UdaanBhook() {
   const [openFaq, setOpenFaq] = useState(-1);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [language, setLanguage] = useState("");
+  const [secondLanguage, setSecondLanguage] = useState("");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -139,6 +142,8 @@ export function UdaanBhook() {
       data.set("longitude", String(place.longitude));
       await postForm("/api/creator-applications", data);
       form.reset();
+      setLanguage("");
+      setSecondLanguage("");
       setFeedback("Application received. We will reply by email.");
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : "Could not send the application");
@@ -314,7 +319,7 @@ export function UdaanBhook() {
           <div>
             <h2 className="text-3xl font-bold text-slate-900">Register</h2>
             <p className="mt-4 text-slate-600">
-              Use this form to share your Instagram handle, preferred content language, a sample Reel, and recent Instagram Insights. Location access is required before it can send.
+              Use this form to share your Instagram handle, two different preferred content languages, a sample Reel, and recent Instagram Insights. Location access is required before it can send.
             </p>
           </div>
           <form onSubmit={submit} className="grid gap-4 rounded-3xl border border-slate-200 bg-white p-6">
@@ -327,13 +332,47 @@ export function UdaanBhook() {
                 <label htmlFor="creator-email" className="text-sm font-semibold text-slate-900">Email address</label>
                 <input id="creator-email" name="email" type="email" autoComplete="email" required maxLength={320} className={fieldClass} />
               </div>
-              <div className="grid gap-2">
+              <div className="grid gap-2 sm:col-span-2">
                 <label htmlFor="instagram-profile" className="text-sm font-semibold text-slate-900">Instagram handle</label>
                 <input id="instagram-profile" name="instagramHandle" pattern="@?[A-Za-z0-9._]{1,30}" placeholder="@yourhandle" autoCapitalize="none" spellCheck={false} required maxLength={31} className={fieldClass} />
               </div>
               <div className="grid gap-2">
                 <label htmlFor="content-language" className="text-sm font-semibold text-slate-900">Preferred content language</label>
-                <input id="content-language" name="contentLanguage" required maxLength={80} className={fieldClass} />
+                <select
+                  id="content-language"
+                  name="contentLanguage"
+                  required
+                  value={language}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    setLanguage(next);
+                    if (next === secondLanguage) setSecondLanguage("");
+                  }}
+                  className={fieldClass}
+                >
+                  <option value="">Select a language</option>
+                  {CONTENT_LANGUAGES.map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="grid gap-2">
+                <label htmlFor="content-language-2" className="text-sm font-semibold text-slate-900">Second preferred language</label>
+                <select
+                  id="content-language-2"
+                  name="contentLanguage2"
+                  required
+                  value={secondLanguage}
+                  aria-describedby="second-language-help"
+                  onChange={(event) => setSecondLanguage(event.target.value)}
+                  className={fieldClass}
+                >
+                  <option value="">Select a different language</option>
+                  {CONTENT_LANGUAGES.filter((name) => name !== language).map((name) => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
+                <small id="second-language-help" className="text-xs text-slate-500">Choose a language different from the first.</small>
               </div>
               <div className="grid gap-2 sm:col-span-2">
                 <label htmlFor="sample-reel" className="text-sm font-semibold text-slate-900">Sample Reel link</label>

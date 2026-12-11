@@ -10,6 +10,7 @@ import multer from "multer";
 import { ensureAdmin, loginAdmin, requireAdmin } from "./auth.js";
 import { createPool, featureVoteIds, migrate, pulseReadSlugs, query } from "./db.js";
 import { sendCeoOfficeNote } from "./ceoMail.js";
+import { contentLanguagePair } from "../../shared/contentLanguages.js";
 import { attachmentDisposition } from "./attachmentName.js";
 import { deleteResume, isCloudResume, openResume, saveResume } from "./resumes.js";
 import { joinWaitlist, readLocation } from "./waitlist.js";
@@ -629,7 +630,7 @@ export function createApp(pool, uploadDir) {
         const fullName = text(req.body?.name, 200);
         const email = text(req.body?.email, 320)?.toLowerCase();
         const instagramHandle = text(req.body?.instagramHandle, 31);
-        const contentLanguage = text(req.body?.contentLanguage, 80);
+        const languages = contentLanguagePair(req.body?.contentLanguage, req.body?.contentLanguage2);
         const sampleReelUrl = optionalUrl(req.body?.sampleReelUrl);
         if (
           !fullName ||
@@ -637,14 +638,15 @@ export function createApp(pool, uploadDir) {
           !EMAIL.test(email) ||
           !instagramHandle ||
           !INSTAGRAM_HANDLE.test(instagramHandle) ||
-          !contentLanguage ||
+          !languages ||
           !sampleReelUrl ||
           !req.file
         ) {
           await removeUpload();
           return res.status(400).json({
-            error:
-              "Name, email, Instagram handle, language, reel link, and Insights file are required",
+            error: languages
+              ? "Name, email, Instagram handle, reel link, and Insights file are required"
+              : "Choose two different languages from the list",
           });
         }
         const place = requireLocation(req.body, res);
@@ -670,15 +672,16 @@ export function createApp(pool, uploadDir) {
             pool,
             `INSERT INTO creator_applications (
                id, full_name, email, instagram_handle, content_language,
-               sample_reel_url, insights_filename, insights_stored_name,
-               latitude, longitude
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               content_language_2, sample_reel_url, insights_filename,
+               insights_stored_name, latitude, longitude
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               id,
               fullName,
               email,
               instagramHandle,
-              contentLanguage,
+              languages.primary,
+              languages.alternate,
               sampleReelUrl,
               path.basename(req.file.originalname).replace(/[\r\n"]/g, ""),
               storedName,
@@ -837,7 +840,7 @@ export function createApp(pool, uploadDir) {
       const items = await query(
         pool,
         `SELECT id, full_name, email, instagram_handle, content_language,
-                sample_reel_url, insights_filename, created_at
+                content_language_2, sample_reel_url, insights_filename, created_at
          FROM creator_applications ORDER BY created_at DESC`,
       );
       res.json({ items });

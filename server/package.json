@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node --test test/api.test.js test/crawlHtml.test.js test/attachmentName.test.js"
+    "test": "node --test test/api.test.js test/crawlHtml.test.js test/attachmentName.test.js test/contentLanguages.test.js"
   },
   "dependencies": {
     "@google-cloud/storage": "7.17.2",
