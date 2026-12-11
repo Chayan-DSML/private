@@ -42,6 +42,7 @@ async function clearLeads() {
     "seed_pledges",
     "contact_messages",
     "job_applications",
+    "creator_applications",
     "partner_applications",
     "feature_ideas",
   ]) {

@@ -8,16 +8,19 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { postJson } from "../api";
+import { postForm, postJson } from "../api";
 import "./UdaanBhook.css";
 
 const NAV = [
   { id: "about", label: "About Us" },
   { id: "explore", label: "Explore" },
   { id: "offerings", label: "Our Offerings" },
+  { id: "apply", label: "Apply" },
   { id: "faqs", label: "FAQs" },
   { id: "contact", label: "Contact Us" },
 ];
+
+const APPLICATION_ENDPOINT = "/api/creator-applications";
 
 const OFFERINGS = [
   {
@@ -123,6 +126,107 @@ const FAQS = [
   },
 ];
 
+const CHALLENGE_FAQS: { q: string; a: string[] }[] = [
+  {
+    q: "What counts as a verified referral purchase, and how are app downloads and Instagram follows tracked?",
+    a: [
+      "A new user counts once toward your reward target when they enter your unique referral code at sign-up and successfully pay for a TourBhook subscription. The ₹149, ₹1,199 and ₹6,999 plans all qualify, as do subscriptions purchased at the applicable local plan price outside India.",
+      "The reward target counts paid subscriptions. TourBhook tracks verified Instagram follows separately using the Instagram account connected through the app’s “Connect your Instagram account” feature.",
+    ],
+  },
+  {
+    q: "Which TourBhook plans count, and is there a minimum purchase amount?",
+    a: [
+      "Any TourBhook subscription plan qualifies when a new user signs up with your referral code and pays directly through the TourBhook platform. There is no separate minimum purchase amount. A discounted subscription also qualifies once the user successfully pays the final plan price directly through TourBhook.",
+      "Payments made to a third-party company or individual are ineligible. After a successful payment through TourBhook, the subscription activates on the user’s TourBhook account.",
+    ],
+  },
+  {
+    q: "Can existing TourBhook users make qualifying purchases, and can one buyer count more than once?",
+    a: [
+      "Only new TourBhook users are eligible. Each eligible buyer counts once toward the reward target, even if they make multiple purchases.",
+    ],
+  },
+  {
+    q: "Where does a new user enter my referral code?",
+    a: [
+      "During sign-up in the TourBhook app, enter the creator’s code in the “Do you have a referral code?” field. If you use Google Sign-In, this field does not appear, so you cannot enter a referral code. The referral counts toward the creator’s reward target once the new user completes a paid subscription.",
+    ],
+  },
+  {
+    q: "What happens to my referral count if a purchase is cancelled, refunded, or disputed?",
+    a: [
+      "Cancelled, refunded, or disputed purchases are ineligible. Your referral count updates after the refund period ends, and you’ll receive an update if a purchase is excluded.",
+    ],
+  },
+  {
+    q: "Where can I track my verified referral purchases, and when are the counts updated?",
+    a: [
+      "You’ll receive an email as soon as a referred purchase is completed. Your verified referral count will be updated in accordance with TourBhook’s Terms and Conditions.",
+    ],
+  },
+  {
+    q: "What can I do if a qualifying purchase is missing from my referral count?",
+    a: [
+      "Your referral count updates automatically. A qualifying purchase is credited to you only if the buyer entered your unique referral code when signing up.",
+    ],
+  },
+  {
+    q: "What’s the difference between my tier’s target and the Average Expectations range, and what’s the exact minimum I need to qualify?",
+    a: [
+      "The target is the benchmark shown for your creator tier. The lower end of your tier’s Average Expectations range is the exact reward eligibility minimum. For example, Micro creators need at least 3,713 verified purchasers. Check Targets & Rewards for the minimum in your tier.",
+    ],
+  },
+  {
+    q: "Does every creator who reaches the minimum receive the tier reward, or are there limited winners?",
+    a: [
+      "Reaching the minimum makes you eligible for your tier’s reward, subject to final verification. TourBhook will confirm whether winner caps apply in the final challenge Terms & Conditions.",
+    ],
+  },
+  {
+    q: "When and how are cash rewards paid?",
+    a: [
+      "TourBhook will email confirmed cash reward recipients with the payout method, any verification steps, and the expected payment timeline after results are finalized.",
+    ],
+  },
+  {
+    q: "What expenses are covered by the sponsored trip, and which costs do I pay?",
+    a: [
+      "The trip duration and destination are listed under Targets & Rewards. TourBhook will confirm which expenses are covered and which you’ll pay before you accept the trip. Check the final Terms & Conditions for coverage details.",
+    ],
+  },
+  {
+    q: "How are the closest near misses selected for TourBhook merchandise, and what happens if creators tie for the last spot?",
+    a: [
+      "Each tier can award merchandise to up to five eligible creators whose verified purchaser counts come closest to the tier’s minimum without reaching it. If creators tie for the last spot, TourBhook will apply the tie-break rule published in the final Terms & Conditions.",
+    ],
+  },
+  {
+    q: "When will I hear if I’m shortlisted, and when does my 21-day challenge start and end?",
+    a: [
+      "If you’re shortlisted, TourBhook will email you at the address you registered with. Your challenge runs for 21 days from the start date confirmed in that email. Follow the dates in your confirmation, including the submission deadline.",
+    ],
+  },
+  {
+    q: "How many posts or reels do I need to publish, and are there required formats or platforms?",
+    a: [
+      "There is no minimum or maximum number of pieces of content. You can publish Instagram Stories, feed posts, or Reels during the challenge. Publish all challenge content on your own Instagram account that TourBhook verified and approved for participation.",
+    ],
+  },
+  {
+    q: "How and when do I submit my published post links?",
+    a: [
+      "Submit your Instagram post and Reel links before your 21-day challenge closes, using the instructions sent by TourBhook. Since Stories expire, follow the submission instructions for saving and sharing proof of each Story before it disappears.",
+    ],
+  },
+  {
+    q: "When will TourBhook confirm the final referral counts and announce the results?",
+    a: [
+      "TourBhook will confirm final referral counts after verifying qualifying purchases and accounting for cancellations, refunds, and disputes. TourBhook will share the results announcement date with participants. TourBhook will track the performance of your challenge content for six months after the 21-day challenge ends.",
+    ],
+  },
+];
+
 type Props = {
   playStoreUrl: string;
   onTourBhook: () => void;
@@ -163,7 +267,11 @@ export function UdaanBhook({ playStoreUrl, onTourBhook, onWaitlist }: Props) {
   const [solid, setSolid] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [openChallenge, setOpenChallenge] = useState(-1);
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState("");
+  const applicationEndpoint = APPLICATION_ENDPOINT;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -241,6 +349,29 @@ export function UdaanBhook({ playStoreUrl, onTourBhook, onWaitlist }: Props) {
       setPending(false);
     }
   };
+
+  const submitApplication = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!applicationEndpoint) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setFeedback("");
+    setSubmitting(true);
+    try {
+      const place = await deviceLocation();
+      data.set("latitude", String(place.latitude));
+      data.set("longitude", String(place.longitude));
+      await postForm(applicationEndpoint, data);
+      form.reset();
+      setFeedback("Application received. We will reply by email.");
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : "Could not send the application");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const fieldClass = "w-full rounded-xl border border-white/15 bg-[#050C12] px-4 py-3 text-sm font-normal text-white outline-none placeholder:text-[#A3B5C4] focus:border-[#00CEFF]";
 
   return (
     <div className="udaan">
@@ -511,6 +642,52 @@ export function UdaanBhook({ playStoreUrl, onTourBhook, onWaitlist }: Props) {
         </div>
       </section>
 
+      <section id="apply" className="scroll-mt-24 border-t border-white/10 py-20 lg:py-28">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#00CEFF]">Apply</p>
+            <h2 className="mt-4 text-4xl font-semibold text-white sm:text-5xl">Creator application</h2>
+            <p className="mt-4 text-[#A3B5C4]">
+              Shortlisted creators take part in a 21-day challenge. The form needs location access before it can send, matching the other public forms on this site.
+            </p>
+          </div>
+          <form onSubmit={submitApplication} className="grid gap-4 rounded-3xl border border-white/10 bg-[#071B2B] p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-2">
+                <label htmlFor="creator-name" className="text-sm font-semibold text-white">Full name</label>
+                <input id="creator-name" name="name" autoComplete="name" required maxLength={200} className={fieldClass} />
+              </div>
+              <div className="grid gap-2">
+                <label htmlFor="creator-email" className="text-sm font-semibold text-white">Email address</label>
+                <input id="creator-email" name="email" type="email" autoComplete="email" required maxLength={320} className={fieldClass} />
+              </div>
+              <div className="grid gap-2">
+                <label htmlFor="instagram-profile" className="text-sm font-semibold text-white">Instagram handle</label>
+                <input id="instagram-profile" name="instagramHandle" pattern="@?[A-Za-z0-9._]{1,30}" placeholder="@yourhandle" autoCapitalize="none" spellCheck={false} required maxLength={31} className={fieldClass} />
+              </div>
+              <div className="grid gap-2">
+                <label htmlFor="content-language" className="text-sm font-semibold text-white">Preferred content language</label>
+                <input id="content-language" name="contentLanguage" required maxLength={80} className={fieldClass} />
+              </div>
+              <div className="grid gap-2 sm:col-span-2">
+                <label htmlFor="sample-reel" className="text-sm font-semibold text-white">Sample Reel link</label>
+                <input id="sample-reel" name="sampleReelUrl" type="url" placeholder="https://www.instagram.com/reel/…" required maxLength={500} className={fieldClass} />
+              </div>
+              <div className="grid gap-2 sm:col-span-2">
+                <label htmlFor="instagram-insights" className="text-sm font-semibold text-white">Recent Instagram Insights</label>
+                <input id="instagram-insights" name="instagramInsights" type="file" accept=".png,.jpg,.jpeg,.pdf" aria-describedby="insights-help" required className={`${fieldClass} file:mr-4 file:rounded-full file:border-0 file:bg-[#00CEFF] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#050C12]`} />
+                <small id="insights-help" className="text-xs font-normal text-[#A3B5C4]">Upload a screenshot or PDF of your recent Insights.</small>
+              </div>
+            </div>
+            <button type="submit" disabled={!applicationEndpoint || submitting} className="rounded-full bg-[#00CEFF] px-5 py-3 text-sm font-semibold text-[#050C12] disabled:opacity-60">
+              {submitting ? "Submitting…" : "Submit application"}
+            </button>
+            {!applicationEndpoint ? <p className="text-sm text-[#A3B5C4]">Applications aren’t open yet.</p> : null}
+            <p role="status" className="text-sm text-[#D5E2EA]">{feedback}</p>
+          </form>
+        </div>
+      </section>
+
       <section id="faqs" className="scroll-mt-24 py-20 lg:py-28">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <h2 className="text-4xl font-semibold text-white sm:text-5xl">Questions</h2>
@@ -532,6 +709,42 @@ export function UdaanBhook({ playStoreUrl, onTourBhook, onWaitlist }: Props) {
                 </div>
               );
             })}
+          </div>
+          <h2 id="faq-title" className="mt-16 text-4xl font-semibold text-white sm:text-5xl">Frequently asked questions</h2>
+          <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
+            {CHALLENGE_FAQS.map((item, index) => {
+              const open = openChallenge === index;
+              return (
+                <div key={item.q}>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                    aria-expanded={open}
+                    onClick={() => setOpenChallenge(open ? -1 : index)}
+                  >
+                    <span className="text-base font-semibold text-white">{item.q}</span>
+                    <span className="text-[#00CEFF]" aria-hidden="true">{open ? "–" : "+"}</span>
+                  </button>
+                  {open ? (
+                    <div className="space-y-3 pb-5">
+                      {item.a.map((paragraph) => (
+                        <p key={paragraph} className="text-sm leading-relaxed text-[#A3B5C4]">{paragraph}</p>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section id="challenge-terms" className="scroll-mt-24 border-t border-white/10 py-20" aria-labelledby="terms-title">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          <h2 id="terms-title" className="text-4xl font-semibold text-white sm:text-5xl">Terms & Conditions</h2>
+          <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#A3B5C4]">
+            <p>Only shortlisted creators can take part. Your 21-day challenge begins on the start date confirmed by TourBhook.</p>
+            <p>TourBhook does not pay for or reimburse ads, paid promotions, or post boosting for challenge content.</p>
           </div>
         </div>
       </section>
