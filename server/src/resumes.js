@@ -1,6 +1,6 @@
 import { Storage } from "@google-cloud/storage";
 
-const OBJECT_NAME = /^(resumes|insights)\/[0-9a-f-]{36}\.(pdf|doc|docx|png|jpg|jpeg)$/;
+const OBJECT_NAME = /^resumes\/[0-9a-f-]{36}\.(pdf|doc|docx)$/;
 
 let storage;
 

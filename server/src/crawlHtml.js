@@ -120,23 +120,6 @@ const PAGES = [
       <p>The code itself comes from the waitlist. Join with the Gmail, Google Workspace, or iCloud address you can sign in with on Google Play or the App Store. That rule is only for the waitlist. milesBhook does not take a subscription payment, and it does not ask for an address of its own. Read the coin rules here, then get the code from the home page. The three steps on the page are sharing the code, the new user subscribing in the app, and the coins landing in the collection after that payment. Monthly and yearly are the only two plans that add coins.</p>
     `,
   },
-  {
-    path: "/udaanbhook",
-    title: "udaanBhook | TourBhook by PRAMAHAR",
-    description:
-      "UdaanBhook is the TourBhook page for the day that starts after the flight. TourBhook plans the day on the ground. It does not sell tickets.",
-    body: `
-      <h1>The Sky Is Just the Beginning.</h1>
-      <p>UdaanBhook is a page of TourBhook, the AI travel planner from PRAMAHAR Technologies Private Limited. It sits with the other named pages on this site: pulseBhook, seedBhook, milesBhook, and crewBhook. It is not an airline, a flight shop, or a training school. The aircraft is the start of the day. The plan is what happens after you land.</p>
-      <h2>What this page is for</h2>
-      <p>TourBhook starts after the trip is booked. Booking sites sell flights, hotels, and tickets. This product does not. A visitor sets a destination, a duration, and a pace. The app then builds a route-aware day, grouping nearby places into walking clusters and accounting for transit time and opening hours, so the day does not jump across the city between disconnected stops.</p>
-      <p>The plan can be saved, edited, or cloned from a curator and adjusted to new dates. When a day runs long, it can suggest a break at a nearby cafe or restaurant. Review notes are summarized so the useful points are easy to scan. On Voyager plans, smart routing can prefer places rated 4.5 or higher. That routing stays locked on the free Explorer plan. Open groups let people plan together, within the limits published in the terms.</p>
-      <h2>Where to use it</h2>
-      <p>The planner lives in the TourBhook mobile app. The app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open on the home page. Subscriptions are bought in the app, not on this page. Nothing here sells a seat, a hotel room, or a training course.</p>
-      <p>Creators apply on this page with a name, email, Instagram handle, preferred content language, a sample Reel link, and a screenshot or PDF of recent Instagram Insights. Only shortlisted creators take part. A 21-day challenge starts on the date TourBhook confirms. A verified referral purchase is a new user who enters that creator’s code at sign-up and pays for a TourBhook subscription in the app. Cancelled, refunded, or disputed purchases do not count. TourBhook does not pay for ads or boosting of challenge content.</p>
-      <p>Questions go to info@tourbhook.com. The contact form on this page asks for location access before it sends, the same way the other public forms on the site work. The privacy policy, the terms, and the disclaimer apply to this page as they do to the rest of TourBhook.</p>
-    `,
-  },
 ];
 
 export function crawlPageForPath(pathname) {

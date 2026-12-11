@@ -34,7 +34,6 @@ function requireLocation(body, res) {
   return location;
 }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const INSTAGRAM_HANDLE = /^@?[A-Za-z0-9._]{1,30}$/;
 const CEO_TOPICS = new Set([
   "Product improvement",
   "New feature",
@@ -136,32 +135,6 @@ export function createApp(pool, uploadDir) {
       const allowed = ext === ".pdf" || ext === ".doc" || ext === ".docx";
       callback(
         allowed ? null : new Error("Resume must be a PDF, DOC, or DOCX"),
-        allowed,
-      );
-    },
-  });
-  const INSIGHT_TYPES = {
-    ".png": "image/png",
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".pdf": "application/pdf",
-  };
-  const insightUpload = multer({
-    storage: resumeBucket
-      ? multer.memoryStorage()
-      : multer.diskStorage({
-          destination: uploadDir,
-          filename: (_req, file, callback) => {
-            const ext = path.extname(file.originalname).toLowerCase();
-            callback(null, `${crypto.randomUUID()}${ext}`);
-          },
-        }),
-    limits: { fileSize: 5 * 1024 * 1024 },
-    fileFilter: (_req, file, callback) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      const allowed = Object.prototype.hasOwnProperty.call(INSIGHT_TYPES, ext);
-      callback(
-        allowed ? null : new Error("Insights must be a PNG, JPG, or PDF"),
         allowed,
       );
     },
@@ -616,87 +589,6 @@ export function createApp(pool, uploadDir) {
     },
   );
 
-  app.post(
-    "/api/creator-applications",
-    publicWrite,
-    insightUpload.single("instagramInsights"),
-    async (req, res, next) => {
-      const removeUpload = async () => {
-        if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {});
-      };
-      try {
-        const fullName = text(req.body?.name, 200);
-        const email = text(req.body?.email, 320)?.toLowerCase();
-        const instagramHandle = text(req.body?.instagramHandle, 31);
-        const contentLanguage = text(req.body?.contentLanguage, 80);
-        const sampleReelUrl = optionalUrl(req.body?.sampleReelUrl);
-        if (
-          !fullName ||
-          !email ||
-          !EMAIL.test(email) ||
-          !instagramHandle ||
-          !INSTAGRAM_HANDLE.test(instagramHandle) ||
-          !contentLanguage ||
-          !sampleReelUrl ||
-          !req.file
-        ) {
-          await removeUpload();
-          return res.status(400).json({
-            error:
-              "Name, email, Instagram handle, language, reel link, and Insights file are required",
-          });
-        }
-        const place = requireLocation(req.body, res);
-        if (!place) {
-          await removeUpload();
-          return;
-        }
-        const id = crypto.randomUUID();
-        const ext = path.extname(req.file.originalname).toLowerCase();
-        const storedName = resumeBucket
-          ? `insights/${crypto.randomUUID()}${ext}`
-          : req.file.filename;
-        if (resumeBucket) {
-          await saveResume(
-            resumeBucket,
-            storedName,
-            req.file.buffer,
-            INSIGHT_TYPES[ext] || "application/octet-stream",
-          );
-        }
-        try {
-          await query(
-            pool,
-            `INSERT INTO creator_applications (
-               id, full_name, email, instagram_handle, content_language,
-               sample_reel_url, insights_filename, insights_stored_name,
-               latitude, longitude
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-              id,
-              fullName,
-              email,
-              instagramHandle,
-              contentLanguage,
-              sampleReelUrl,
-              path.basename(req.file.originalname).replace(/[\r\n"]/g, ""),
-              storedName,
-              place.latitude,
-              place.longitude,
-            ],
-          );
-        } catch (error) {
-          if (resumeBucket) await deleteResume(resumeBucket, storedName);
-          throw error;
-        }
-        return res.status(201).json({ ok: true, id });
-      } catch (error) {
-        await removeUpload();
-        return next(error);
-      }
-    },
-  );
-
   app.post("/api/admin/login", adminLogin, async (req, res, next) => {
     try {
       const session = await loginAdmin(pool, req.body?.email, req.body?.password);
@@ -834,48 +726,6 @@ export function createApp(pool, uploadDir) {
     }
   });
 
-  app.get("/api/admin/creator-applications", requireAdmin, async (_req, res, next) => {
-    try {
-      const items = await query(
-        pool,
-        `SELECT id, full_name, email, instagram_handle, content_language,
-                sample_reel_url, insights_filename, created_at
-         FROM creator_applications ORDER BY created_at DESC`,
-      );
-      res.json({ items });
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  app.get("/api/admin/creator-applications/:id/insights", requireAdmin, async (req, res, next) => {
-    try {
-      const rows = await query(
-        pool,
-        "SELECT insights_filename, insights_stored_name FROM creator_applications WHERE id = ?",
-        [req.params.id],
-      );
-      const row = rows[0];
-      if (!row) return res.status(404).json({ error: "Application not found" });
-      const downloadName = path.basename(row.insights_filename).replace(/[\r\n"]/g, "");
-      if (isCloudResume(row.insights_stored_name)) {
-        const stream = await openResume(resumeBucket, row.insights_stored_name);
-        if (!stream) return res.status(404).json({ error: "Insights file not found" });
-        res.setHeader("Content-Disposition", `attachment; filename="${downloadName}"`);
-        stream.on("error", next);
-        return stream.pipe(res);
-      }
-      const stored = path.basename(row.insights_stored_name);
-      const filePath = path.join(uploadDir, stored);
-      if (!fs.existsSync(filePath)) {
-        return res.status(404).json({ error: "Insights file not found" });
-      }
-      return res.download(filePath, downloadName);
-    } catch (error) {
-      return next(error);
-    }
-  });
-
   const distDir = process.env.STATIC_DIR
     ? path.resolve(process.env.STATIC_DIR)
     : path.resolve(serverRoot, "../dist");
@@ -946,13 +796,12 @@ export function createApp(pool, uploadDir) {
 
   app.use((error, _req, res, _next) => {
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
-      const label = error.field === "instagramInsights" ? "Insights" : "Resume";
-      return res.status(400).json({ error: `${label} must be 5MB or smaller` });
+      return res.status(400).json({ error: "Resume must be 5MB or smaller" });
     }
     if (error?.type === "entity.parse.failed") {
       return res.status(400).json({ error: "Invalid JSON" });
     }
-    if (error instanceof Error && /^(Resume|Insights) must be/.test(error.message)) {
+    if (error instanceof Error && /Resume must be/.test(error.message)) {
       return res.status(400).json({ error: error.message });
     }
     console.error(error);

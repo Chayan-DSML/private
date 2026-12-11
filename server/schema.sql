@@ -95,20 +95,6 @@ CREATE TABLE IF NOT EXISTS pulse_reads (
   read_count INT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS creator_applications (
-  id CHAR(36) NOT NULL PRIMARY KEY,
-  full_name VARCHAR(200) NOT NULL,
-  email VARCHAR(320) NOT NULL,
-  instagram_handle VARCHAR(31) NOT NULL,
-  content_language VARCHAR(80) NOT NULL,
-  sample_reel_url VARCHAR(500) NOT NULL,
-  insights_filename VARCHAR(255) NOT NULL,
-  insights_stored_name VARCHAR(255) NOT NULL,
-  latitude DECIMAL(9,6) NOT NULL,
-  longitude DECIMAL(9,6) NOT NULL,
-  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
-);
-
 CREATE TABLE IF NOT EXISTS admin_users (
   id CHAR(36) NOT NULL PRIMARY KEY,
   email VARCHAR(320) NOT NULL,

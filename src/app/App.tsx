@@ -38,8 +38,6 @@ import {
 import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
 import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
-import { UdaanBhook } from "./components/UdaanBhook";
-
 type Page =
   | "home"
   | "about"
@@ -703,9 +701,7 @@ export default function App() {
     if (description) {
       description.setAttribute(
         "content",
-        currentPage === "udaan"
-          ? "UdaanBhook is the TourBhook page for the day that starts after the flight. TourBhook plans the day on the ground. It does not sell tickets."
-          : "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
+        "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
       );
     }
     document.title = titles[currentPage] ?? "TourBhook by PRAMAHAR";
@@ -994,15 +990,7 @@ export default function App() {
   };
 
   return (
-    <div className={currentPage === "udaan" ? "min-h-screen overflow-x-hidden bg-[#050C12]" : "min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white"}>
-      {currentPage === "udaan" ? (
-        <UdaanBhook
-          playStoreUrl={PLAY_STORE_URL}
-          onTourBhook={() => navigateTo("home")}
-          onWaitlist={() => navigateTo("home", "waitlist")}
-        />
-      ) : null}
-      {currentPage !== "udaan" ? (
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white">
       <>
       {/* Navigation */}
       <nav className="sticky top-0 z-40 w-full border-b border-slate-100/50 bg-white/80 backdrop-blur-xl">
@@ -4419,7 +4407,6 @@ export default function App() {
         </div>
       </footer>
       </>
-      ) : null}
 
       {/* Referral gate */}
       {referralGateOpen && (
