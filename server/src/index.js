@@ -10,6 +10,7 @@ import multer from "multer";
 import { ensureAdmin, loginAdmin, requireAdmin } from "./auth.js";
 import { createPool, featureVoteIds, migrate, pulseReadSlugs, query } from "./db.js";
 import { sendCeoOfficeNote } from "./ceoMail.js";
+import { CREATOR_FEE_INR } from "./creatorFee.js";
 import { contentLanguagePair } from "../../shared/contentLanguages.js";
 import { attachmentDisposition } from "./attachmentName.js";
 import { deleteResume, isCloudResume, openResume, saveResume } from "./resumes.js";
@@ -618,6 +619,41 @@ export function createApp(pool, uploadDir) {
     },
   );
 
+  app.post("/api/creator-fee-orders", publicWrite, async (req, res, next) => {
+    try {
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      if (!email || !EMAIL.test(email)) {
+        return res.status(400).json({ error: "A valid email is required" });
+      }
+      const location = requireLocation(req.body, res);
+      if (!location) return;
+      const id = crypto.randomUUID();
+      let order;
+      try {
+        order = await createRazorpayOrder({ amountInr: CREATOR_FEE_INR, receipt: id });
+      } catch (error) {
+        return res.status(error.status || 502).json({ error: error.message });
+      }
+      await query(
+        pool,
+        `INSERT INTO creator_registration_fees
+           (id, email, amount_inr, razorpay_order_id, status, latitude, longitude)
+         VALUES (?, ?, ?, ?, 'pending', ?, ?)`,
+        [id, email, CREATOR_FEE_INR, order.orderId, location.latitude, location.longitude],
+      );
+      return res.status(201).json({
+        ok: true,
+        feeId: id,
+        orderId: order.orderId,
+        amountPaise: order.amountPaise,
+        currency: "INR",
+        keyId: order.keyId,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   app.post(
     "/api/creator-applications",
     publicWrite,
@@ -654,6 +690,14 @@ export function createApp(pool, uploadDir) {
           await removeUpload();
           return;
         }
+        const feeId = text(req.body?.feeId, 36);
+        const orderId = text(req.body?.razorpayOrderId, 64);
+        const paymentId = text(req.body?.razorpayPaymentId, 64);
+        const signature = text(req.body?.razorpaySignature, 128);
+        if (!feeId || !orderId || !paymentId || !signature || !verifyPaymentSignature(orderId, paymentId, signature)) {
+          await removeUpload();
+          return res.status(400).json({ error: "The ₹11 registration fee is required" });
+        }
         const id = crypto.randomUUID();
         const ext = path.extname(req.file.originalname).toLowerCase();
         const storedName = resumeBucket
@@ -667,14 +711,34 @@ export function createApp(pool, uploadDir) {
             INSIGHT_TYPES[ext] || "application/octet-stream",
           );
         }
+        const connection = await pool.getConnection();
         try {
-          await query(
-            pool,
+          await connection.beginTransaction();
+          const [fees] = await connection.query(
+            `SELECT id, email, amount_inr, razorpay_order_id, status
+             FROM creator_registration_fees WHERE id = ? FOR UPDATE`,
+            [feeId],
+          );
+          const fee = fees[0];
+          if (
+            !fee ||
+            fee.status !== "pending" ||
+            fee.email !== email ||
+            fee.razorpay_order_id !== orderId ||
+            Number(fee.amount_inr) !== CREATOR_FEE_INR
+          ) {
+            await connection.rollback();
+            await removeUpload();
+            if (resumeBucket) await deleteResume(resumeBucket, storedName);
+            return res.status(400).json({ error: "The ₹11 registration fee is required" });
+          }
+          await connection.query(
             `INSERT INTO creator_applications (
                id, full_name, email, instagram_handle, content_language,
                content_language_2, sample_reel_url, insights_filename,
-               insights_stored_name, latitude, longitude
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+               insights_stored_name, registration_fee_inr, razorpay_order_id,
+               razorpay_payment_id, latitude, longitude
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               id,
               fullName,
@@ -685,13 +749,26 @@ export function createApp(pool, uploadDir) {
               sampleReelUrl,
               path.basename(req.file.originalname).replace(/[\r\n"]/g, ""),
               storedName,
+              CREATOR_FEE_INR,
+              orderId,
+              paymentId,
               place.latitude,
               place.longitude,
             ],
           );
+          await connection.query(
+            `UPDATE creator_registration_fees
+             SET status = 'used', razorpay_payment_id = ?
+             WHERE id = ? AND status = 'pending'`,
+            [paymentId, feeId],
+          );
+          await connection.commit();
         } catch (error) {
+          await connection.rollback().catch(() => {});
           if (resumeBucket) await deleteResume(resumeBucket, storedName);
           throw error;
+        } finally {
+          connection.release();
         }
         return res.status(201).json({ ok: true, id });
       } catch (error) {
@@ -840,7 +917,8 @@ export function createApp(pool, uploadDir) {
       const items = await query(
         pool,
         `SELECT id, full_name, email, instagram_handle, content_language,
-                content_language_2, sample_reel_url, insights_filename, created_at
+                content_language_2, sample_reel_url, insights_filename,
+                registration_fee_inr, razorpay_payment_id, created_at
          FROM creator_applications ORDER BY created_at DESC`,
       );
       res.json({ items });

@@ -65,6 +65,24 @@ export async function migrate(pool) {
     "content_language_2",
     "VARCHAR(80) NOT NULL DEFAULT ''",
   );
+  await ensureColumn(
+    pool,
+    "creator_applications",
+    "registration_fee_inr",
+    "INT NOT NULL DEFAULT 11",
+  );
+  await ensureColumn(
+    pool,
+    "creator_applications",
+    "razorpay_order_id",
+    "VARCHAR(64) NULL",
+  );
+  await ensureColumn(
+    pool,
+    "creator_applications",
+    "razorpay_payment_id",
+    "VARCHAR(64) NULL",
+  );
   await ensureSeedPayments(pool);
   await ensurePulseReads(pool);
   await ensureFeatureVotes(pool);

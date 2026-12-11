@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 import { CONTENT_LANGUAGES } from "../../../shared/contentLanguages.js";
-import { postForm } from "../api";
+import { postForm, postJson } from "../api";
 
 const ELIGIBILITY = [
   ["Micro", "1,000–9,999"],
@@ -23,7 +23,7 @@ const REWARDS = [
 ] as const;
 
 const STEPS = [
-  ["Apply with your Instagram profile", "Use the website registration form to share your Instagram handle, two different preferred content languages, a sample Reel, and recent Instagram Insights."],
+  ["Apply with your Instagram profile", "Use the website registration form to share your Instagram handle, two different preferred content languages, a sample Reel, and recent Instagram Insights. Registration includes a fee of ₹11."],
   ["Get approved and learn the app", "TourBhook reviews your Instagram profile and follower count. If you’re shortlisted, the team confirms your tier and start date and shares the product walkthrough, feature checklist, and your referral link and code."],
   ["Publish in your own voice", "Start creating content on your confirmed start date. From that date, you have 21 days to show real travel use cases in your own language. Share your referral link or code so viewers can use your unique code when purchasing on TourBhook."],
   ["Track referrals and submit your posts", "No link submission is required. Tag TourBhook on Instagram when you publish each challenge post, and keep the post public for at least six months. TourBhook verifies the results before announcing the winners."],
@@ -106,6 +106,66 @@ const FAQS: { q: string; a: string[] }[] = [
 ];
 
 const fieldClass = "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-500";
+const selectClass = "h-12 w-full min-w-0 appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm font-normal text-slate-900 outline-none focus:border-teal-500";
+
+type PaidFee = {
+  feeId: string;
+  orderId: string;
+  paymentId: string;
+  signature: string;
+};
+
+function loadRazorpay() {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise<boolean>((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+function payRegistrationFee(order: {
+  keyId: string;
+  amountPaise: number;
+  orderId: string;
+  feeId: string;
+}, name: string, email: string) {
+  return new Promise<PaidFee | null>((resolve, reject) => {
+    if (!window.Razorpay) {
+      reject(new Error("Could not open the payment window"));
+      return;
+    }
+    const checkout = new window.Razorpay({
+      key: order.keyId,
+      amount: order.amountPaise,
+      currency: "INR",
+      name: "TourBhook",
+      description: "udaanBhook registration fee",
+      order_id: order.orderId,
+      prefill: { name, email },
+      handler: (response: {
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      }) => {
+        resolve({
+          feeId: order.feeId,
+          orderId: response.razorpay_order_id,
+          paymentId: response.razorpay_payment_id,
+          signature: response.razorpay_signature,
+        });
+      },
+      modal: { ondismiss: () => resolve(null) },
+    });
+    checkout.on("payment.failed", () => {
+      reject(new Error("Payment did not go through. You can try again."));
+    });
+    checkout.open();
+  });
+}
 
 function deviceLocation() {
   return new Promise<{ latitude: number; longitude: number }>((resolve, reject) => {
@@ -129,22 +189,48 @@ export function UdaanBhook() {
   const [feedback, setFeedback] = useState("");
   const [language, setLanguage] = useState("");
   const [secondLanguage, setSecondLanguage] = useState("");
+  const [paidFee, setPaidFee] = useState<PaidFee | null>(null);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const name = String(data.get("name") || "");
+    const email = String(data.get("email") || "");
     setFeedback("");
     setSubmitting(true);
     try {
       const place = await deviceLocation();
       data.set("latitude", String(place.latitude));
       data.set("longitude", String(place.longitude));
+      let fee = paidFee;
+      if (!fee) {
+        const order = await postJson("/api/creator-fee-orders", {
+          email,
+          latitude: place.latitude,
+          longitude: place.longitude,
+        });
+        const ready = await loadRazorpay();
+        if (!ready) throw new Error("Could not open the payment window");
+        setSubmitting(false);
+        fee = await payRegistrationFee(order, name, email);
+        if (!fee) {
+          setFeedback("The ₹11 registration fee is required.");
+          return;
+        }
+        setPaidFee(fee);
+        setSubmitting(true);
+      }
+      data.set("feeId", fee.feeId);
+      data.set("razorpayOrderId", fee.orderId);
+      data.set("razorpayPaymentId", fee.paymentId);
+      data.set("razorpaySignature", fee.signature);
       await postForm("/api/creator-applications", data);
       form.reset();
       setLanguage("");
       setSecondLanguage("");
-      setFeedback("Application received. We will reply by email.");
+      setPaidFee(null);
+      setFeedback("Application received. The ₹11 fee is paid. We will reply by email.");
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : "Could not send the application");
     } finally {
@@ -190,14 +276,14 @@ export function UdaanBhook() {
       </section>
 
       <section className="bg-slate-50 px-6 py-16">
-        <div className="mx-auto max-w-[1920px]">
-          <h2 className="mx-auto max-w-6xl text-3xl font-bold text-slate-900">How to participate?</h2>
+        <div className="mx-auto max-w-6xl">
+          <h2 className="text-3xl font-bold text-slate-900">How to participate?</h2>
           <div
-            className="mx-auto mt-8 flex aspect-video w-full max-w-[1920px] items-center justify-center rounded-3xl border border-slate-200 bg-slate-900 text-slate-300"
+            className="mx-auto mt-8 flex aspect-video w-full max-w-xl items-center justify-center rounded-2xl border border-slate-200 bg-slate-900 text-slate-300"
             role="img"
-            aria-label="Video container, 1920 by 1080"
+            aria-label="Video"
           >
-            <p className="text-sm font-semibold uppercase tracking-widest">1920 × 1080</p>
+            <p className="text-sm font-semibold uppercase tracking-widest">Video</p>
           </div>
         </div>
       </section>
@@ -319,13 +405,13 @@ export function UdaanBhook() {
           <div>
             <h2 className="text-3xl font-bold text-slate-900">Register</h2>
             <p className="mt-4 text-slate-600">
-              Use this form to share your Instagram handle, two different preferred content languages, a sample Reel, and recent Instagram Insights. Location access is required before it can send.
+              Use this form to share your Instagram handle, two different preferred content languages, a sample Reel, and recent Instagram Insights. Registration includes a fee of ₹11. Location access is required before it can send.
             </p>
           </div>
           <form onSubmit={submit} className="grid gap-4 rounded-3xl border border-slate-200 bg-white p-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <label htmlFor="creator-name" className="text-sm font-semibold text-slate-900">Full name</label>
+                <label htmlFor="creator-name" className="text-sm font-semibold text-slate-900">Full name (as per PAN Card)</label>
                 <input id="creator-name" name="name" autoComplete="name" required maxLength={200} className={fieldClass} />
               </div>
               <div className="grid gap-2">
@@ -336,44 +422,50 @@ export function UdaanBhook() {
                 <label htmlFor="instagram-profile" className="text-sm font-semibold text-slate-900">Instagram handle</label>
                 <input id="instagram-profile" name="instagramHandle" pattern="@?[A-Za-z0-9._]{1,30}" placeholder="@yourhandle" autoCapitalize="none" spellCheck={false} required maxLength={31} className={fieldClass} />
               </div>
-              <div className="grid gap-2">
-                <label htmlFor="content-language" className="text-sm font-semibold text-slate-900">Preferred content language</label>
-                <select
-                  id="content-language"
-                  name="contentLanguage"
-                  required
-                  value={language}
-                  onChange={(event) => {
-                    const next = event.target.value;
-                    setLanguage(next);
-                    if (next === secondLanguage) setSecondLanguage("");
-                  }}
-                  className={fieldClass}
-                >
-                  <option value="">Select a language</option>
-                  {CONTENT_LANGUAGES.map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
+              <div className="grid min-w-0 gap-2">
+                <label htmlFor="content-language" className="flex min-h-10 items-end text-sm font-semibold leading-5 text-slate-900">Preferred content language</label>
+                <div className="relative min-w-0">
+                  <select
+                    id="content-language"
+                    name="contentLanguage"
+                    required
+                    value={language}
+                    onChange={(event) => {
+                      const next = event.target.value;
+                      setLanguage(next);
+                      if (next === secondLanguage) setSecondLanguage("");
+                    }}
+                    className={selectClass}
+                  >
+                    <option value="">Select a language</option>
+                    {CONTENT_LANGUAGES.map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
+                  </select>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">▾</span>
+                </div>
               </div>
-              <div className="grid gap-2">
-                <label htmlFor="content-language-2" className="text-sm font-semibold text-slate-900">Second preferred language</label>
-                <select
-                  id="content-language-2"
-                  name="contentLanguage2"
-                  required
-                  value={secondLanguage}
-                  aria-describedby="second-language-help"
-                  onChange={(event) => setSecondLanguage(event.target.value)}
-                  className={fieldClass}
-                >
-                  <option value="">Select a different language</option>
-                  {CONTENT_LANGUAGES.filter((name) => name !== language).map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
-                <small id="second-language-help" className="text-xs text-slate-500">Choose a language different from the first.</small>
+              <div className="grid min-w-0 gap-2">
+                <label htmlFor="content-language-2" className="flex min-h-10 items-end text-sm font-semibold leading-5 text-slate-900">Second preferred language</label>
+                <div className="relative min-w-0">
+                  <select
+                    id="content-language-2"
+                    name="contentLanguage2"
+                    required
+                    aria-describedby="second-language-help"
+                    value={secondLanguage}
+                    onChange={(event) => setSecondLanguage(event.target.value)}
+                    className={selectClass}
+                  >
+                    <option value="">Select a language</option>
+                    {CONTENT_LANGUAGES.filter((name) => name !== language).map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
+                  </select>
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">▾</span>
+                </div>
               </div>
+              <p id="second-language-help" className="text-xs text-slate-500 sm:col-span-2">Choose a language different from the first.</p>
               <div className="grid gap-2 sm:col-span-2">
                 <label htmlFor="sample-reel" className="text-sm font-semibold text-slate-900">Sample Reel link</label>
                 <input id="sample-reel" name="sampleReelUrl" type="url" placeholder="https://www.instagram.com/reel/…" required maxLength={500} className={fieldClass} />
@@ -385,7 +477,7 @@ export function UdaanBhook() {
               </div>
             </div>
             <button type="submit" disabled={submitting} className="rounded-full bg-slate-900 px-5 py-3 text-sm font-bold text-white disabled:opacity-60">
-              {submitting ? "Submitting…" : "Submit application"}
+              {submitting ? "Submitting…" : paidFee ? "Submit application" : "Pay ₹11 and register"}
             </button>
             <p role="status" className="text-sm text-slate-700">{feedback}</p>
           </form>

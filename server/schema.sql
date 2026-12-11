@@ -105,6 +105,21 @@ CREATE TABLE IF NOT EXISTS creator_applications (
   sample_reel_url VARCHAR(500) NOT NULL,
   insights_filename VARCHAR(255) NOT NULL,
   insights_stored_name VARCHAR(255) NOT NULL,
+  registration_fee_inr INT NOT NULL DEFAULT 11,
+  razorpay_order_id VARCHAR(64) NULL,
+  razorpay_payment_id VARCHAR(64) NULL,
+  latitude DECIMAL(9,6) NOT NULL,
+  longitude DECIMAL(9,6) NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+);
+
+CREATE TABLE IF NOT EXISTS creator_registration_fees (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  email VARCHAR(320) NOT NULL,
+  amount_inr INT NOT NULL,
+  razorpay_order_id VARCHAR(64) NOT NULL,
+  razorpay_payment_id VARCHAR(64) NULL,
+  status VARCHAR(16) NOT NULL,
   latitude DECIMAL(9,6) NOT NULL,
   longitude DECIMAL(9,6) NOT NULL,
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
