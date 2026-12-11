@@ -451,6 +451,29 @@ function requestDeviceLocation() {
   });
 }
 
+const HOME_DESCRIPTION =
+  "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.";
+
+function pageDescription(page: Page, article?: PulseArticle) {
+  if (article?.slug === "pramahar-editorial") {
+    return "The story behind PRAMAHAR, the entrepreneurial vision of TourBhook, and the roadmap towards a travel-tech ecosystem.";
+  }
+  if (article?.slug === "android-live") return HOME_DESCRIPTION;
+  if (article?.dek) return article.dek;
+  if (article?.summary) return article.summary;
+  if (article?.slug === "jaipur-vision") {
+    return "A Jaipur trip planned around a ₹5,000 budget became the starting point for TourBhook.";
+  }
+  const descriptions: Partial<Record<Page, string>> = {
+    faqs: "How TourBhook differs from booking sites, inbox organizers, and do-it-yourself map planners.",
+    pulse: "Official notes from TourBhook: news, launches, and stories.",
+    seed: "The TourBhook seed: a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal.",
+    miles: "Referral coins for TourBhook: 10 coins for a monthly app subscription and 100 coins for a yearly one.",
+    udaan: "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
+  };
+  return descriptions[page] ?? HOME_DESCRIPTION;
+}
+
 export default function App() {
   const initialLocation = locationState();
   const [currentPage, setCurrentPage] = useState<Page>(initialLocation.page);
@@ -700,12 +723,7 @@ export default function App() {
     };
     const description = document.querySelector('meta[name="description"]');
     if (description) {
-      description.setAttribute(
-        "content",
-        currentPage === "udaan"
-          ? "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward."
-          : "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
-      );
+      description.setAttribute("content", pageDescription(currentPage, pulseArticle));
     }
     document.title = titles[currentPage] ?? "TourBhook by PRAMAHAR";
     const link = document.querySelector('link[rel="canonical"]');

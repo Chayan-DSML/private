@@ -10,6 +10,7 @@ import multer from "multer";
 import { ensureAdmin, loginAdmin, requireAdmin } from "./auth.js";
 import { createPool, featureVoteIds, migrate, pulseReadSlugs, query } from "./db.js";
 import { sendCeoOfficeNote } from "./ceoMail.js";
+import { attachmentDisposition } from "./attachmentName.js";
 import { deleteResume, isCloudResume, openResume, saveResume } from "./resumes.js";
 import { joinWaitlist, readLocation } from "./waitlist.js";
 import { scheduleSheetSync } from "./sheetSync.js";
@@ -816,10 +817,7 @@ export function createApp(pool, uploadDir) {
       if (isCloudResume(row.resume_stored_name)) {
         const stream = await openResume(resumeBucket, row.resume_stored_name);
         if (!stream) return res.status(404).json({ error: "Resume file not found" });
-        res.setHeader(
-          "Content-Disposition",
-          `attachment; filename="${downloadName}"`,
-        );
+        res.setHeader("Content-Disposition", attachmentDisposition(row.resume_filename));
         stream.on("error", next);
         return stream.pipe(res);
       }
@@ -861,7 +859,7 @@ export function createApp(pool, uploadDir) {
       if (isCloudResume(row.insights_stored_name)) {
         const stream = await openResume(resumeBucket, row.insights_stored_name);
         if (!stream) return res.status(404).json({ error: "Insights file not found" });
-        res.setHeader("Content-Disposition", `attachment; filename="${downloadName}"`);
+        res.setHeader("Content-Disposition", attachmentDisposition(row.insights_filename));
         stream.on("error", next);
         return stream.pipe(res);
       }
