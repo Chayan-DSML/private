@@ -3,6 +3,7 @@
 # are allowed, and map www.tourbhook.com. Copies the live us-central1
 # settings, including Razorpay, without printing their values.
 set -euo pipefail
+trap 'rm -f /tmp/env.yaml' EXIT
 gcloud config set project tourbhook-website
 python3 - << 'PY'
 import json, subprocess, sys
@@ -33,16 +34,25 @@ gcloud run deploy tourbhook \
   --cpu=1 \
   --no-cpu-throttling \
   --quiet
-rm -f /tmp/env.yaml
 echo DEPLOY_US_FINISHED
 echo "=== domain mappings in us-central1 ==="
 gcloud beta run domain-mappings list --region=us-central1 --project=tourbhook-website
-if ! gcloud beta run domain-mappings create \
+mapping_log=$(mktemp)
+if gcloud beta run domain-mappings create \
   --service=tourbhook \
   --domain=www.tourbhook.com \
   --region=us-central1 \
-  --project=tourbhook-website
+  --project=tourbhook-website \
+  >"$mapping_log" 2>&1
 then
+  cat "$mapping_log"
+elif grep -F -q "already exists" "$mapping_log"; then
+  cat "$mapping_log"
   echo "Domain mapping already present. The new revision still serves www.tourbhook.com."
+else
+  cat "$mapping_log" >&2
+  rm -f "$mapping_log"
+  exit 1
 fi
+rm -f "$mapping_log"
 echo MAP_FINISHED
