@@ -60,7 +60,7 @@ export function plainNumber(value) {
 export function sheetKeystrokes(value) {
   const text = sheetCell(value);
   if (!text) return "";
-  if (text.startsWith("@") || text.startsWith("=") || text.startsWith("+")) {
+  if (text.startsWith("@") || text.startsWith("=") || text.startsWith("+") || text.startsWith("-")) {
     return `="${text.replaceAll('"', '""')}"`;
   }
   return text;

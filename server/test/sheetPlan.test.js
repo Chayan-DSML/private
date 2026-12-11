@@ -89,6 +89,7 @@ test("sheet coordinates match after trailing zeros are dropped", () => {
 
 test("an Instagram handle is entered as text", () => {
   assert.equal(sheetKeystrokes("@asha"), '="@asha"');
+  assert.equal(sheetKeystrokes("-2+2"), '="-2+2"');
   assert.equal(sheetKeystrokes("asha"), "asha");
 });
 
