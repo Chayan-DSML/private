@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { createCheckoutSession } from "../../../shared/checkoutSession.js";
 import { CONTENT_LANGUAGES } from "../../../shared/contentLanguages.js";
 import { postForm, postJson } from "../api";
 
@@ -138,6 +139,7 @@ function payRegistrationFee(order: {
       reject(new Error("Could not open the payment window"));
       return;
     }
+    const session = createCheckoutSession();
     const checkout = new window.Razorpay({
       key: order.keyId,
       amount: order.amountPaise,
@@ -151,6 +153,7 @@ function payRegistrationFee(order: {
         razorpay_payment_id: string;
         razorpay_signature: string;
       }) => {
+        if (session.paymentSucceeded() !== "paid") return;
         resolve({
           feeId: order.feeId,
           orderId: response.razorpay_order_id,
@@ -158,10 +161,19 @@ function payRegistrationFee(order: {
           signature: response.razorpay_signature,
         });
       },
-      modal: { ondismiss: () => resolve(null) },
+      modal: {
+        ondismiss: () => {
+          const outcome = session.dismissed();
+          if (outcome === "failed") {
+            reject(new Error("Payment did not go through. You can try again."));
+            return;
+          }
+          if (outcome === "cancelled") resolve(null);
+        },
+      },
     });
     checkout.on("payment.failed", () => {
-      reject(new Error("Payment did not go through. You can try again."));
+      session.paymentFailed();
     });
     checkout.open();
   });

@@ -35,6 +35,7 @@ import {
   Gift,
   Coins,
 } from "lucide-react";
+import { createCheckoutSession } from "../../shared/checkoutSession.js";
 import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
 import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
@@ -862,6 +863,7 @@ export default function App() {
       }
       setSeedPending(false);
       await new Promise<void>((resolve, reject) => {
+        const session = createCheckoutSession();
         const checkout = new window.Razorpay!({
           key: order.keyId,
           amount: order.amountPaise,
@@ -875,6 +877,7 @@ export default function App() {
             razorpay_payment_id: string;
             razorpay_signature: string;
           }) => {
+            if (session.paymentSucceeded() !== "paid") return;
             try {
               await postJson("/api/seed-payments/verify", {
                 pledgeId: order.pledgeId,
@@ -890,11 +893,18 @@ export default function App() {
             }
           },
           modal: {
-            ondismiss: () => resolve(),
+            ondismiss: () => {
+              const outcome = session.dismissed();
+              if (outcome === "failed") {
+                reject(new Error("Payment did not go through. You can try again."));
+                return;
+              }
+              if (outcome === "cancelled") resolve();
+            },
           },
         });
         checkout.on("payment.failed", () => {
-          reject(new Error("Payment did not go through. You can try again."));
+          session.paymentFailed();
         });
         checkout.open();
       });
