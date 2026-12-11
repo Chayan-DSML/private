@@ -4363,6 +4363,12 @@ export default function App() {
               <a href="/privacy-policy" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
                 Privacy
               </a>
+              <a href="/cookie-policy" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
+                Cookies
+              </a>
+              <a href="/disclaimer" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
+                Disclaimer
+              </a>
               <a href="/delete-account" className="text-sm font-normal leading-none text-slate-500 hover:text-slate-900">
                 Delete account
               </a>
@@ -4432,13 +4438,13 @@ export default function App() {
       {/* Cookie Consent Banner */}
       {!cookieDismissed && !referralGateOpen && (
         <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white px-6 py-4 shadow-lg md:bottom-6 md:left-6 md:right-auto md:max-w-md md:rounded-2xl md:border md:shadow-xl">
-          <p className="mb-3 text-sm text-slate-600">We use minimal cookies to keep the site working and understand how visitors interact with it. No ad tracking, ever.</p>
+          <p className="mb-3 text-sm text-slate-600">We use only strictly necessary cookies to keep the site working. We do not use analytics, advertising or tracking cookies.</p>
           <div className="flex items-center gap-3">
             <button onClick={() => setCookieDismissed(true)} className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white transition hover:bg-slate-700">
               Got it
             </button>
-            <a href="/privacy-policy" className="text-sm text-slate-400 underline transition hover:text-slate-600">
-              Privacy Policy
+            <a href="/cookie-policy" className="text-sm text-slate-400 underline transition hover:text-slate-600">
+              Cookie Policy
             </a>
           </div>
         </div>

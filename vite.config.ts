@@ -27,6 +27,10 @@ function legalPagePaths() {
           req.url = `/privacy-policy/index.html${suffix}`;
         } else if (pathname === "/terms" || pathname === "/terms/") {
           req.url = `/terms/index.html${suffix}`;
+        } else if (pathname === "/cookie-policy" || pathname === "/cookie-policy/") {
+          req.url = `/cookie-policy/index.html${suffix}`;
+        } else if (pathname === "/disclaimer" || pathname === "/disclaimer/") {
+          req.url = `/disclaimer/index.html${suffix}`;
         } else if (pathname === "/delete-account" || pathname === "/delete-account/") {
           req.url = `/delete-account/index.html${suffix}`;
         } else if (

@@ -742,6 +742,14 @@ export function createApp(pool, uploadDir) {
   );
   app.get(["/terms", "/terms/"], sendLegalPage("terms/index.html"));
   app.get(
+    ["/cookie-policy", "/cookie-policy/"],
+    sendLegalPage("cookie-policy/index.html"),
+  );
+  app.get(
+    ["/disclaimer", "/disclaimer/"],
+    sendLegalPage("disclaimer/index.html"),
+  );
+  app.get(
     ["/delete-account", "/delete-account/"],
     sendLegalPage("delete-account/index.html"),
   );
