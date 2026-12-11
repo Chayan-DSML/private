@@ -38,6 +38,7 @@ function bindTable(table) {
     row.addEventListener("click", () => select(row));
     row.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return;
+      if (event.target.closest("a, button, input, select, textarea")) return;
       event.preventDefault();
       select(row);
     });
