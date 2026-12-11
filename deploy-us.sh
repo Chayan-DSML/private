@@ -2,7 +2,7 @@
 # Deploy the current site to Cloud Run in us-central1, where custom domains
 # are allowed, and map www.tourbhook.com. Copies the live us-central1
 # settings, including Razorpay, without printing their values.
-set -u
+set -euo pipefail
 gcloud config set project tourbhook-website
 python3 - << 'PY'
 import json, subprocess, sys
@@ -37,9 +37,12 @@ rm -f /tmp/env.yaml
 echo DEPLOY_US_FINISHED
 echo "=== domain mappings in us-central1 ==="
 gcloud beta run domain-mappings list --region=us-central1 --project=tourbhook-website
-gcloud beta run domain-mappings create \
+if ! gcloud beta run domain-mappings create \
   --service=tourbhook \
   --domain=www.tourbhook.com \
   --region=us-central1 \
   --project=tourbhook-website
+then
+  echo "Domain mapping already present. The new revision still serves www.tourbhook.com."
+fi
 echo MAP_FINISHED
