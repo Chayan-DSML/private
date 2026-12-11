@@ -32,7 +32,6 @@ gcloud run deploy tourbhook \
   --memory=2Gi \
   --cpu=1 \
   --no-cpu-throttling \
-  --allow-unauthenticated \
   --quiet
 rm -f /tmp/env.yaml
 echo DEPLOY_US_FINISHED
