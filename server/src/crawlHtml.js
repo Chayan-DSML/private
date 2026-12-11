@@ -120,6 +120,25 @@ const PAGES = [
       <p>The code itself comes from the waitlist. Join with the Gmail, Google Workspace, or iCloud address you can sign in with on Google Play or the App Store. That rule is only for the waitlist. milesBhook does not take a subscription payment, and it does not ask for an address of its own. Read the coin rules here, then get the code from the home page. The three steps on the page are sharing the code, the new user subscribing in the app, and the coins landing in the collection after that payment. Monthly and yearly are the only two plans that add coins.</p>
     `,
   },
+  {
+    path: "/udaanbhook",
+    title: "udaanBhook | TourBhook by PRAMAHAR",
+    description:
+      "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
+    body: `
+      <h1>udaanBhook</h1>
+      <p>TourBhook’s 21-Day Creator Challenge. Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.</p>
+      <h2>Why udaanBhook?</h2>
+      <p>udaan means flight. Bhook is the hunger to explore. Together, they capture the urge to go somewhere new and bring back a story worth sharing. Join to learn TourBhook hands-on, create in your own voice, and track referrals over 21 days.</p>
+      <h2>Creator tier eligibility</h2>
+      <p>Micro is 1,000 to 9,999 Instagram followers. Middle is 10,000 to 99,999. Upper 1 is 1,00,000 to 1,99,999. Upper 2 is 2,00,000 to 2,99,999. Upper 3 is 3,00,000 to 3,99,999. Upper 4 is 4,00,000 to 4,99,999. Higher is 5,00,000 or more.</p>
+      <h2>How to apply</h2>
+      <p>Apply with your Instagram profile, preferred content language, a sample Reel, and recent Instagram Insights. TourBhook reviews the profile and follower count. If you are shortlisted, the team confirms your tier and start date and shares the product walkthrough, feature checklist, and your referral link and code. From that start date you have 21 days to publish in your own language and share the code. Submit published post links before the challenge closes. TourBhook verifies the results before announcing the winners.</p>
+      <h2>Targets and rewards</h2>
+      <p>Each verified user counts once when they complete a purchase on TourBhook using your unique referral code. A download, sign-up, or Instagram follow alone does not count. You qualify when your count reaches the lower end of the Average Expectations range. For Micro, the minimum is 3,713 verified purchasers. Micro’s target is 5,000 and the reward is a BANGE Travel Backpack. Middle’s target is 10,000 and the reward is the MOKOBARA The Transit Backpack 2.0 30L. Upper 1’s target is 15,000 and the reward is the MOKOBARA Transit Cabin Pro trolley. Upper 2’s target is 25,000 and the reward is a two-week sponsored trip to Nepal, Sri Lanka, or Bhutan. Upper 3’s target is 50,000 and the reward is a two-week sponsored trip to Thailand. Upper 4’s target is 75,000 and the reward is a two-week sponsored trip to Vietnam. Higher’s target is 1,00,000 or more and the reward is one week in Kuala Lumpur and one week in Singapore.</p>
+      <p>In each tier, up to five creators below the reward eligibility minimum receive TourBhook merchandise. The creators closest to that minimum rank first. Registration is on this page. The form asks for a name, email, Instagram handle, content language, a Reel link, and an Insights file. Location access is required to send it, as with the other public forms.</p>
+    `,
+  },
 ];
 
 export function crawlPageForPath(pathname) {

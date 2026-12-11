@@ -38,6 +38,7 @@ import {
 import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
 import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
+import { UdaanBhook } from "./components/UdaanBhook";
 type Page =
   | "home"
   | "about"
@@ -701,7 +702,9 @@ export default function App() {
     if (description) {
       description.setAttribute(
         "content",
-        "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
+        currentPage === "udaan"
+          ? "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward."
+          : "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
       );
     }
     document.title = titles[currentPage] ?? "TourBhook by PRAMAHAR";
@@ -4207,6 +4210,8 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {currentPage === "udaan" && <UdaanBhook />}
 
         {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan"].includes(currentPage) && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center animate-in fade-in duration-500">
