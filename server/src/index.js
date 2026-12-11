@@ -784,7 +784,7 @@ export function createApp(pool, uploadDir) {
     res.type("text/plain; charset=utf-8");
     return res.sendFile(file);
   });
-  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/"], sendAppHtml);
+  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/"], sendAppHtml);
 
   if (fs.existsSync(path.join(distDir, "index.html"))) {
     app.use(express.static(distDir));

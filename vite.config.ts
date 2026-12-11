@@ -41,7 +41,9 @@ function legalPagePaths() {
           pathname === "/seedbhook" ||
           pathname === "/seedbhook/" ||
           pathname === "/milesbhook" ||
-          pathname === "/milesbhook/"
+          pathname === "/milesbhook/" ||
+          pathname === "/udaanbhook" ||
+          pathname === "/udaanbhook/"
         ) {
           req.url = `/index.html${suffix}`;
         }

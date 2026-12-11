@@ -38,6 +38,7 @@ import {
 import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
 import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
+import { UdaanBhook } from "./components/UdaanBhook";
 
 type Page =
   | "home"
@@ -52,7 +53,8 @@ type Page =
   | "faqs"
   | "pulse"
   | "seed"
-  | "miles";
+  | "miles"
+  | "udaan";
 
 const OFFICE_MAILTO = "mailto:info@tourbhook.com";
 
@@ -100,6 +102,7 @@ const PATH_PAGES: Partial<Record<Page, string>> = {
   pulse: "/pulsebhook",
   seed: "/seedbhook",
   miles: "/milesbhook",
+  udaan: "/udaanbhook",
 };
 
 const QUERY_PAGES: Page[] = [
@@ -694,7 +697,17 @@ export default function App() {
         : "pulseBhook | TourBhook by PRAMAHAR",
       seed: "seedBhook | TourBhook by PRAMAHAR",
       miles: "milesBhook | TourBhook by PRAMAHAR",
+      udaan: "udaanBhook | TourBhook by PRAMAHAR",
     };
+    const description = document.querySelector('meta[name="description"]');
+    if (description) {
+      description.setAttribute(
+        "content",
+        currentPage === "udaan"
+          ? "UdaanBhook is the TourBhook page for the day that starts after the flight. TourBhook plans the day on the ground. It does not sell tickets."
+          : "The TourBhook app went live for everyone on Android on 6 December 2026 at 12:00 PM IST. The iOS waitlist stays open.",
+      );
+    }
     document.title = titles[currentPage] ?? "TourBhook by PRAMAHAR";
     const link = document.querySelector('link[rel="canonical"]');
     if (link) {
@@ -981,7 +994,16 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white">
+    <div className={currentPage === "udaan" ? "min-h-screen overflow-x-hidden bg-[#050C12]" : "min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white"}>
+      {currentPage === "udaan" ? (
+        <UdaanBhook
+          playStoreUrl={PLAY_STORE_URL}
+          onTourBhook={() => navigateTo("home")}
+          onWaitlist={() => navigateTo("home", "waitlist")}
+        />
+      ) : null}
+      {currentPage !== "udaan" ? (
+      <>
       {/* Navigation */}
       <nav className="sticky top-0 z-40 w-full border-b border-slate-100/50 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-12">
@@ -1028,6 +1050,12 @@ export default function App() {
               className={`transition-colors hover:text-slate-900 ${currentPage === "miles" ? "font-semibold text-slate-900" : ""}`}
             >
               milesBhook
+            </button>
+            <button
+              onClick={() => navigateTo("udaan")}
+              className={`transition-colors hover:text-slate-900 ${currentPage === "udaan" ? "font-semibold text-slate-900" : ""}`}
+            >
+              udaanBhook
             </button>
             <button
               onClick={() => navigateTo("crewbhook")}
@@ -1092,6 +1120,12 @@ export default function App() {
                 className={`text-left font-medium ${currentPage === "miles" ? "text-teal-600" : "text-slate-600"}`}
               >
                 milesBhook
+              </button>
+              <button
+                onClick={() => navigateTo("udaan")}
+                className={`text-left font-medium ${currentPage === "udaan" ? "text-teal-600" : "text-slate-600"}`}
+              >
+                udaanBhook
               </button>
               <button
                 onClick={() => navigateTo("home", "services")}
@@ -4186,7 +4220,7 @@ export default function App() {
           </div>
         )}
 
-        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles"].includes(currentPage) && (
+        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan"].includes(currentPage) && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center animate-in fade-in duration-500">
             <div className="mb-6 text-7xl">🗺️</div>
             <h1 className="mb-3 text-4xl font-bold text-slate-900">Page not found</h1>
@@ -4276,6 +4310,14 @@ export default function App() {
                     className="hover:text-teal-600"
                   >
                     milesBhook
+                  </button>
+                </li>
+                <li>
+                  <button
+                    onClick={() => navigateTo("udaan")}
+                    className="hover:text-teal-600"
+                  >
+                    udaanBhook
                   </button>
                 </li>
                 <li>
@@ -4376,6 +4418,8 @@ export default function App() {
           </div>
         </div>
       </footer>
+      </>
+      ) : null}
 
       {/* Referral gate */}
       {referralGateOpen && (
