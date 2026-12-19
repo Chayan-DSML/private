@@ -88,22 +88,34 @@ export async function migrate(pool) {
   await ensureFeatureVotes(pool);
 }
 
-const PULSE_READ_START = {
-  "pramahar-editorial": 561,
-  "android-live": 512,
-  "beyond-bookings": 624,
-  "jaipur-vision": 487,
+const PULSE_READ_FLOOR = 150000;
+const PULSE_READ_SPAN = 50000;
+
+const PULSE_READ_SLUGS = {
+  "pramahar-editorial": true,
+  "android-live": true,
+  "beyond-bookings": true,
+  "jaipur-vision": true,
 };
 
 export function pulseReadSlugs() {
-  return PULSE_READ_START;
+  return PULSE_READ_SLUGS;
+}
+
+export function randomPulseReads() {
+  return PULSE_READ_FLOOR + Math.floor(Math.random() * PULSE_READ_SPAN);
 }
 
 async function ensurePulseReads(pool) {
-  for (const [slug, reads] of Object.entries(PULSE_READ_START)) {
+  for (const slug of Object.keys(PULSE_READ_SLUGS)) {
+    const reads = randomPulseReads();
     await pool.query(
       "INSERT IGNORE INTO pulse_reads (slug, read_count) VALUES (?, ?)",
       [slug, reads],
+    );
+    await pool.query(
+      "UPDATE pulse_reads SET read_count = ? WHERE slug = ? AND read_count < ?",
+      [reads, slug, PULSE_READ_FLOOR],
     );
   }
 }
