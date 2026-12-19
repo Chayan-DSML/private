@@ -1240,7 +1240,7 @@ export default function App() {
   const handleApplicationSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const job = JOBS.find((item) => item.id === activeJobId);
-    if (!job || job.applyEmail) return;
+    if (!job) return;
     const submittedFor = job.id;
     const data = new FormData(e.currentTarget);
     data.set("roleId", job.id);
@@ -3301,35 +3301,12 @@ export default function App() {
                         Send Your Application
                       </h2>
                       <p className="mt-2 text-slate-500">
-                        {job.applyEmail
-                          ? "Send your application by email and mention the role name in the subject line."
-                          : "We review every application and get back within 3 business days."}
+                        We review every application and get back
+                        within 3 business days.
                       </p>
                     </div>
 
-                    {job.applyEmail ? (
-                      <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xl md:p-10">
-                        <div className="mb-4 rounded-2xl border border-slate-100 bg-slate-50 px-5 py-3 text-sm text-slate-600">
-                          Applying for:{" "}
-                          <strong className="text-slate-900">
-                            {job.title}
-                          </strong>
-                        </div>
-                        <p className="text-sm leading-relaxed text-slate-600">
-                          Send your application by emailing{" "}
-                          <a className="font-semibold text-slate-900 underline" href={`mailto:${job.applyEmail}?subject=${encodeURIComponent(job.applySubject || job.title)}`}>
-                            {job.applyEmail}
-                          </a>
-                          {job.applySubject ? ` and mention “${job.applySubject}” in the subject line.` : "."}
-                        </p>
-                        <a
-                          href={`mailto:${job.applyEmail}?subject=${encodeURIComponent(job.applySubject || job.title)}`}
-                          className={`mt-6 inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r ${gradientBtn} py-4 font-bold text-white shadow-lg`}
-                        >
-                          Email your application
-                        </a>
-                      </div>
-                    ) : applicationSubmitted ? (
+                    {applicationSubmitted ? (
                       <div className="rounded-3xl border border-teal-100 bg-white p-12 text-center shadow-xl">
                         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-teal-50">
                           <CheckCircle className="h-8 w-8 text-teal-600" />
@@ -3372,6 +3349,15 @@ export default function App() {
                             {job.title}
                           </strong>
                         </div>
+                        {job.applyEmail ? (
+                          <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                            You can also send your application by emailing{" "}
+                            <a className="font-semibold text-slate-900 underline" href={`mailto:${job.applyEmail}?subject=${encodeURIComponent(job.applySubject || job.title)}`}>
+                              {job.applyEmail}
+                            </a>
+                            {job.applySubject ? ` and mention “${job.applySubject}” in the subject line.` : "."}
+                          </p>
+                        ) : null}
 
                         <div className="mt-6 mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                           <div>
