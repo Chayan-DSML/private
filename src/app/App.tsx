@@ -112,14 +112,14 @@ const JOBS: Job[] = [
     department: "Operations & Media Production",
     tagColor: "teal",
     badge: "Paid Internship",
-    openings: "3–4 openings",
+    openings: "5 openings",
     deadline: "30 December 2026",
     pay: "Up to ₹9,000 per month",
     office: "91Springboard - Dollars Colony, Bengaluru",
     applyColor: "teal",
     about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management.
 
-There are 3–4 paid internship openings. The internship runs from 1 January to 28 February 2027. Working hours are 6 hours a day and 30 hours a week. Apply by 30 December 2026. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
+There are 5 paid internship openings. The internship runs from 1 January to 28 February 2027. Working hours are 6 hours a day and 30 hours a week. Apply by 30 December 2026. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
     eligibility: [
       "Currently residing in Bengaluru and pursuing a degree at a college or university in Bengaluru",
       "Completed at least four semesters of the ongoing degree programme; all academic disciplines are welcome",
@@ -131,8 +131,8 @@ There are 3–4 paid internship openings. The internship runs from 1 January to 
       "Two regular weekly offs must fall between Monday and Friday",
       "Routine weekend leave is not permitted; emergencies and legally applicable leave are handled under applicable policy and law",
       "Office location: 91Springboard - Dollars Colony, Bengaluru",
-      "During work from office, you get lunch and high tea",
-      "Exact daily timings: to be confirmed",
+      "Monday to Friday: 1 PM to 7 PM, with no lunch break in between",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
       "Location: Bengaluru, Karnataka, hybrid",
     ],
     responsibilities: [
