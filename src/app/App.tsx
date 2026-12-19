@@ -87,6 +87,7 @@ type Job = {
   department: string;
   tagColor: "teal" | "orange";
   badge: string;
+  openings: string;
   applyColor: "teal" | "orange";
   about: string;
   responsibilities: string[];
@@ -95,7 +96,79 @@ type Job = {
   benefits: { icon: string; title: string; desc: string }[];
 };
 
-const JOBS: Job[] = [];
+const JOBS: Job[] = [
+  {
+    id: "operations-intern-web-series",
+    title: "Operations Intern – Web Series Production",
+    type: "Paid Internship",
+    duration: "1 January – 28 February 2027 · 30 hours/week",
+    location: "Bengaluru, Karnataka · Hybrid",
+    department: "Operations & Media Production",
+    tagColor: "teal",
+    badge: "Paid Internship",
+    openings: "3–4 openings",
+    applyColor: "teal",
+    about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management.
+
+There are 3–4 paid internship openings. The internship runs from 1 January to 28 February 2027. Working hours are 6 hours a day and 30 hours a week. Apply by 30 December 2026.
+
+Applicants must currently reside in Bengaluru and be pursuing a degree at a college or university in Bengaluru. They must have completed at least four semesters of the ongoing degree programme. All academic disciplines are welcome. Mandatory in-office work every Saturday and Sunday is required.
+
+The working week is five days: any three weekdays, Monday to Friday, are remote, and Saturday and Sunday are in the office. Two regular weekly offs must fall between Monday and Friday. Routine weekend leave is not permitted. Emergencies and legally applicable leave are handled under applicable policy and law. The office address and exact daily timings are to be confirmed.
+
+Compensation is up to ₹9,000 per month, including optional non-cash benefits. Detailed compensation terms will be shared during the selection process. Selection process and application submission details beyond this page are to be confirmed.`,
+    responsibilities: [
+      "Connect with colleges and student communities to identify actors, camera operators, cinematographers, video editors and other production talent",
+      "Organise auditions, interviews, shortlisting, onboarding and crew scheduling, and maintain candidate records",
+      "Coordinate engagement terms subject to management approval",
+      "Develop concepts, storylines, scripts, dialogues and episode structures with the creative team",
+      "Research destinations and cultural experiences, and coordinate readings and rehearsals",
+      "Keep creative output aligned with TourBhook’s brand and storytelling objectives",
+      "Prepare production schedules, shortlist filming locations, and coordinate permissions, bookings, transport, accommodation, meals, equipment, costumes and props",
+      "Coordinate cast and crew on location, manage schedules, and resolve operational issues",
+      "Support safety arrangements and professional conduct throughout production",
+      "Prepare budgets, compare vendor quotations, negotiate arrangements, and track invoices, payments and expenses",
+      "Obtain management approval before committing company funds",
+      "Coordinate editing, footage organisation, internal reviews, and final episode and promotional deliverables",
+      "Maintain task trackers, production calendars and progress reports, and flag risks, delays and budget deviations to management",
+    ],
+    skills: [
+      "Currently residing in Bengaluru",
+      "Pursuing a degree at a college or university in Bengaluru",
+      "Completed at least four semesters of the ongoing degree",
+      "Available in the office every Saturday and Sunday",
+      "Strong communication, organisation and ownership",
+      "Leadership, networking and negotiation",
+      "Creative thinking, research and documentation",
+      "Budget planning, time management and accountability",
+    ],
+    niceToHave: [
+      "Experience in student communities, college events or filmmaking",
+    ],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Up to ₹9,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "🎬",
+        title: "Media production experience",
+        desc: "Hands-on work in recruitment, budgeting, vendor coordination and project management.",
+      },
+      {
+        icon: "🤝",
+        title: "Creative collaboration",
+        desc: "Work with the creative team on an original travel-based web series.",
+      },
+      {
+        icon: "📍",
+        title: "Hybrid in Bengaluru",
+        desc: "Three weekdays remote, and Saturday and Sunday in the office.",
+      },
+    ],
+  },
+];
 
 const PATH_PAGES: Partial<Record<Page, string>> = {
   faqs: "/faqs",
@@ -2562,8 +2635,8 @@ export default function App() {
             <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 px-6 py-24 text-center text-white">
               <div className="mx-auto max-w-3xl">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-teal-300">
-                  <Building2 className="h-3.5 w-3.5" /> Not
-                  hiring right now
+                  <Building2 className="h-3.5 w-3.5" />{" "}
+                  {JOBS.length ? "Now hiring" : "Not hiring right now"}
                 </div>
                 <h1 className="mb-6 text-5xl font-bold leading-tight md:text-6xl">
                   Build the Future of{" "}
@@ -2572,8 +2645,9 @@ export default function App() {
                   </span>
                 </h1>
                 <p className="mx-auto max-w-2xl text-lg text-slate-300">
-                  We are not hiring right now. New roles will
-                  appear here when we open them.
+                  {JOBS.length
+                    ? "Open roles are listed below. Apply by the deadline on the role page."
+                    : "We are not hiring right now. New roles will appear here when we open them."}
                 </p>
               </div>
             </div>
@@ -2585,11 +2659,12 @@ export default function App() {
                   Open Positions
                 </div>
                 <h2 className="text-4xl font-bold text-slate-900">
-                  No open roles
+                  {JOBS.length ? "Open roles" : "No open roles"}
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-slate-500">
-                  We are not hiring right now. Roles will show
-                  up here when we start again.
+                  {JOBS.length
+                    ? "Choose a role to read the full description and apply."
+                    : "We are not hiring right now. Roles will show up here when we start again."}
                 </p>
               </div>
 
@@ -2614,7 +2689,7 @@ export default function App() {
                             {job.badge}
                           </span>
                           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                            Remote
+                            {job.location}
                           </span>
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold ${job.department === "Engineering" ? "bg-violet-50 text-violet-700" : "bg-emerald-50 text-emerald-700"}`}
@@ -2645,7 +2720,7 @@ export default function App() {
                             <Users
                               className={`h-4 w-4 ${job.tagColor === "teal" ? "text-teal-500" : "text-orange-500"}`}
                             />{" "}
-                            Small Team
+                            {job.openings}
                           </span>
                         </div>
                       </div>
@@ -2664,8 +2739,9 @@ export default function App() {
             {/* Bottom CTA */}
             <div className="border-t border-slate-100 bg-gradient-to-b from-slate-50 to-white py-16 text-center">
               <p className="text-slate-500">
-                Applications are closed until a role is listed
-                here.
+                {JOBS.length
+                  ? "Open a role to read the details and send an application."
+                  : "Applications are closed until a role is listed here."}
               </p>
             </div>
           </div>
