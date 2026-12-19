@@ -90,6 +90,7 @@ type Job = {
   openings: string;
   deadline: string;
   pay: string;
+  office: string;
   applyColor: "teal" | "orange";
   about: string;
   eligibility: string[];
@@ -114,6 +115,7 @@ const JOBS: Job[] = [
     openings: "3–4 openings",
     deadline: "30 December 2026",
     pay: "Up to ₹9,000 per month",
+    office: "91Springboard - Dollars Colony, Bengaluru",
     applyColor: "teal",
     about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management.
 
@@ -128,7 +130,9 @@ There are 3–4 paid internship openings. The internship runs from 1 January to 
       "Five working days per week: any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
       "Two regular weekly offs must fall between Monday and Friday",
       "Routine weekend leave is not permitted; emergencies and legally applicable leave are handled under applicable policy and law",
-      "Office address: to be confirmed. Exact daily timings: to be confirmed",
+      "Office location: 91Springboard - Dollars Colony, Bengaluru",
+      "During work from office, you get lunch and high tea",
+      "Exact daily timings: to be confirmed",
       "Location: Bengaluru, Karnataka, hybrid",
     ],
     responsibilities: [
@@ -223,7 +227,7 @@ There are 3–4 paid internship openings. The internship runs from 1 January to 
       {
         icon: "📍",
         title: "Hybrid in Bengaluru",
-        desc: "Three weekdays remote, and Saturday and Sunday in the office.",
+        desc: "Saturday and Sunday at 91Springboard, Dollars Colony, with lunch and high tea.",
       },
     ],
   },
@@ -3077,6 +3081,7 @@ export default function App() {
                             ["Role", job.badge],
                             ["Department", job.department],
                             ["Location", job.location],
+                            ["Office", job.office],
                             ["Duration", job.duration.split(" · ")[0]],
                             ["Openings", job.openings],
                             ["Pay", job.pay],
