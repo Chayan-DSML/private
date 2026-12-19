@@ -513,29 +513,29 @@ We are looking for a sharp, curious Content Researcher Intern to find every grow
     id: "ai-video-ads-intern",
     title: "AI Video & Ads Intern",
     type: "Internship",
-    duration: "6-month internship",
-    location: "Fully remote",
+    duration: "January 2027 – June 2027",
+    location: "Bengaluru · Hybrid",
     department: "Video & Ads",
     tagColor: "orange",
     badge: "Internship",
-    openings: "3 openings",
-    pay: "Stipend paid in advance",
+    openings: "1 opening",
+    pay: "Stipend, not paid in advance",
     applyEmail: "hr.pramahartech@gmail.com",
     applySubject: "AI Video & Ads Intern",
     applyColor: "orange",
-    about: `Pramahar Technologies Private Limited is fully remote and 100% asynchronous. We have no offices, no set working hours, and absolutely zero meetings. We don't track the hours you sit in a chair; we care entirely about your outputs and outcomes. You work when and where you want.
+    about: `Pramahar Technologies Private Limited is hiring 1 AI Video & Ads Intern for a 6-month internship from January 2027 to June 2027. January 2027 to February 2027 is onsite in Bengaluru. March 2027 to June 2027 is remote. Saturday and Sunday are compulsory work from office, 10 AM to 4 PM, with lunch and high tea provided by the company. Monday to Friday, the intern works any 3 days from home, 1 PM to 7 PM.
 
-We operate on a philosophy of Trust First—once you successfully clear our rigorous 4-step screening process and join the crew, we demonstrate that trust by paying your contract stipend in advance. There is also no exclusivity here; you are completely free to hold multiple gigs while collaborating with us.
+Interns must use their own laptops. No company laptops will be provided. The stipend is not paid in advance. There is no exclusivity; interns are free to hold multiple gigs while collaborating with us.
 
-We are looking for 3 highly disciplined AI Video & Ads Interns for a 6-month contract. You will sit at the intersection of performance marketing, creative copywriting, generative AI, and professional post-production.
-
-Your mission is to write high-converting ad scripts, engineer precise prompts to generate AI video assets, and assemble them into polished, broadcast-ready ad creatives.
+You will sit at the intersection of performance marketing, creative copywriting, generative AI, and professional post-production. Your mission is to write high-converting ad scripts, engineer precise prompts to generate AI video assets, and assemble them into polished, broadcast-ready ad creatives.
 
 Research and ideation is 100% Human Brain. You are strictly forbidden from using AI for research, angle discovery, strategy, hooks, human psychology insights, and campaign angle must come from your own brain, deep observation, and real consumer research.
 
 Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You will be given access to premium AI video generation platforms, but there is a zero-tolerance policy for wasted generation credits. Every single prompt must be engineered intentionally before pressing generate. Trial-and-error credit burning is not allowed.`,
     eligibility: [
       "Already in Bengaluru",
+      "Must use their own laptop; no company laptop will be provided",
+      "Available for compulsory work from office every Saturday and Sunday",
       "Prompt Engineering Precision: Proven ability to control AI video generation models using detailed, structured prompts to get exact visual outputs on the first try",
       "Human Strategic Thinking: A sharp mind for performance ad angles, copywriting, and consumer psychology without depending on AI to think for you",
       "Professional NLE Proficiency: Hands-on experience editing on desktop NLEs (Premiere Pro / Final Cut Pro / DaVinci Resolve)",
@@ -543,9 +543,14 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
       "Resource Discipline: Extreme mindfulness regarding software limits, credit budgets, and rendering pipelines",
     ],
     workingModel: [
-      "Duration: 6-month contract",
-      "3 roles needed",
-      "100% remote and async",
+      "Duration: January 2027 to June 2027",
+      "1 opening",
+      "January 2027 to February 2027: onsite in Bengaluru",
+      "March 2027 to June 2027: remote",
+      "Saturday and Sunday: compulsory work from office, 10 AM to 4 PM, with lunch and high tea provided by the company",
+      "Monday to Friday: any 3 days, work from home, 1 PM to 7 PM",
+      "Interns must use their own laptops; no company laptops will be provided",
+      "Stipend is not paid in advance",
       "No exclusivity",
       "4-step screening process",
     ],
@@ -600,8 +605,8 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
     benefits: [
       {
         icon: "💰",
-        title: "Stipend paid in advance",
-        desc: "Paid in advance, because trust starts on Day 1.",
+        title: "Stipend",
+        desc: "The stipend is not paid in advance.",
       },
       {
         icon: "🌴",
@@ -611,7 +616,7 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
       {
         icon: "💗",
         title: "Menstrual leave",
-        desc: "7 days of paid menstrual leave per month, with no questions asked.",
+        desc: "2 days of paid menstrual leave per month, with no questions asked.",
       },
     ],
   },
