@@ -87,16 +87,19 @@ type Job = {
   department: string;
   tagColor: "teal" | "orange";
   badge: string;
-  openings: string;
-  deadline: string;
+  openings?: string;
+  deadline?: string;
   pay: string;
-  office: string;
+  office?: string;
+  applyEmail?: string;
+  applySubject?: string;
   applyColor: "teal" | "orange";
   about: string;
   eligibility: string[];
   workingModel: string[];
   responsibilities: string[];
   responsibilityGroups: { title: string; items: string[] }[];
+  hiringSteps?: { title: string; body: string }[];
   skills: string[];
   niceToHave: string[];
   benefits: { icon: string; title: string; desc: string }[];
@@ -228,6 +231,138 @@ There are 5 paid internship openings. The internship runs from 1 January to 28 F
         icon: "📍",
         title: "Hybrid in Bengaluru",
         desc: "Saturday and Sunday at 91Springboard, Dollars Colony, with lunch and high tea.",
+      },
+    ],
+  },
+  {
+    id: "talent-acquisition-intern",
+    title: "Talent Acquisition Intern",
+    type: "Internship",
+    duration: "12-month internship · 100% async",
+    location: "Fully remote",
+    department: "Human Resources",
+    tagColor: "orange",
+    badge: "Internship",
+    pay: "Monthly stipend, paid in advance",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "Talent Acquisition Intern",
+    applyColor: "orange",
+    about: `Pramahar is a fully remote, async-first organization with no set hours and zero unnecessary meetings. We don't track the hours you sit in a chair; we track clear outputs, empathy, and meaningful outcomes.
+
+We operate on a philosophy of Trust First—once you successfully clear our hiring pipeline and join the crew, we demonstrate that trust by paying monthly stipends in advance. There is also no exclusivity here; you are free to hold other gigs while building with us.
+
+We are looking for a deeply empathetic, highly organised HR Intern for a 12-month tenure to become the core champion of our people and culture. In this role, you will hold end-to-end ownership of the complete employee and candidate lifecycle—from first touchpoint to smooth off-boarding.
+
+You will not just be handling administrative paperwork; you will be the guardian of team wellbeing, candidate experience, and operational HR excellence.`,
+    eligibility: [
+      "Must have BBA/MBA in Human Resource Management",
+    ],
+    workingModel: [
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "Contract duration: 12 months",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    responsibilities: [
+      "Coordinate, schedule, and lead interviews across open technical and business roles",
+      "Ensure every single candidate receives constructive, thoughtful interview feedback—no ghosting",
+      "Partner with universities and institutions to pipeline fresh talent for internship and full-time requirements",
+      "Draft, verify, and issue official offer letters and onboarding packs",
+      "Drive smooth, seamless onboarding journeys to integrate new hires into our async workflow",
+      "Manage professional, empathetic exit processes for transitioning team members",
+      "Manage monthly payroll payouts and verify compensation structures in a timely manner",
+      "Oversee leave applications, verify balances, and manage approvals",
+      "Manage incoming HR emails, build standardized email communication templates, and share relevant system updates with the development team",
+      "Act as the direct voice for team members—actively listen to concerns, ensure no employee feels ignored, and champion mental and workplace wellness",
+      "Continuously refine, iterate, and strengthen Pramahar's HR policies to elevate our work standards",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Talent acquisition and interview management",
+        items: [
+          "Coordinate, schedule, and lead interviews across open technical and business roles",
+          "Ensure every single candidate receives constructive, thoughtful interview feedback—no ghosting",
+          "Partner with universities and institutions to pipeline fresh talent for internship and full-time requirements",
+        ],
+      },
+      {
+        title: "Onboarding, exits and documentation",
+        items: [
+          "Draft, verify, and issue official offer letters and onboarding packs",
+          "Drive smooth, seamless onboarding journeys to integrate new hires into our async workflow",
+          "Manage professional, empathetic exit processes for transitioning team members",
+        ],
+      },
+      {
+        title: "Operations, leaves and payroll",
+        items: [
+          "Manage monthly payroll payouts and verify compensation structures in a timely manner",
+          "Oversee leave applications, verify balances, and manage approvals",
+          "Manage incoming HR emails, build standardized email communication templates, and share relevant system updates with the development team",
+        ],
+      },
+      {
+        title: "People wellbeing and cultural governance",
+        items: [
+          "Act as the direct voice for team members—actively listen to concerns, ensure no employee feels ignored, and champion mental and workplace wellness",
+          "Continuously refine, iterate, and strengthen Pramahar's HR policies to elevate our work standards",
+        ],
+      },
+    ],
+    hiringSteps: [
+      {
+        title: "People first",
+        body: "Answer 20 questions about your curiosity, quirks, and perspective—nothing about your resume.",
+      },
+      {
+        title: "EQ > IQ",
+        body: "Complete 2 emotional intelligence and regulation assessments.",
+      },
+      {
+        title: "Practical skill test",
+        body: "A real-world HR scenario, such as policy optimization or candidate feedback handling, to evaluate your real thinking.",
+      },
+      {
+        title: "The conversation",
+        body: "A brief 2-question interview where we review your resume for the very first time.",
+      },
+    ],
+    skills: [
+      "BBA/MBA in Human Resource Management",
+      "Deeply empathetic and highly organised",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Monthly stipend",
+        desc: "Paid in advance, because trust begins on Day 1.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "📈",
+        title: "Financial wellness",
+        desc: "Company-sponsored mutual fund investments/SIPs.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹5K equivalent value, and a curated welcome kit.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "4 days of paid menstrual leave per month for female team members, no questions asked.",
       },
     ],
   },
@@ -2722,7 +2857,7 @@ export default function App() {
                 </h1>
                 <p className="mx-auto max-w-2xl text-lg text-slate-300">
                   {JOBS.length
-                    ? "Open roles are listed below. Apply by the deadline on the role page."
+                    ? "Open roles are listed below. Open a role to read the details and apply."
                     : "We are not hiring right now. New roles will appear here when we open them."}
                 </p>
               </div>
@@ -2787,12 +2922,14 @@ export default function App() {
                             />{" "}
                             {job.duration}
                           </span>
-                          <span className="flex items-center gap-1.5">
-                            <Users
-                              className={`h-4 w-4 ${job.tagColor === "teal" ? "text-teal-500" : "text-orange-500"}`}
-                            />{" "}
-                            {job.openings}
-                          </span>
+                          {job.openings ? (
+                            <span className="flex items-center gap-1.5">
+                              <Users
+                                className={`h-4 w-4 ${job.tagColor === "teal" ? "text-teal-500" : "text-orange-500"}`}
+                              />{" "}
+                              {job.openings}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
                       <div
@@ -2906,7 +3043,7 @@ export default function App() {
                       {job.duration} · {job.location}
                     </p>
                     <p className="mt-3 text-base text-slate-300">
-                      {job.pay} · Apply by {job.deadline}
+                      {job.deadline ? `${job.pay} · Apply by ${job.deadline}` : job.pay}
                     </p>
                     <button
                       onClick={() =>
@@ -3020,7 +3157,7 @@ export default function App() {
                         </div>
                       </section>
 
-                      {/* Nice to Have */}
+                      {job.niceToHave.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           Nice to Have
@@ -3039,6 +3176,25 @@ export default function App() {
                           ))}
                         </ul>
                       </section>
+                      ) : null}
+
+                      {job.hiringSteps?.length ? (
+                        <section>
+                          <h2 className="mb-4 text-2xl font-bold text-slate-900">
+                            How we hire
+                          </h2>
+                          <ol className="space-y-4">
+                            {job.hiringSteps.map((step, index) => (
+                              <li key={step.title} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+                                <div className="font-semibold text-slate-900">
+                                  {index + 1}. {step.title}
+                                </div>
+                                <p className="mt-1 text-sm leading-relaxed text-slate-600">{step.body}</p>
+                              </li>
+                            ))}
+                          </ol>
+                        </section>
+                      ) : null}
 
                       {/* Benefits */}
                       <section>
@@ -3086,7 +3242,7 @@ export default function App() {
                             ["Openings", job.openings],
                             ["Pay", job.pay],
                             ["Apply by", job.deadline],
-                          ].map(([label, value]) => (
+                          ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
                             <div key={label} className="flex items-start justify-between gap-4">
                               <span className="shrink-0 text-slate-500">{label}</span>
                               <span className="text-right font-medium text-slate-800">{value}</span>
@@ -3178,6 +3334,15 @@ export default function App() {
                             {job.title}
                           </strong>
                         </div>
+                        {job.applyEmail ? (
+                          <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                            Send your application by emailing{" "}
+                            <a className="font-semibold text-slate-900 underline" href={`mailto:${job.applyEmail}?subject=${encodeURIComponent(job.applySubject || job.title)}`}>
+                              {job.applyEmail}
+                            </a>
+                            {job.applySubject ? ` and mention “${job.applySubject}” in the subject line.` : "."}
+                          </p>
+                        ) : null}
 
                         <div className="mt-6 mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                           <div>
@@ -3289,7 +3454,7 @@ export default function App() {
 
                         <div className="mb-8">
                           <label className="mb-2 block text-sm font-semibold text-slate-700">
-                            Why do you want to join TourBhook?
+                            Why do you want this role?
                             *
                           </label>
                           <textarea
