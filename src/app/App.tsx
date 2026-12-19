@@ -366,6 +366,383 @@ You will not just be handling administrative paperwork; you will be the guardian
       },
     ],
   },
+  {
+    id: "viral-copywriter-hook-specialist-intern",
+    title: "Viral Copywriter & Hook Specialist Intern",
+    type: "Internship",
+    duration: "Remote / async internship",
+    location: "Fully remote",
+    department: "Content",
+    tagColor: "orange",
+    badge: "Internship",
+    pay: "Stipend paid in advance",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "Viral Copywriter & Hook Specialist Intern",
+    applyColor: "orange",
+    about: `Pramahar operates fully remote and async with zero meetings. We judge work on output and clarity. Once onboarded, your stipend is paid in advance. No exclusivity required.
+
+We are looking for a Copywriter & Hook Specialist Intern who understands human psychology and scroll-stopping mechanics. You will focus on crafting angles, headlines, and opening hooks that demand attention in the first 3 seconds across short-form video and written content.`,
+    eligibility: [
+      "Already in Bengaluru",
+      "Exceptional short-form copywriting skills",
+      "Deep understanding of human psychology, attention metrics, and storytelling",
+      "Ability to write concisely without fluff",
+    ],
+    workingModel: [
+      "Role type: remote / async internship",
+      "Fully remote and async, with zero meetings",
+      "Work is judged on output and clarity",
+      "No exclusivity required",
+    ],
+    responsibilities: [
+      "Turn raw business research into compelling, high-curiosity content angles",
+      "Write 10+ distinct hook variations for every core concept",
+      "Engineer psychological triggers that stop users from scrolling past",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Angle generation",
+        items: [
+          "Turn raw business research into compelling, high-curiosity content angles",
+        ],
+      },
+      {
+        title: "Hook matrix creation",
+        items: [
+          "Write 10+ distinct hook variations (visual, audio, and text overlays) for every core concept",
+        ],
+      },
+      {
+        title: "Pattern interruption",
+        items: [
+          "Engineer psychological triggers (curiosity gaps, counter-intuitive statements) that stop users from scrolling past",
+        ],
+      },
+    ],
+    skills: [
+      "Exceptional short-form copywriting skills",
+      "Human psychology, attention metrics, and storytelling",
+      "Ability to write concisely without fluff",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Stipend paid in advance",
+        desc: "Once onboarded, the stipend is paid in advance.",
+      },
+    ],
+  },
+  {
+    id: "content-researcher-intern",
+    title: "Content Researcher Intern",
+    type: "Internship",
+    duration: "Remote / async internship",
+    location: "Fully remote",
+    department: "Content Research",
+    tagColor: "teal",
+    badge: "Internship",
+    pay: "Stipend paid in advance",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "Content Researcher Intern",
+    applyColor: "teal",
+    about: `Pramahar is fully remote and 100% asynchronous. We have no offices, no set working hours, and absolutely zero meetings. We don't track the hours you sit in a chair; we care entirely about your outputs and outcomes.
+
+We operate on a philosophy of Trust First — once you successfully clear our 4-step selection process, we demonstrate that trust by paying your stipend in advance. There is no exclusivity here; you are free to hold multiple gigs while collaborating with us.
+
+We are looking for a sharp, curious Content Researcher Intern to find every growth opportunity for Pramahar across digital platforms. Your job is to spot trends before they go viral, track top creators and brands, and deliver actionable insights for our media team.`,
+    eligibility: [
+      "Already in Bengaluru",
+      "Strong pattern recognition and analytical thinking",
+      "Deep curiosity about business growth, digital media, and internet culture",
+      "Organized, documentation-first mindset",
+    ],
+    workingModel: [
+      "Role type: remote / async internship",
+      "Fully remote and 100% asynchronous",
+      "No offices, no set working hours, and zero meetings",
+      "No exclusivity; multiple gigs are allowed",
+    ],
+    responsibilities: [
+      "Monitor top business creators, brands, and emerging accounts across LinkedIn, YouTube, X, and Instagram",
+      "Identify rising patterns, frameworks, and content formats before they hit the mainstream",
+      "Collect, analyze, and organize high-performing business posts into a structured research library",
+      "Discover untapped business niches, audience pain points, and viral opportunities",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Track competitors",
+        items: [
+          "Monitor top business creators, brands, and emerging accounts across LinkedIn, YouTube, X, and Instagram",
+        ],
+      },
+      {
+        title: "Spot trends",
+        items: [
+          "Identify rising patterns, frameworks, and content formats before they hit the mainstream",
+        ],
+      },
+      {
+        title: "Build swipe files",
+        items: [
+          "Collect, analyze, and organize high-performing business posts into a structured research library",
+        ],
+      },
+      {
+        title: "Identify opportunities",
+        items: [
+          "Discover untapped business niches, audience pain points, and viral opportunities",
+        ],
+      },
+    ],
+    skills: [
+      "Strong pattern recognition and analytical thinking",
+      "Deep curiosity about business growth, digital media, and internet culture",
+      "Organized, documentation-first mindset",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Stipend paid in advance",
+        desc: "After the 4-step selection process, the stipend is paid in advance.",
+      },
+    ],
+  },
+  {
+    id: "ai-video-ads-intern",
+    title: "AI Video & Ads Intern",
+    type: "Internship",
+    duration: "6-month internship",
+    location: "Fully remote",
+    department: "Video & Ads",
+    tagColor: "orange",
+    badge: "Internship",
+    openings: "3 openings",
+    pay: "Stipend paid in advance",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "AI Video & Ads Intern",
+    applyColor: "orange",
+    about: `Pramahar Technologies Private Limited is fully remote and 100% asynchronous. We have no offices, no set working hours, and absolutely zero meetings. We don't track the hours you sit in a chair; we care entirely about your outputs and outcomes. You work when and where you want.
+
+We operate on a philosophy of Trust First—once you successfully clear our rigorous 4-step screening process and join the crew, we demonstrate that trust by paying your contract stipend in advance. There is also no exclusivity here; you are completely free to hold multiple gigs while collaborating with us.
+
+We are looking for 3 highly disciplined AI Video & Ads Interns for a 6-month contract. You will sit at the intersection of performance marketing, creative copywriting, generative AI, and professional post-production.
+
+Your mission is to write high-converting ad scripts, engineer precise prompts to generate AI video assets, and assemble them into polished, broadcast-ready ad creatives.
+
+Research and ideation is 100% Human Brain. You are strictly forbidden from using AI for research, angle discovery, strategy, hooks, human psychology insights, and campaign angle must come from your own brain, deep observation, and real consumer research.
+
+Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You will be given access to premium AI video generation platforms, but there is a zero-tolerance policy for wasted generation credits. Every single prompt must be engineered intentionally before pressing generate. Trial-and-error credit burning is not allowed.`,
+    eligibility: [
+      "Already in Bengaluru",
+      "Prompt Engineering Precision: Proven ability to control AI video generation models using detailed, structured prompts to get exact visual outputs on the first try",
+      "Human Strategic Thinking: A sharp mind for performance ad angles, copywriting, and consumer psychology without depending on AI to think for you",
+      "Professional NLE Proficiency: Hands-on experience editing on desktop NLEs (Premiere Pro / Final Cut Pro / DaVinci Resolve)",
+      "Audio Sensitivity: Strong understanding of sound design, ducking, EQ, and audio polishing",
+      "Resource Discipline: Extreme mindfulness regarding software limits, credit budgets, and rendering pipelines",
+    ],
+    workingModel: [
+      "Duration: 6-month contract",
+      "3 roles needed",
+      "100% remote and async",
+      "No exclusivity",
+      "4-step screening process",
+    ],
+    responsibilities: [
+      "Independently research target audience pain points, travel psychology, and performance ad trends without leaning on AI models for ideas",
+      "Write tight, punchy, high-converting ad scripts with clear visual cues and hooks designed for high retention",
+      "Engineer highly detailed, precise prompts to generate video assets using AI tools—maximizing output while strictly preserving platform generation credits",
+      "Edit raw AI video outputs into high-performing ads using professional desktop software (Premiere Pro, Final Cut Pro, or DaVinci Resolve). Mobile editing apps (like CapCut mobile) are not permitted for this role",
+      "Clean up voiceovers, layer sound effects (SFX), balance background score levels, and ensure professional audio mixing across all ads",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Human-driven research and concepting",
+        items: [
+          "Independently research target audience pain points, travel psychology, and performance ad trends without leaning on AI models for ideas",
+        ],
+      },
+      {
+        title: "Scriptwriting and storyboarding",
+        items: [
+          "Write tight, punchy, high-converting ad scripts with clear visual cues and hooks designed for high retention",
+        ],
+      },
+      {
+        title: "Credit-conscious AI video generation",
+        items: [
+          "Engineer highly detailed, precise prompts to generate video assets using AI tools—maximizing output while strictly preserving platform generation credits",
+        ],
+      },
+      {
+        title: "Desktop post-production",
+        items: [
+          "Edit raw AI video outputs into high-performing ads using professional desktop software (Premiere Pro, Final Cut Pro, or DaVinci Resolve)",
+          "Mobile editing apps (like CapCut mobile) are not permitted for this role",
+        ],
+      },
+      {
+        title: "Audio engineering and mixing",
+        items: [
+          "Clean up voiceovers, layer sound effects (SFX), balance background score levels, and ensure professional audio mixing across all ads",
+        ],
+      },
+    ],
+    skills: [
+      "Prompt engineering precision",
+      "Human strategic thinking",
+      "Premiere Pro, Final Cut Pro, or DaVinci Resolve",
+      "Sound design, ducking, EQ, and audio polishing",
+      "Credit budget and rendering discipline",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Stipend paid in advance",
+        desc: "Paid in advance, because trust starts on Day 1.",
+      },
+      {
+        icon: "🌴",
+        title: "Epic offsites",
+        desc: "Every 4 months, join the team for 4–5 day resort trips to travel, stay at fancy places, and connect as humans.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "7 days of paid menstrual leave per month, with no questions asked.",
+      },
+    ],
+  },
+  {
+    id: "ios-app-developer-contract",
+    title: "iOS App Developer (Contract)",
+    type: "Contract",
+    duration: "6-month contract · 100% async",
+    location: "Fully remote",
+    department: "Engineering",
+    tagColor: "teal",
+    badge: "Contract",
+    pay: "₹15,000 / month, paid in advance",
+    applyColor: "teal",
+    about: `Pramahar is fully remote and 100% asynchronous. We have no offices, no set working hours, and absolutely zero meetings. We don’t track the hours you sit in a chair; we care entirely about your outputs and outcomes. You work when and where you want.
+
+We operate on a philosophy of Trust First—once you successfully clear our 4-step screening process and join the crew, we demonstrate that trust by paying your monthly contractual salary in advance. There is also no exclusivity here; you are completely free to hold multiple gigs or work with other companies while collaborating with us.
+
+We are looking for a self-driven iOS App Developer for a 6-month contractual role to take complete ownership of building, optimizing, and shipping our iOS application experience. You will work directly alongside our backend and mobile engineers to ensure our iOS app feels native, fluid, and rock-solid across Apple devices.
+
+We are building platforms designed to scale sustainably. If you rely blindly on AI coding tools (like ChatGPT, Cursor, or Copilot) to write your core logic, this role is not for you. We need an engineer who writes clean, maintainable code from scratch, understands iOS memory management and lifecycle down to the metal, and can debug issues independently.`,
+    eligibility: [
+      "Strong hands-on experience building iOS applications (Swift / SwiftUI / UIKit — or React Native iOS native-module and Xcode expertise, depending on your stack)",
+      "Comfortable navigating Xcode, CocoaPods/Swift Package Manager, TestFlight, and Apple Developer provisioning/certificates",
+      "Solid experience integrating REST APIs and collaborating cleanly via Git/GitHub",
+      "Strong debugging instincts and the ability to solve problems from first principles without leaning on AI code assistants",
+    ],
+    workingModel: [
+      "Role type: fully remote / 100% async",
+      "Duration: 6-month contract",
+      "Compensation: ₹15,000 / month, paid in advance",
+      "No offices, no set working hours, and zero meetings",
+      "No exclusivity; multiple gigs are allowed",
+    ],
+    responsibilities: [
+      "Build, optimize, and maintain high-performance iOS screens, animations, and user flows",
+      "Connect the iOS app to the Java 17 (Spring Boot) REST APIs, managing JWT authentication and clean state handling",
+      "Profile memory usage, minimize UI jank, fix platform-specific crashes, and ensure smooth rendering across iPhone screen sizes and iOS versions",
+      "Handle iOS builds, signing, certificates, TestFlight deployments, and App Store review compliance",
+      "Write clean, well-structured code and clear Markdown documentation so the team can collaborate without meetings",
+    ],
+    responsibilityGroups: [
+      {
+        title: "iOS feature development",
+        items: [
+          "Build, optimize, and maintain high-performance iOS screens, animations, and user flows",
+        ],
+      },
+      {
+        title: "API and backend integration",
+        items: [
+          "Connect the iOS app seamlessly to the Java 17 (Spring Boot) REST APIs, managing authentication flows (JWT) and clean state handling",
+        ],
+      },
+      {
+        title: "Performance and stability",
+        items: [
+          "Profile memory usage, minimize UI jank, fix platform-specific crashes, and ensure smooth rendering across different iPhone screen sizes and iOS versions",
+        ],
+      },
+      {
+        title: "App Store delivery",
+        items: [
+          "Handle iOS builds, signing, certificates, TestFlight deployments, and App Store review compliance",
+        ],
+      },
+      {
+        title: "Async documentation",
+        items: [
+          "Write clean, well-structured code and clear Markdown documentation so the team can collaborate seamlessly without meetings",
+        ],
+      },
+    ],
+    hiringSteps: [
+      {
+        title: "People, not resumes",
+        body: "Answer 20 non-work questions so we can get to know you as a person.",
+      },
+      {
+        title: "EQ > IQ",
+        body: "Complete 2 brief emotional intelligence assessments (attachment style and emotional regulation).",
+      },
+      {
+        title: "What you will do",
+        body: "A practical, real-world iOS development task based on actual work, with no generic puzzles or trick questions.",
+      },
+      {
+        title: "The interview",
+        body: "A brief 2-question final conversation where we look at your resume for the very first time.",
+      },
+    ],
+    skills: [
+      "Swift, SwiftUI, UIKit, or React Native iOS native modules",
+      "Xcode, CocoaPods or Swift Package Manager, TestFlight, and Apple certificates",
+      "REST APIs and Git/GitHub",
+      "Independent debugging without AI code assistants",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "₹15,000 / month",
+        desc: "Contractual salary, paid in advance on Day 1 of every cycle.",
+      },
+      {
+        icon: "🎉",
+        title: "Amazon birthday vouchers",
+        desc: "Birthday vouchers for the crew.",
+      },
+      {
+        icon: "📈",
+        title: "Mutual fund SIPs",
+        desc: "Company-sponsored mutual fund SIP investments.",
+      },
+      {
+        icon: "🎁",
+        title: "Wellness and welcome kits",
+        desc: "Wellness and welcome kits for the crew.",
+      },
+      {
+        icon: "✈️",
+        title: "Offsite trips",
+        desc: "Domestic and international offsite trips.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members.",
+      },
+    ],
+  },
 ];
 
 const PATH_PAGES: Partial<Record<Page, string>> = {
