@@ -88,9 +88,14 @@ type Job = {
   tagColor: "teal" | "orange";
   badge: string;
   openings: string;
+  deadline: string;
+  pay: string;
   applyColor: "teal" | "orange";
   about: string;
+  eligibility: string[];
+  workingModel: string[];
   responsibilities: string[];
+  responsibilityGroups: { title: string; items: string[] }[];
   skills: string[];
   niceToHave: string[];
   benefits: { icon: string; title: string; desc: string }[];
@@ -107,16 +112,25 @@ const JOBS: Job[] = [
     tagColor: "teal",
     badge: "Paid Internship",
     openings: "3–4 openings",
+    deadline: "30 December 2026",
+    pay: "Up to ₹9,000 per month",
     applyColor: "teal",
     about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management.
 
-There are 3–4 paid internship openings. The internship runs from 1 January to 28 February 2027. Working hours are 6 hours a day and 30 hours a week. Apply by 30 December 2026.
-
-Applicants must currently reside in Bengaluru and be pursuing a degree at a college or university in Bengaluru. They must have completed at least four semesters of the ongoing degree programme. All academic disciplines are welcome. Mandatory in-office work every Saturday and Sunday is required.
-
-The working week is five days: any three weekdays, Monday to Friday, are remote, and Saturday and Sunday are in the office. Two regular weekly offs must fall between Monday and Friday. Routine weekend leave is not permitted. Emergencies and legally applicable leave are handled under applicable policy and law. The office address and exact daily timings are to be confirmed.
-
-Compensation is up to ₹9,000 per month, including optional non-cash benefits. Detailed compensation terms will be shared during the selection process. Selection process and application submission details beyond this page are to be confirmed.`,
+There are 3–4 paid internship openings. The internship runs from 1 January to 28 February 2027. Working hours are 6 hours a day and 30 hours a week. Apply by 30 December 2026. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
+    eligibility: [
+      "Currently residing in Bengaluru and pursuing a degree at a college or university in Bengaluru",
+      "Completed at least four semesters of the ongoing degree programme; all academic disciplines are welcome",
+      "Available for mandatory in-office work every Saturday and Sunday",
+      "Strong communication, organisation and ownership",
+    ],
+    workingModel: [
+      "Five working days per week: any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergencies and legally applicable leave are handled under applicable policy and law",
+      "Office address: to be confirmed. Exact daily timings: to be confirmed",
+      "Location: Bengaluru, Karnataka, hybrid",
+    ],
     responsibilities: [
       "Connect with colleges and student communities to identify actors, camera operators, cinematographers, video editors and other production talent",
       "Organise auditions, interviews, shortlisting, onboarding and crew scheduling, and maintain candidate records",
@@ -131,6 +145,51 @@ Compensation is up to ₹9,000 per month, including optional non-cash benefits. 
       "Obtain management approval before committing company funds",
       "Coordinate editing, footage organisation, internal reviews, and final episode and promotional deliverables",
       "Maintain task trackers, production calendars and progress reports, and flag risks, delays and budget deviations to management",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Talent acquisition and campus outreach",
+        items: [
+          "Connect with colleges and student communities to identify actors, camera operators, cinematographers, video editors and other production talent",
+          "Organise auditions, interviews, shortlisting, onboarding and crew scheduling",
+          "Maintain candidate records and coordinate engagement terms subject to management approval",
+        ],
+      },
+      {
+        title: "Creative planning and scripting",
+        items: [
+          "Develop concepts, storylines, scripts, dialogues and episode structures with the creative team",
+          "Research destinations and cultural experiences, and coordinate readings and rehearsals",
+          "Ensure creative output aligns with TourBhook’s brand and storytelling objectives",
+        ],
+      },
+      {
+        title: "Pre-production and logistics",
+        items: [
+          "Prepare production schedules, shortlist filming locations, and coordinate permissions, bookings, transport, accommodation, meals, equipment, costumes and props",
+        ],
+      },
+      {
+        title: "Shoot operations",
+        items: [
+          "Coordinate cast and crew on location, manage schedules and resolve operational issues",
+          "Support safety arrangements and professional conduct throughout production",
+        ],
+      },
+      {
+        title: "Budgeting and expense management",
+        items: [
+          "Prepare budgets, compare vendor quotations, negotiate arrangements, and track invoices, payments and expenses",
+          "Obtain management approval before committing company funds",
+        ],
+      },
+      {
+        title: "Post-production and reporting",
+        items: [
+          "Coordinate editing, footage organisation, internal reviews, and final episode and promotional deliverables",
+          "Maintain task trackers, production calendars and progress reports, and flag risks, delays and budget deviations to management",
+        ],
+      },
     ],
     skills: [
       "Currently residing in Bengaluru",
@@ -193,20 +252,21 @@ function pageFromLocation(): Page {
   return locationState().page;
 }
 
-function locationState(): { page: Page; pulseSlug: string | null } {
-  if (typeof window === "undefined") return { page: "home", pulseSlug: null };
+function locationState(): { page: Page; pulseSlug: string | null; role: string } {
+  if (typeof window === "undefined") return { page: "home", pulseSlug: null, role: "" };
   const path = window.location.pathname.replace(/\/$/, "") || "/";
   if (path === "/pulsebhook" || path.startsWith("/pulsebhook/")) {
     const raw = path === "/pulsebhook" ? "" : path.slice("/pulsebhook/".length);
-    return { page: "pulse", pulseSlug: raw ? decodeURIComponent(raw) : null };
+    return { page: "pulse", pulseSlug: raw ? decodeURIComponent(raw) : null, role: "" };
   }
   const fromPath = (Object.entries(PATH_PAGES) as [Page, string][]).find(
     ([, pathname]) => pathname === path,
   );
-  if (fromPath) return { page: fromPath[0], pulseSlug: null };
-  const requested = new URLSearchParams(window.location.search).get("page");
+  if (fromPath) return { page: fromPath[0], pulseSlug: null, role: "" };
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get("page");
   const page = QUERY_PAGES.includes(requested as Page) ? (requested as Page) : "home";
-  return { page, pulseSlug: null };
+  return { page, pulseSlug: null, role: (params.get("role") || "").trim() };
 }
 
 function pathForPage(page: Page, section?: string) {
@@ -595,7 +655,7 @@ export default function App() {
   const [applicationSubmitted, setApplicationSubmitted] =
     useState(false);
   const [selectedRole, setSelectedRole] = useState<string>("");
-  const [activeJobId, setActiveJobId] = useState<string>("");
+  const [activeJobId, setActiveJobId] = useState<string>(initialLocation.role);
   const [partnerSubmitted, setPartnerSubmitted] = useState(false);
   const [partnerSlider, setPartnerSlider] = useState(20);
   const [referralCopied, setReferralCopied] = useState(false);
@@ -697,6 +757,17 @@ export default function App() {
     setCurrentPage(page);
   };
 
+  const openJob = (id: string) => {
+    setMobileMenuOpen(false);
+    const nextUrl = `/?page=job-detail&role=${encodeURIComponent(id)}`;
+    const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
+    setActiveJobId(id);
+    setApplicationSubmitted(false);
+    setCurrentPage("job-detail");
+    window.scrollTo(0, 0);
+  };
+
   const openPulse = (slug?: string) => {
     sectionTarget.current = null;
     setMobileMenuOpen(false);
@@ -779,6 +850,7 @@ export default function App() {
       const next = locationState();
       setCurrentPage(next.page);
       setPulseSlug(next.pulseSlug);
+      setActiveJobId(next.role);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -2672,12 +2744,7 @@ export default function App() {
                 {JOBS.map((job) => (
                   <div
                     key={job.id}
-                    onClick={() => {
-                      setActiveJobId(job.id);
-                      setApplicationSubmitted(false);
-                      setCurrentPage("job-detail");
-                      window.scrollTo(0, 0);
-                    }}
+                    onClick={() => openJob(job.id)}
                     className="group cursor-pointer rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition-all hover:border-teal-200 hover:shadow-lg"
                   >
                     <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -2751,7 +2818,16 @@ export default function App() {
         {currentPage === "job-detail" &&
           (() => {
             const job = JOBS.find((j) => j.id === activeJobId);
-            if (!job) return null;
+            if (!job) {
+              return (
+                <div className="mx-auto max-w-3xl px-6 py-20">
+                  <h1 className="mb-4 text-3xl font-bold text-slate-900">Role not found</h1>
+                  <button type="button" onClick={() => navigateTo("careers")} className="font-semibold text-teal-700">
+                    Back to Open Roles
+                  </button>
+                </div>
+              );
+            }
             const isTeal = job.tagColor === "teal";
             const accent = isTeal ? "teal" : "orange";
             const accentBg = isTeal
@@ -2825,6 +2901,9 @@ export default function App() {
                     <p className="text-lg text-slate-300">
                       {job.duration} · {job.location}
                     </p>
+                    <p className="mt-3 text-base text-slate-300">
+                      {job.pay} · Apply by {job.deadline}
+                    </p>
                     <button
                       onClick={() =>
                         document
@@ -2864,30 +2943,60 @@ export default function App() {
                         </div>
                       </section>
 
+                      <section>
+                        <h2 className="mb-4 text-2xl font-bold text-slate-900">
+                          Eligibility
+                        </h2>
+                        <ul className="space-y-3">
+                          {job.eligibility.map((item) => (
+                            <li key={item} className="flex items-start gap-3">
+                              <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                              </div>
+                              <span className="text-slate-600">{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+
+                      <section>
+                        <h2 className="mb-4 text-2xl font-bold text-slate-900">
+                          Working model
+                        </h2>
+                        <ul className="space-y-3">
+                          {job.workingModel.map((item) => (
+                            <li key={item} className="flex items-start gap-3">
+                              <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                              </div>
+                              <span className="text-slate-600">{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+
                       {/* Responsibilities */}
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           What You'll Do
                         </h2>
-                        <ul className="space-y-3">
-                          {job.responsibilities.map((r, i) => (
-                            <li
-                              key={i}
-                              className="flex items-start gap-3"
-                            >
-                              <div
-                                className={`mt-1 h-5 w-5 flex-shrink-0 rounded-full ${accentLight} flex items-center justify-center`}
-                              >
-                                <CheckCircle
-                                  className={`h-3.5 w-3.5 ${accentText}`}
-                                />
-                              </div>
-                              <span className="text-slate-600">
-                                {r}
-                              </span>
-                            </li>
+                        <div className="space-y-8">
+                          {job.responsibilityGroups.map((group) => (
+                            <div key={group.title}>
+                              <h3 className="mb-3 text-lg font-semibold text-slate-900">{group.title}</h3>
+                              <ul className="space-y-3">
+                                {group.items.map((item) => (
+                                  <li key={item} className="flex items-start gap-3">
+                                    <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                      <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                                    </div>
+                                    <span className="text-slate-600">{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
                           ))}
-                        </ul>
+                        </div>
                       </section>
 
                       {/* Required Skills */}
@@ -2964,38 +3073,20 @@ export default function App() {
                           Quick Overview
                         </h3>
                         <div className="space-y-3 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Role
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.badge}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Department
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.department}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Location
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.location}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Duration
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.duration.split(" · ")[0]}
-                            </span>
-                          </div>
+                          {[
+                            ["Role", job.badge],
+                            ["Department", job.department],
+                            ["Location", job.location],
+                            ["Duration", job.duration.split(" · ")[0]],
+                            ["Openings", job.openings],
+                            ["Pay", job.pay],
+                            ["Apply by", job.deadline],
+                          ].map(([label, value]) => (
+                            <div key={label} className="flex items-start justify-between gap-4">
+                              <span className="shrink-0 text-slate-500">{label}</span>
+                              <span className="text-right font-medium text-slate-800">{value}</span>
+                            </div>
+                          ))}
                         </div>
                         <button
                           onClick={() =>
