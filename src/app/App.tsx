@@ -91,6 +91,8 @@ type Job = {
   deadline?: string;
   pay: string;
   office?: string;
+  officeMapUrl?: string;
+  workingDays?: string;
   applyEmail?: string;
   applySubject?: string;
   applyColor: "teal" | "orange";
@@ -116,13 +118,13 @@ const JOBS: Job[] = [
     tagColor: "teal",
     badge: "Paid Internship",
     openings: "5 openings",
-    deadline: "30 December 2026",
+    deadline: "25 December 2026",
     pay: "Up to ₹9,000 per month",
     office: "91Springboard - Dollars Colony, Bengaluru",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
+    workingDays: "Five working days per week",
     applyColor: "teal",
-    about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management.
-
-There are 5 paid internship openings. The internship runs from 1 January to 28 February 2027. Working hours are 6 hours a day and 30 hours a week. Apply by 30 December 2026. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
+    about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management. There are 5 paid internship openings. Working hours are 6 hours a day and 30 hours a week. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
     eligibility: [
       "Currently residing in Bengaluru and pursuing a degree at a college or university in Bengaluru",
       "Completed at least four semesters of the ongoing degree programme; all academic disciplines are welcome",
@@ -130,13 +132,12 @@ There are 5 paid internship openings. The internship runs from 1 January to 28 F
       "Strong communication, organisation and ownership",
     ],
     workingModel: [
-      "Five working days per week: any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
       "Two regular weekly offs must fall between Monday and Friday",
-      "Routine weekend leave is not permitted; emergencies and legally applicable leave are handled under applicable policy and law",
-      "Office location: 91Springboard - Dollars Colony, Bengaluru",
-      "Monday to Friday: 1 PM to 7 PM, with no lunch break in between",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
       "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
-      "Location: Bengaluru, Karnataka, hybrid",
     ],
     responsibilities: [
       "Connect with colleges and student communities to identify actors, camera operators, cinematographers, video editors and other production talent",
@@ -209,6 +210,7 @@ There are 5 paid internship openings. The internship runs from 1 January to 28 F
       "Budget planning, time management and accountability",
     ],
     niceToHave: [
+      "You need to have a laptop (which is mandatory).",
       "Experience in student communities, college events or filmmaking",
     ],
     benefits: [
@@ -228,9 +230,24 @@ There are 5 paid internship openings. The internship runs from 1 January to 28 F
         desc: "Work with the creative team on an original travel-based web series.",
       },
       {
-        icon: "📍",
-        title: "Hybrid in Bengaluru",
-        desc: "Saturday and Sunday at 91Springboard, Dollars Colony, with lunch and high tea.",
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
       },
     ],
   },
@@ -3462,6 +3479,31 @@ export default function App() {
                   <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">
                     {/* Left — main content */}
                     <div className="lg:col-span-2 space-y-12">
+                      {job.office || job.workingDays ? (
+                        <section className="space-y-2">
+                          {job.office ? (
+                            <p className="leading-relaxed text-slate-600">
+                              Office location:{" "}
+                              {job.officeMapUrl ? (
+                                <a
+                                  href={job.officeMapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`font-semibold underline ${accentText}`}
+                                >
+                                  {job.office}
+                                </a>
+                              ) : (
+                                job.office
+                              )}
+                            </p>
+                          ) : null}
+                          {job.workingDays ? (
+                            <p className="leading-relaxed text-slate-600">{job.workingDays}</p>
+                          ) : null}
+                        </section>
+                      ) : null}
+
                       {/* About the Role */}
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
@@ -3642,7 +3684,18 @@ export default function App() {
                           ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
                             <div key={label} className="flex items-start justify-between gap-4">
                               <span className="shrink-0 text-slate-500">{label}</span>
-                              <span className="text-right font-medium text-slate-800">{value}</span>
+                              {label === "Office" && job.officeMapUrl ? (
+                                <a
+                                  href={job.officeMapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`text-right font-medium underline ${accentText}`}
+                                >
+                                  {value}
+                                </a>
+                              ) : (
+                                <span className="text-right font-medium text-slate-800">{value}</span>
+                              )}
                             </div>
                           ))}
                         </div>
