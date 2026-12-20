@@ -99,6 +99,7 @@ type Job = {
   about: string;
   eligibility: string[];
   workingModel: string[];
+  workingModelGroups?: { title: string; items: string[] }[];
   responsibilities: string[];
   responsibilityGroups: { title: string; items: string[] }[];
   hiringSteps?: { title: string; body: string }[];
@@ -255,8 +256,8 @@ const JOBS: Job[] = [
     id: "talent-acquisition-intern",
     title: "Talent Acquisition Intern",
     type: "Internship",
-    duration: "12-month internship · 100% async",
-    location: "Fully remote",
+    duration: "12-month internship",
+    location: "Bengaluru, Karnataka · Hybrid",
     department: "Human Resources",
     tagColor: "orange",
     badge: "Internship",
@@ -276,17 +277,36 @@ You will not just be handling administrative paperwork; you will be the guardian
       "Have your own laptop (company isn't providing you)",
     ],
     workingModel: [
-      "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
       "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
       "Two regular weekly offs must fall between Monday and Friday",
       "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
       "Monday to Friday: 1 PM to 7 PM",
       "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
-      "March 2027 to December 2027",
       "Location: fully remote",
       "Role type: remote / 100% async",
       "No set hours and zero unnecessary meetings",
       "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to December 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
     ],
     responsibilities: [
       "Coordinate, schedule, and lead interviews across open technical and business roles",
@@ -3527,16 +3547,36 @@ export default function App() {
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           Working model
                         </h2>
-                        <ul className="space-y-3">
-                          {job.workingModel.map((item) => (
-                            <li key={item} className="flex items-start gap-3">
-                              <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
-                                <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                        {job.workingModelGroups?.length ? (
+                          <div className="space-y-8">
+                            {job.workingModelGroups.map((group) => (
+                              <div key={group.title}>
+                                <h3 className="mb-3 text-lg font-semibold text-slate-900">{group.title}</h3>
+                                <ul className="space-y-3">
+                                  {group.items.map((item) => (
+                                    <li key={item} className="flex items-start gap-3">
+                                      <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                        <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                                      </div>
+                                      <span className="text-slate-600">{item}</span>
+                                    </li>
+                                  ))}
+                                </ul>
                               </div>
-                              <span className="text-slate-600">{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+                            ))}
+                          </div>
+                        ) : (
+                          <ul className="space-y-3">
+                            {job.workingModel.map((item) => (
+                              <li key={item} className="flex items-start gap-3">
+                                <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                  <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                                </div>
+                                <span className="text-slate-600">{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </section>
 
                       {/* Responsibilities */}
