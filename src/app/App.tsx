@@ -391,18 +391,17 @@ You will not just be handling administrative paperwork; you will be the guardian
     id: "viral-copywriter-hook-specialist-intern",
     title: "Viral Copywriter & Hook Specialist Intern",
     type: "Internship",
-    duration: "Remote / async internship",
-    location: "Fully remote",
+    duration: "6 months internship",
+    location: "Bengaluru · Hybrid",
     department: "Content",
     tagColor: "orange",
     badge: "Internship",
-    pay: "Stipend paid in advance",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
     applyEmail: "hr.pramahartech@gmail.com",
     applySubject: "Viral Copywriter & Hook Specialist Intern",
     applyColor: "orange",
-    about: `Pramahar operates fully remote and async with zero meetings. We judge work on output and clarity. Once onboarded, your stipend is paid in advance. No exclusivity required.
-
-We are looking for a Copywriter & Hook Specialist Intern who understands human psychology and scroll-stopping mechanics. You will focus on crafting angles, headlines, and opening hooks that demand attention in the first 3 seconds across short-form video and written content.`,
+    about: `We are looking for a Copywriter & Hook Specialist Intern who understands human psychology and scroll-stopping mechanics. You will focus on crafting angles, headlines, and opening hooks that demand attention in the first 3 seconds across short-form video and written content.`,
     eligibility: [
       "Already in Bengaluru",
       "Exceptional short-form copywriting skills",
@@ -410,10 +409,36 @@ We are looking for a Copywriter & Hook Specialist Intern who understands human p
       "Ability to write concisely without fluff",
     ],
     workingModel: [
-      "Role type: remote / async internship",
-      "Fully remote and async, with zero meetings",
-      "Work is judged on output and clarity",
-      "No exclusivity required",
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to June 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
     ],
     responsibilities: [
       "Turn raw business research into compelling, high-curiosity content angles",
@@ -449,8 +474,28 @@ We are looking for a Copywriter & Hook Specialist Intern who understands human p
     benefits: [
       {
         icon: "💰",
-        title: "Stipend paid in advance",
-        desc: "Once onboarded, the stipend is paid in advance.",
+        title: "Up to ₹6,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
       },
     ],
   },
