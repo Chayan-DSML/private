@@ -92,6 +92,7 @@ type Job = {
   pay: string;
   office?: string;
   officeMapUrl?: string;
+  officeAboveAbout?: boolean;
   workingDays?: string;
   applyEmail?: string;
   applySubject?: string;
@@ -123,6 +124,7 @@ const JOBS: Job[] = [
     pay: "Up to ₹9,000 per month",
     office: "91Springboard - Dollars Colony, Bengaluru",
     officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
+    officeAboveAbout: true,
     workingDays: "Five working days per week",
     applyColor: "teal",
     about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management. There are 5 paid internship openings. Working hours are 6 hours a day and 30 hours a week. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
@@ -3483,9 +3485,9 @@ export default function App() {
                   <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">
                     {/* Left — main content */}
                     <div className="lg:col-span-2 space-y-12">
-                      {job.office || job.workingDays ? (
+                      {(job.office && job.officeAboveAbout) || job.workingDays ? (
                         <section className="space-y-2">
-                          {job.office ? (
+                          {job.office && job.officeAboveAbout ? (
                             <p className="leading-relaxed text-slate-600">
                               Office location:{" "}
                               {job.officeMapUrl ? (
