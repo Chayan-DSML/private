@@ -83,8 +83,6 @@ type Job = {
   title: string;
   type: string;
   duration: string;
-  headerDuration?: string;
-  hideHeaderPay?: boolean;
   location: string;
   department: string;
   tagColor: "teal" | "orange";
@@ -116,16 +114,14 @@ const JOBS: Job[] = [
     id: "operations-intern-web-series",
     title: "Operations Intern – Web Series Production",
     type: "Paid Internship",
-    duration: "1 January – 28 February 2027 · 30 hours/week",
-    headerDuration: "1 January – 28 February 2027",
-    hideHeaderPay: true,
+    duration: "1 January – 28 February 2027",
     location: "Bengaluru, Karnataka · Hybrid",
     department: "Operations & Media Production",
     tagColor: "teal",
     badge: "Paid Internship",
     openings: "5 openings",
     deadline: "25 December 2026",
-    pay: "Up to ₹9,000 per month",
+    pay: "Monthly stipend",
     office: "91Springboard - Dollars Colony, Bengaluru",
     officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
     applyColor: "teal",
@@ -3462,17 +3458,11 @@ export default function App() {
                       {job.title}
                     </h1>
                     <p className="text-lg text-slate-300">
-                      {job.headerDuration || job.duration} · {job.location}
+                      {job.duration} · {job.location}
                     </p>
-                    {job.hideHeaderPay ? (
-                      job.deadline ? (
-                        <p className="mt-3 text-base text-slate-300">Apply by {job.deadline}</p>
-                      ) : null
-                    ) : (
-                      <p className="mt-3 text-base text-slate-300">
-                        {job.deadline ? `${job.pay} · Apply by ${job.deadline}` : job.pay}
-                      </p>
-                    )}
+                    <p className="mt-3 text-base text-slate-300">
+                      {job.deadline ? `${job.pay} · Apply by ${job.deadline}` : job.pay}
+                    </p>
                     <button
                       onClick={() =>
                         document
