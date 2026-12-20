@@ -83,6 +83,8 @@ type Job = {
   title: string;
   type: string;
   duration: string;
+  headerDuration?: string;
+  hideHeaderPay?: boolean;
   location: string;
   department: string;
   tagColor: "teal" | "orange";
@@ -115,6 +117,8 @@ const JOBS: Job[] = [
     title: "Operations Intern – Web Series Production",
     type: "Paid Internship",
     duration: "1 January – 28 February 2027 · 30 hours/week",
+    headerDuration: "1 January – 28 February 2027",
+    hideHeaderPay: true,
     location: "Bengaluru, Karnataka · Hybrid",
     department: "Operations & Media Production",
     tagColor: "teal",
@@ -124,8 +128,6 @@ const JOBS: Job[] = [
     pay: "Up to ₹9,000 per month",
     office: "91Springboard - Dollars Colony, Bengaluru",
     officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
-    officeAboveAbout: true,
-    workingDays: "Five working days per week",
     applyColor: "teal",
     about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management. There are 5 paid internship openings. Working hours are 6 hours a day and 30 hours a week. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
     eligibility: [
@@ -3460,11 +3462,17 @@ export default function App() {
                       {job.title}
                     </h1>
                     <p className="text-lg text-slate-300">
-                      {job.duration} · {job.location}
+                      {job.headerDuration || job.duration} · {job.location}
                     </p>
-                    <p className="mt-3 text-base text-slate-300">
-                      {job.deadline ? `${job.pay} · Apply by ${job.deadline}` : job.pay}
-                    </p>
+                    {job.hideHeaderPay ? (
+                      job.deadline ? (
+                        <p className="mt-3 text-base text-slate-300">Apply by {job.deadline}</p>
+                      ) : null
+                    ) : (
+                      <p className="mt-3 text-base text-slate-300">
+                        {job.deadline ? `${job.pay} · Apply by ${job.deadline}` : job.pay}
+                      </p>
+                    )}
                     <button
                       onClick={() =>
                         document
