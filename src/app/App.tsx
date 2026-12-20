@@ -260,24 +260,31 @@ const JOBS: Job[] = [
     department: "Human Resources",
     tagColor: "orange",
     badge: "Internship",
-    pay: "Monthly stipend, paid in advance",
+    openings: "2 openings",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91SpringBoard - Dollars Colony",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
     applyEmail: "hr.pramahartech@gmail.com",
     applySubject: "Talent Acquisition Intern",
     applyColor: "orange",
-    about: `Pramahar is a fully remote, async-first organization with no set hours and zero unnecessary meetings. We don't track the hours you sit in a chair; we track clear outputs, empathy, and meaningful outcomes.
-
-We operate on a philosophy of Trust First—once you successfully clear our hiring pipeline and join the crew, we demonstrate that trust by paying monthly stipends in advance. There is also no exclusivity here; you are free to hold other gigs while building with us.
-
-We are looking for a deeply empathetic, highly organised HR Intern for a 12-month tenure to become the core champion of our people and culture. In this role, you will hold end-to-end ownership of the complete employee and candidate lifecycle—from first touchpoint to smooth off-boarding.
+    about: `We are looking for a deeply empathetic, highly organised HR Intern for a 12-month tenure to become the core champion of our people and culture. In this role, you will hold end-to-end ownership of the complete employee and candidate lifecycle - from first touchpoint to smooth off-boarding.
 
 You will not just be handling administrative paperwork; you will be the guardian of team wellbeing, candidate experience, and operational HR excellence.`,
     eligibility: [
       "Must have BBA/MBA in Human Resource Management",
+      "Have your own laptop (company isn't providing you)",
     ],
     workingModel: [
+      "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "March 2027 to December 2027",
       "Location: fully remote",
       "Role type: remote / 100% async",
-      "Contract duration: 12 months",
       "No set hours and zero unnecessary meetings",
       "No exclusivity; other gigs are allowed while building with the crew",
     ],
@@ -327,24 +334,6 @@ You will not just be handling administrative paperwork; you will be the guardian
         ],
       },
     ],
-    hiringSteps: [
-      {
-        title: "People first",
-        body: "Answer 20 questions about your curiosity, quirks, and perspective—nothing about your resume.",
-      },
-      {
-        title: "EQ > IQ",
-        body: "Complete 2 emotional intelligence and regulation assessments.",
-      },
-      {
-        title: "Practical skill test",
-        body: "A real-world HR scenario, such as policy optimization or candidate feedback handling, to evaluate your real thinking.",
-      },
-      {
-        title: "The conversation",
-        body: "A brief 2-question interview where we review your resume for the very first time.",
-      },
-    ],
     skills: [
       "BBA/MBA in Human Resource Management",
       "Deeply empathetic and highly organised",
@@ -353,23 +342,13 @@ You will not just be handling administrative paperwork; you will be the guardian
     benefits: [
       {
         icon: "💰",
-        title: "Monthly stipend",
-        desc: "Paid in advance, because trust begins on Day 1.",
+        title: "Up to ₹10,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
       },
       {
         icon: "✈️",
         title: "Company off-sites",
         desc: "All-expenses-paid domestic and international offsite trips with the team.",
-      },
-      {
-        icon: "📈",
-        title: "Financial wellness",
-        desc: "Company-sponsored mutual fund investments/SIPs.",
-      },
-      {
-        icon: "🎁",
-        title: "Health and personal care",
-        desc: "Annual wellness kit, ₹5K equivalent value, and a curated welcome kit.",
       },
       {
         icon: "🎉",
@@ -379,7 +358,12 @@ You will not just be handling administrative paperwork; you will be the guardian
       {
         icon: "💗",
         title: "Menstrual leave",
-        desc: "4 days of paid menstrual leave per month for female team members, no questions asked.",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
       },
     ],
   },
