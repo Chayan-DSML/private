@@ -506,20 +506,20 @@ You will not just be handling administrative paperwork; you will be the guardian
     id: "content-researcher-intern",
     title: "Content Researcher Intern",
     type: "Internship",
-    duration: "Remote / async internship",
-    location: "Fully remote",
-    department: "Content Research",
+    duration: "6 months internship",
+    location: "Bengaluru · Hybrid",
+    department: "Brand & Marketing",
     tagColor: "teal",
     badge: "Internship",
-    pay: "Stipend paid in advance",
+    openings: "3 openings",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91Springboard - Dollars Colony",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
     applyEmail: "hr.pramahartech@gmail.com",
     applySubject: "Content Researcher Intern",
     applyColor: "teal",
-    about: `Pramahar is fully remote and 100% asynchronous. We have no offices, no set working hours, and absolutely zero meetings. We don't track the hours you sit in a chair; we care entirely about your outputs and outcomes.
-
-We operate on a philosophy of Trust First — once you successfully clear our 4-step selection process, we demonstrate that trust by paying your stipend in advance. There is no exclusivity here; you are free to hold multiple gigs while collaborating with us.
-
-We are looking for a sharp, curious Content Researcher Intern to find every growth opportunity for Pramahar across digital platforms. Your job is to spot trends before they go viral, track top creators and brands, and deliver actionable insights for our media team.`,
+    about: `We are looking for a sharp, curious Content Researcher Intern to find every growth opportunity for Pramahar across digital platforms. Your job is to spot trends before they go viral, track top creators and brands, and deliver actionable insights for our media team.`,
     eligibility: [
       "Already in Bengaluru",
       "Strong pattern recognition and analytical thinking",
@@ -527,10 +527,36 @@ We are looking for a sharp, curious Content Researcher Intern to find every grow
       "Organized, documentation-first mindset",
     ],
     workingModel: [
-      "Role type: remote / async internship",
-      "Fully remote and 100% asynchronous",
-      "No offices, no set working hours, and zero meetings",
-      "No exclusivity; multiple gigs are allowed",
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to June 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
     ],
     responsibilities: [
       "Monitor top business creators, brands, and emerging accounts across LinkedIn, YouTube, X, and Instagram",
@@ -573,8 +599,28 @@ We are looking for a sharp, curious Content Researcher Intern to find every grow
     benefits: [
       {
         icon: "💰",
-        title: "Stipend paid in advance",
-        desc: "After the 4-step selection process, the stipend is paid in advance.",
+        title: "Up to ₹5,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
       },
     ],
   },
