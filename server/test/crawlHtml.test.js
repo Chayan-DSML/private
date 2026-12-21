@@ -53,6 +53,23 @@ test("each public route has one h1, its own canonical, and at least 250 words", 
   assert.equal(applyCrawlTemplate(template, "/robots.txt"), template);
 });
 
+test("closed or unknown crew roles are not published as open job pages", () => {
+  for (const route of [
+    "/crewbhook/roles/ios-app-developer",
+    "/crewbhook/roles/%",
+    "/crewbhook/roles/not-a-role",
+  ]) {
+    const page = crawlPageForPath(route);
+    assert.equal(page.title, "Role not found | crewBhook", route);
+    assert.equal(page.path, "/crewbhook/careers", route);
+    const html = applyCrawlTemplate(template, route);
+    assert.match(html, /<h1>Role not found<\/h1>/);
+    assert.match(html, /href="https:\/\/www\.tourbhook\.com\/crewbhook\/careers"/);
+    assert.equal(html.includes("publishes the description"), false, route);
+    assert.ok(crawlWordCount(html) >= 250, `${route} has ${crawlWordCount(html)} words`);
+  }
+});
+
 test("llms.txt is markdown with an h1, a summary, and absolute links", () => {
   const text = fs.readFileSync(path.join(root, "public/llms.txt"), "utf8");
   assert.match(text, /^# TourBhook\n/);

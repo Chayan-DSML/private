@@ -793,6 +793,14 @@ function pageFromLocation(): Page {
   return locationState().page;
 }
 
+function decodePathSegment(raw: string) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return "";
+  }
+}
+
 function locationState(): { page: Page; pulseSlug: string | null; role: string } {
   if (typeof window === "undefined") return { page: "home", pulseSlug: null, role: "" };
   const path = window.location.pathname.replace(/\/$/, "") || "/";
@@ -807,7 +815,7 @@ function locationState(): { page: Page; pulseSlug: string | null; role: string }
     return {
       page: "job-detail",
       pulseSlug: null,
-      role: raw ? decodeURIComponent(raw) : "",
+      role: raw ? decodePathSegment(raw) : "",
     };
   }
   const fromPath = (Object.entries(PATH_PAGES) as [Page, string][]).find(

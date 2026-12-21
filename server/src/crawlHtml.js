@@ -176,32 +176,70 @@ const PAGES = [
   },
 ];
 
-export function crawlPageForPath(pathname) {
-  const clean = String(pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
-  const listed = PAGES.find((page) => page.path === clean);
-  if (listed) return listed;
-  if (!clean.startsWith("/crewbhook/roles/")) return null;
-  const role = decodeURIComponent(clean.slice("/crewbhook/roles/".length));
-  if (!role || role.includes("/")) return null;
-  const label = role.replace(/-/g, " ");
+const OPEN_CREW_ROLES = {
+  "operations-intern-web-series": "Operations Intern – Web Series Production",
+  "talent-acquisition-intern": "Talent Acquisition Intern",
+  "viral-copywriter-hook-specialist-intern": "Viral Copywriter & Hook Specialist Intern",
+  "content-researcher-intern": "Content Researcher Intern",
+  "ai-video-ads-intern": "AI Video & Ads Intern",
+};
+
+function decodePathSegment(raw) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return "";
+  }
+}
+
+function missingCrewRolePage() {
   return {
-    path: clean,
-    title: `${label} | crewBhook`,
-    description: "Read an open role at Pramahar Technologies and apply on crewBhook.",
+    path: "/crewbhook/careers",
+    title: "Role not found | crewBhook",
+    description: "This crewBhook role is not open. See the current openings.",
     body: `
-      <h1>${escapeText(label)}</h1>
-      <p>This is a crewBhook role page for Pramahar Technologies. It publishes the description for ${escapeText(label)}, including eligibility, the working model, the work of the role, the skills the team is looking for, and what the role offers. The application form stays on this page.</p>
+      <h1>Role not found</h1>
+      <p>This crewBhook address does not match a role that is open now. The role may have been filled, the link may be old, or the address may be incomplete. This page is not a job description and it is not an application form.</p>
+      <h2>Where to look next</h2>
+      <p>Open roles are listed on the crewBhook careers page. That list is the place to see which roles Pramahar Technologies is hiring for now. Each open role has its own page with the description, eligibility, working model, and an application form. A filled role is removed from that list.</p>
+      <p>The careers list currently includes Operations Intern – Web Series Production, Talent Acquisition Intern, Viral Copywriter and Hook Specialist Intern, Content Researcher Intern, and AI Video and Ads Intern. Those pages stay available only while the role is open.</p>
+      <h2>How hiring works</h2>
+      <p>The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview. Applications for an open role ask for a name, email, phone, experience, resume, and a short note, and they require location access like the other public forms on this site. TourBhook reviews each application and replies within 3 business days.</p>
+      <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies through crewBhook, including name, email, phone number, resume, and the answers used to review an application.</p>
+      <p>If you followed a saved link, go back to open roles and choose a role that is listed there. Questions about hiring can also go through the contact paths already published on the website.</p>
+    `,
+  };
+}
+
+function openCrewRolePage(role, title) {
+  return {
+    path: `/crewbhook/roles/${role}`,
+    title: `${title} | crewBhook`,
+    description: `Read the ${title} role at Pramahar Technologies and apply on crewBhook.`,
+    body: `
+      <h1>${escapeText(title)}</h1>
+      <p>This is the crewBhook role page for ${escapeText(title)} at Pramahar Technologies. It publishes the description, eligibility, the working model, the work of the role, the skills the team is looking for, and what the role offers. The application form stays on this page.</p>
       <h2>What the role page includes</h2>
       <p>The header names the role, the location, the department, and the duration. Quick Overview can include the office, the department, the duration, and the number of openings. Several Bengaluru roles use the office at 91Springboard, Dollars Colony, and that office links to Google Maps. About the Role explains the work. Eligibility says who can apply, including people already in Bangalore when the role allows that.</p>
       <p>The working model describes whether the role is hybrid, onsite, or remote, and the dates it covers. Responsibilities list the day-to-day work. Skills name what the team wants to see. Benefits can include a monthly stipend, leave, and other terms shared during selection. Apply-by dates appear when the role has them.</p>
       <h2>How to apply</h2>
       <p>The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. Location access is required to submit, as with the other public forms on this site. TourBhook reviews each application and replies within 3 business days.</p>
-      <p>Open roles are listed at crewBhook careers. If this role has been filled, the page says the role was not found and links back to that list. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
+      <p>Open roles are listed at crewBhook careers. If this role is later filled, the page says the role was not found and links back to that list. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
       <h2>Where this page sits</h2>
       <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies, including name, email, phone number, resume, and the answers used to review an application. Questions about a role can also go through the contact paths already published on the website.</p>
-      <p>This address is the public page for ${escapeText(label)}. Read the full description before applying. The list of roles that are open now stays on the careers page under crewBhook.</p>
+      <p>This address is the public page for ${escapeText(title)}. Read the full description before applying. The list of roles that are open now stays on the careers page under crewBhook.</p>
     `,
   };
+}
+
+export function crawlPageForPath(pathname) {
+  const clean = String(pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
+  const listed = PAGES.find((page) => page.path === clean);
+  if (listed) return listed;
+  if (!clean.startsWith("/crewbhook/roles/")) return null;
+  const role = decodePathSegment(clean.slice("/crewbhook/roles/".length));
+  const title = role && !role.includes("/") ? OPEN_CREW_ROLES[role] : "";
+  return title ? openCrewRolePage(role, title) : missingCrewRolePage();
 }
 
 export function crawlWordCount(html) {
