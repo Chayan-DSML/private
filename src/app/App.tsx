@@ -629,18 +629,19 @@ You will not just be handling administrative paperwork; you will be the guardian
     title: "AI Video & Ads Intern",
     type: "Internship",
     duration: "January 2027 – June 2027",
-    location: "Bengaluru · Hybrid",
-    department: "Video & Ads",
+    location: "Bengaluru, Karnataka · Hybrid",
+    department: "Brand & Marketing",
     tagColor: "orange",
     badge: "Internship",
-    openings: "1 opening",
-    pay: "Stipend, not paid in advance",
+    openings: "2 openings",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91Springboard - Dollars Colony",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
     applyEmail: "hr.pramahartech@gmail.com",
     applySubject: "AI Video & Ads Intern",
     applyColor: "orange",
-    about: `Pramahar Technologies Private Limited is hiring 1 AI Video & Ads Intern for a 6-month internship from January 2027 to June 2027. January 2027 to February 2027 is onsite in Bengaluru. March 2027 to June 2027 is remote. Saturday and Sunday are compulsory work from office, 10 AM to 4 PM, with lunch and high tea provided by the company. Monday to Friday, the intern works any 3 days from home, 1 PM to 7 PM.
-
-Interns must use their own laptops. No company laptops will be provided. The stipend is not paid in advance. There is no exclusivity; interns are free to hold multiple gigs while collaborating with us.
+    about: `Pramahar Technologies Private Limited is hiring a AI Video & Ads Intern for a 6-month internship from January 2027 to June 2027. Interns are free to hold multiple gigs while collaborating with us.
 
 You will sit at the intersection of performance marketing, creative copywriting, generative AI, and professional post-production. Your mission is to write high-converting ad scripts, engineer precise prompts to generate AI video assets, and assemble them into polished, broadcast-ready ad creatives.
 
@@ -658,16 +659,36 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
       "Resource Discipline: Extreme mindfulness regarding software limits, credit budgets, and rendering pipelines",
     ],
     workingModel: [
-      "Duration: January 2027 to June 2027",
-      "1 opening",
-      "January 2027 to February 2027: onsite in Bengaluru",
-      "March 2027 to June 2027: remote",
-      "Saturday and Sunday: compulsory work from office, 10 AM to 4 PM, with lunch and high tea provided by the company",
-      "Monday to Friday: any 3 days, work from home, 1 PM to 7 PM",
-      "Interns must use their own laptops; no company laptops will be provided",
-      "Stipend is not paid in advance",
-      "No exclusivity",
-      "4-step screening process",
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to June 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
     ],
     responsibilities: [
       "Independently research target audience pain points, travel psychology, and performance ad trends without leaning on AI models for ideas",
@@ -720,18 +741,28 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
     benefits: [
       {
         icon: "💰",
-        title: "Stipend",
-        desc: "The stipend is not paid in advance.",
+        title: "Up to ₹5,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
       },
       {
-        icon: "🌴",
-        title: "Epic offsites",
-        desc: "Every 4 months, join the team for 4–5 day resort trips to travel, stay at fancy places, and connect as humans.",
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
       },
       {
         icon: "💗",
         title: "Menstrual leave",
-        desc: "2 days of paid menstrual leave per month, with no questions asked.",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
       },
     ],
   },
