@@ -43,7 +43,12 @@ function legalPagePaths() {
           pathname === "/milesbhook" ||
           pathname === "/milesbhook/" ||
           pathname === "/udaanbhook" ||
-          pathname === "/udaanbhook/"
+          pathname === "/udaanbhook/" ||
+          pathname === "/crewbhook" ||
+          pathname === "/crewbhook/" ||
+          pathname === "/crewbhook/careers" ||
+          pathname === "/crewbhook/careers/" ||
+          pathname.startsWith("/crewbhook/roles/")
         ) {
           req.url = `/index.html${suffix}`;
         }

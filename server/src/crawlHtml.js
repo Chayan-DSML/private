@@ -139,11 +139,69 @@ const PAGES = [
       <p>In each tier, up to five creators below the reward eligibility minimum receive TourBhook merchandise. The creators closest to that minimum rank first. Registration is on this page and includes a fee of ₹11. The form asks for the name as on the PAN card, email, Instagram handle, two different content languages, a Reel link, and an Insights file. Location access is required to send it, as with the other public forms.</p>
     `,
   },
+  {
+    path: "/crewbhook",
+    title: "crewBhook | TourBhook by PRAMAHAR",
+    description:
+      "crewBhook is the careers page for Pramahar Technologies, the team behind TourBhook.",
+    body: `
+      <h1>crewBhook</h1>
+      <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. The page introduces the crew, the way the team hires, and the path to current openings. It is part of the TourBhook website at tourbhook.com. People who want to join open this page, read how hiring works, and then go to the open roles list.</p>
+      <h2>How the team hires</h2>
+      <p>The hiring process has four steps. The first step is people, not the resume. Every applicant answers 20 questions that have nothing to do with their work, so the team can know the person first. The second step is EQ over IQ. Applicants take two emotional intelligence assessments, covering attachment style and emotional regulation. The third step is a practical skill test based on the work of the role, not generic puzzles. The fourth step is the interview, which is when the team sees the resume for the first time.</p>
+      <h2>What the page covers</h2>
+      <p>crewBhook describes the crew behind Pramahar Technologies and points visitors to careers. Open roles are listed on the careers page under crewBhook. Each role has its own page with the description, eligibility, working model, and an application form. Applications ask for a name, email, experience, resume, and a short note, and they require location access like the other public forms on this site.</p>
+      <p>Current openings can change. The careers page is the place to see which roles are open now. A role that has been filled is removed from that list. The old address for a removed role shows that the role was not found and offers a way back to open roles.</p>
+      <h2>Where to apply</h2>
+      <p>Start at crewBhook, open Careers, and choose a role. Read the full description before applying. The application stays on that role page. TourBhook reviews applications and replies within 3 business days. Questions about a role can also go through the contact paths already published on the website.</p>
+      <p>crewBhook sits alongside the other TourBhook pages: pulseBhook for company notes, seedBhook for the public seed, milesBhook for referral coins, and udaanBhook for the creator challenge. The privacy policy describes the job application data collected on crewBhook, including name, email, phone number, resume, and the answers used to review an application.</p>
+    `,
+  },
+  {
+    path: "/crewbhook/careers",
+    title: "Open roles | crewBhook",
+    description: "Open roles at Pramahar Technologies, including crewBhook internships.",
+    body: `
+      <h1>Open roles</h1>
+      <p>This is the crewBhook careers list for Pramahar Technologies. It shows the roles that are open now. Each card names the role, the location, the department, and the duration. Opening a card goes to that role’s own page, where the full description and the application form are published.</p>
+      <h2>Roles listed now</h2>
+      <p>Operations Intern – Web Series Production is a paid internship in Bengaluru, Karnataka, hybrid, in Operations and Media Production, from 1 January to 28 February 2027, with 5 openings. Talent Acquisition Intern is a 12-month internship in Bengaluru, Karnataka, hybrid, in Human Resources, with 2 openings. Viral Copywriter and Hook Specialist Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 1 opening. Content Researcher Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 3 openings. AI Video and Ads Intern runs from January 2027 to June 2027 in Bengaluru, Karnataka, hybrid, in Brand and Marketing, with 2 openings.</p>
+      <h2>How to read a role</h2>
+      <p>Each role page has a header, an About the Role section, eligibility, the working model, what the person will do, the skills the team is looking for, and what the role offers. Several Bengaluru roles use the office at 91Springboard, Dollars Colony, and the Quick Overview links that office to Google Maps. Apply by dates and opening counts are shown on the role page when the role has them.</p>
+      <p>Applications are sent from the role page. The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. Location access is required to submit, as with the other public forms. TourBhook reviews each application and replies within 3 business days.</p>
+      <h2>If a role is filled</h2>
+      <p>When a role is filled, it is removed from this list. A saved link to that role then shows that the role was not found, with a link back to open roles. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
+      <p>The list is part of the TourBhook website. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies through crewBhook.</p>
+    `,
+  },
 ];
 
 export function crawlPageForPath(pathname) {
   const clean = String(pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
-  return PAGES.find((page) => page.path === clean) ?? null;
+  const listed = PAGES.find((page) => page.path === clean);
+  if (listed) return listed;
+  if (!clean.startsWith("/crewbhook/roles/")) return null;
+  const role = decodeURIComponent(clean.slice("/crewbhook/roles/".length));
+  if (!role || role.includes("/")) return null;
+  const label = role.replace(/-/g, " ");
+  return {
+    path: clean,
+    title: `${label} | crewBhook`,
+    description: "Read an open role at Pramahar Technologies and apply on crewBhook.",
+    body: `
+      <h1>${escapeText(label)}</h1>
+      <p>This is a crewBhook role page for Pramahar Technologies. It publishes the description for ${escapeText(label)}, including eligibility, the working model, the work of the role, the skills the team is looking for, and what the role offers. The application form stays on this page.</p>
+      <h2>What the role page includes</h2>
+      <p>The header names the role, the location, the department, and the duration. Quick Overview can include the office, the department, the duration, and the number of openings. Several Bengaluru roles use the office at 91Springboard, Dollars Colony, and that office links to Google Maps. About the Role explains the work. Eligibility says who can apply, including people already in Bangalore when the role allows that.</p>
+      <p>The working model describes whether the role is hybrid, onsite, or remote, and the dates it covers. Responsibilities list the day-to-day work. Skills name what the team wants to see. Benefits can include a monthly stipend, leave, and other terms shared during selection. Apply-by dates appear when the role has them.</p>
+      <h2>How to apply</h2>
+      <p>The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. Location access is required to submit, as with the other public forms on this site. TourBhook reviews each application and replies within 3 business days.</p>
+      <p>Open roles are listed at crewBhook careers. If this role has been filled, the page says the role was not found and links back to that list. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
+      <h2>Where this page sits</h2>
+      <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies, including name, email, phone number, resume, and the answers used to review an application. Questions about a role can also go through the contact paths already published on the website.</p>
+      <p>This address is the public page for ${escapeText(label)}. Read the full description before applying. The list of roles that are open now stays on the careers page under crewBhook.</p>
+    `,
+  };
 }
 
 export function crawlWordCount(html) {

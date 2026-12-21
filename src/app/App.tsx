@@ -774,6 +774,8 @@ const PATH_PAGES: Partial<Record<Page, string>> = {
   seed: "/seedbhook",
   miles: "/milesbhook",
   udaan: "/udaanbhook",
+  crewbhook: "/crewbhook",
+  careers: "/crewbhook/careers",
 };
 
 const QUERY_PAGES: Page[] = [
@@ -798,6 +800,16 @@ function locationState(): { page: Page; pulseSlug: string | null; role: string }
     const raw = path === "/pulsebhook" ? "" : path.slice("/pulsebhook/".length);
     return { page: "pulse", pulseSlug: raw ? decodeURIComponent(raw) : null, role: "" };
   }
+  if (path === "/crewbhook") return { page: "crewbhook", pulseSlug: null, role: "" };
+  if (path === "/crewbhook/careers") return { page: "careers", pulseSlug: null, role: "" };
+  if (path.startsWith("/crewbhook/roles/")) {
+    const raw = path.slice("/crewbhook/roles/".length);
+    return {
+      page: "job-detail",
+      pulseSlug: null,
+      role: raw ? decodeURIComponent(raw) : "",
+    };
+  }
   const fromPath = (Object.entries(PATH_PAGES) as [Page, string][]).find(
     ([, pathname]) => pathname === path,
   );
@@ -812,7 +824,27 @@ function pathForPage(page: Page, section?: string) {
   const pathname = PATH_PAGES[page];
   if (pathname) return pathname;
   if (page === "home") return section ? `/#${section}` : "/";
+  if (page === "job-detail") return "/crewbhook/careers";
   return section ? `/?page=${page}#${section}` : `/?page=${page}`;
+}
+
+function cleanCrewUrl() {
+  if (typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  const page = params.get("page");
+  const hash = window.location.hash;
+  if (page === "crewbhook") {
+    window.history.replaceState({}, "", `/crewbhook${hash}`);
+  } else if (page === "careers") {
+    window.history.replaceState({}, "", `/crewbhook/careers${hash}`);
+  } else if (page === "job-detail") {
+    const role = (params.get("role") || "").trim();
+    window.history.replaceState(
+      {},
+      "",
+      role ? `/crewbhook/roles/${encodeURIComponent(role)}${hash}` : `/crewbhook/careers${hash}`,
+    );
+  }
 }
 
 type PulseSection = {
@@ -1143,6 +1175,9 @@ function pageDescription(page: Page, article?: PulseArticle) {
     seed: "The TourBhook seed: a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal.",
     miles: "Referral coins for TourBhook: 10 coins for a monthly app subscription and 100 coins for a yearly one.",
     udaan: "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
+    crewbhook: "crewBhook is the careers page for Pramahar Technologies, the team behind TourBhook.",
+    careers: "Open roles at Pramahar Technologies, including crewBhook internships.",
+    "job-detail": "Read an open role at Pramahar Technologies and apply on crewBhook.",
   };
   return descriptions[page] ?? HOME_DESCRIPTION;
 }
@@ -1260,6 +1295,7 @@ export default function App() {
   }, [referralGateOpen]);
 
   useEffect(() => {
+    cleanCrewUrl();
     const hash = window.location.hash.replace("#", "");
     if (hash) sectionTarget.current = hash;
     const page = pageFromLocation();
@@ -1311,7 +1347,7 @@ export default function App() {
 
   const openJob = (id: string) => {
     setMobileMenuOpen(false);
-    const nextUrl = `/?page=job-detail&role=${encodeURIComponent(id)}`;
+    const nextUrl = `/crewbhook/roles/${encodeURIComponent(id)}`;
     const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
     showJob(id);
@@ -1417,6 +1453,9 @@ export default function App() {
       seed: "seedBhook | TourBhook by PRAMAHAR",
       miles: "milesBhook | TourBhook by PRAMAHAR",
       udaan: "udaanBhook | TourBhook by PRAMAHAR",
+      crewbhook: "crewBhook | TourBhook by PRAMAHAR",
+      careers: "Open roles | crewBhook",
+      "job-detail": "Open role | crewBhook",
     };
     const description = document.querySelector('meta[name="description"]');
     if (description) {
@@ -1427,10 +1466,14 @@ export default function App() {
     if (link) {
       const path = pulseArticle
         ? `/pulsebhook/${pulseArticle.slug}`
-        : (PATH_PAGES[currentPage] ?? "/");
+        : currentPage === "job-detail"
+          ? activeJobId
+            ? `/crewbhook/roles/${encodeURIComponent(activeJobId)}`
+            : "/crewbhook/careers"
+          : (PATH_PAGES[currentPage] ?? "/");
       link.setAttribute("href", `https://www.tourbhook.com${path}`);
     }
-  }, [currentPage, pulseSlug]);
+  }, [currentPage, pulseSlug, activeJobId]);
 
   // Animate waitlist counter on mount
   useEffect(() => {
