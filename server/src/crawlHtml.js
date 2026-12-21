@@ -238,7 +238,10 @@ export function crawlPageForPath(pathname) {
   if (listed) return listed;
   if (!clean.startsWith("/crewbhook/roles/")) return null;
   const role = decodePathSegment(clean.slice("/crewbhook/roles/".length));
-  const title = role && !role.includes("/") ? OPEN_CREW_ROLES[role] : "";
+  const title =
+    role && !role.includes("/") && Object.hasOwn(OPEN_CREW_ROLES, role)
+      ? OPEN_CREW_ROLES[role]
+      : "";
   return title ? openCrewRolePage(role, title) : missingCrewRolePage();
 }
 
@@ -271,7 +274,7 @@ export function applyCrawlTemplate(html, pathname) {
     [/<title>[^<]*<\/title>/, `<title>${escapeText(page.title)}</title>`],
     [
       /<link rel="canonical" href="[^"]*"\s*\/?>/,
-      `<link rel="canonical" href="${canonical}" />`,
+      `<link rel="canonical" href="${escapeAttr(canonical)}" />`,
     ],
     [
       /<meta name="description" content="[^"]*"\s*\/?>/,

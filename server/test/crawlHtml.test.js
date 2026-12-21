@@ -58,6 +58,9 @@ test("closed or unknown crew roles are not published as open job pages", () => {
     "/crewbhook/roles/ios-app-developer",
     "/crewbhook/roles/%",
     "/crewbhook/roles/not-a-role",
+    "/crewbhook/roles/constructor",
+    "/crewbhook/roles/__proto__",
+    '/crewbhook/roles/%22%3E%3Cscript%3Ealert(1)%3C/script%3E',
   ]) {
     const page = crawlPageForPath(route);
     assert.equal(page.title, "Role not found | crewBhook", route);
@@ -66,6 +69,7 @@ test("closed or unknown crew roles are not published as open job pages", () => {
     assert.match(html, /<h1>Role not found<\/h1>/);
     assert.match(html, /href="https:\/\/www\.tourbhook\.com\/crewbhook\/careers"/);
     assert.equal(html.includes("publishes the description"), false, route);
+    assert.equal(html.includes("<script>alert(1)</script>"), false, route);
     assert.ok(crawlWordCount(html) >= 250, `${route} has ${crawlWordCount(html)} words`);
   }
 });
