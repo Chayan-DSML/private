@@ -304,6 +304,7 @@ test("job application stores the resume for an admin download", async () => {
   const items = (await list.json()).items;
   assert.equal(items[0].id, id);
   assert.equal(items[0].resume_filename, "avery-chen-resume.pdf");
+  assert.equal(items[0].level, null);
 
   const resume = await fetch(`${base}/api/admin/applications/${id}/resume`, {
     headers,
@@ -313,6 +314,48 @@ test("job application stores the resume for an admin download", async () => {
 
   const missing = await fetch(`${base}/api/admin/applications/${id}/resume`);
   assert.equal(missing.status, 401);
+});
+
+test("doomscrolling applications require a level and store it", async () => {
+  const form = new FormData();
+  form.set("roleId", "doomscrolling-social-media-intelligence");
+  form.set("roleTitle", "Doomscrolling & Social Media Intelligence — Level 2 - Social Media Intelligence Intern");
+  form.set("fullName", "Riya Shah");
+  form.set("email", "riya@example.com");
+  form.set("phone", "+91 90000 00001");
+  form.set("experience", "Fresher");
+  form.set("whyJoin", "I want to turn social media research into useful insights.");
+  form.set("latitude", "12.97");
+  form.set("longitude", "77.59");
+  form.set(
+    "resume",
+    new File(["%PDF-1.1 resume"], "riya-shah-resume.pdf", {
+      type: "application/pdf",
+    }),
+  );
+
+  const missingLevel = await fetch(`${base}/api/applications`, {
+    method: "POST",
+    body: form,
+  });
+  assert.equal(missingLevel.status, 400);
+  assert.equal((await missingLevel.json()).error, "Choose the level you are applying for");
+
+  form.set("level", "Level 2 - Social Media Intelligence Intern");
+  const created = await fetch(`${base}/api/applications`, {
+    method: "POST",
+    body: form,
+  });
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+
+  const token = await login();
+  const list = await fetch(`${base}/api/admin/applications`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const item = (await list.json()).items.find((row) => row.id === id);
+  assert.equal(item.level, "Level 2 - Social Media Intelligence Intern");
+  assert.match(item.role_title, /Level 2/);
 });
 
 test("admin login stops password guessing", async () => {

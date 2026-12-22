@@ -185,6 +185,7 @@ async function ensureWaitlistReferrals(pool) {
     await ensureColumn(pool, table, "latitude", "DECIMAL(9,6) NULL");
     await ensureColumn(pool, table, "longitude", "DECIMAL(9,6) NULL");
   }
+  await ensureColumn(pool, "job_applications", "level", "VARCHAR(120) NULL");
 
   const [missing] = await pool.query(
     "SELECT id FROM waitlist_signups WHERE referral_code IS NULL",

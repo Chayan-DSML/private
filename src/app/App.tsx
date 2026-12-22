@@ -106,7 +106,21 @@ type Job = {
   hiringSteps?: { title: string; body: string }[];
   skills: string[];
   niceToHave: string[];
+  niceToHaveHeading?: string;
   benefits: { icon: string; title: string; desc: string }[];
+  levels?: {
+    id: string;
+    title: string;
+    stipend: string;
+    experience: string;
+    openings: string;
+    about: string;
+    responsibilities: string[];
+    eligibility: string[];
+    dailyDeliverables: string[];
+    weeklyDeliverables?: string[];
+    evaluation: string;
+  }[];
 };
 
 const JOBS: Job[] = [
@@ -763,6 +777,296 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
         icon: "🎁",
         title: "Health and personal care",
         desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
+      },
+    ],
+  },
+  {
+    id: "doomscrolling-social-media-intelligence",
+    title: "Doomscrolling & Social Media Intelligence",
+    type: "Internship",
+    duration: "1 year",
+    location: "",
+    department: "Business Enablement",
+    tagColor: "teal",
+    badge: "Internship",
+    openings: "3 openings",
+    pay: "Monthly stipend by level",
+    applyColor: "teal",
+    about: `What if scrolling through social media could actually become your job?
+
+This 1-year internship sits in Business Enablement for TourBhook. There are 3 openings, one each for Level 1, Level 2, and Level 3. Proposed working hours are 6 hours per day. Choose the level you are applying for in the application form.
+
+Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intelligence Intern, for analysis. Level 3 is Advanced Social Media Intelligence Intern, for strategy.`,
+    eligibility: [
+      "Apply for one level: Level 1, Level 2, or Level 3",
+      "Each level has 1 opening",
+    ],
+    workingModel: [
+      "Duration: 1 year",
+      "Proposed working hours: 6 hours per day",
+      "Division: Business Enablement",
+      "Brand: TourBhook",
+    ],
+    responsibilities: [],
+    responsibilityGroups: [],
+    skills: [],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Monthly stipend by level",
+        desc: "Level 1: up to ₹5,000. Level 2: up to ₹8,000. Level 3: up to ₹10,000.",
+      },
+      {
+        icon: "🎁",
+        title: "Non-cash benefits",
+        desc: "Included and optional at every level.",
+      },
+    ],
+    levels: [
+      {
+        id: "level-1",
+        title: "Level 1 - Doomscroller Intern",
+        stipend: "Up to ₹5,000 per month",
+        experience: "Freshers welcome",
+        openings: "1 opening",
+        about:
+          "We are looking for curious, internet-savvy individuals who understand social media culture, recognize emerging trends and can transform everyday scrolling into useful marketing insights.",
+        responsibilities: [
+          "Discover trending reels, memes, sounds and hashtags",
+          "Monitor Instagram, YouTube Shorts, Reddit, X and Facebook",
+          "Identify engaging content formats and viral hooks",
+          "Track travel influencers and content creators",
+          "Discover relevant user-generated content",
+          "Maintain an organized daily content repository",
+          "Monitor competitor social media activities",
+          "Identify potential moment-marketing opportunities",
+          "Submit daily trend discovery reports",
+        ],
+        eligibility: [
+          "Strong familiarity with social media platforms",
+          "Understanding of internet culture and memes",
+          "Good observation and communication skills",
+          "Ability to distinguish meaningful trends from irrelevant content",
+          "No prior professional experience required",
+        ],
+        dailyDeliverables: [
+          "10 relevant content discoveries",
+          "3 emerging trends",
+          "1 potential content opportunity",
+        ],
+        evaluation: "Relevance, consistency, discovery speed and quality of reporting.",
+      },
+      {
+        id: "level-2",
+        title: "Level 2 - Social Media Intelligence Intern",
+        stipend: "Up to ₹8,000 per month",
+        experience: "Demonstrable social media research skills preferred",
+        openings: "1 opening",
+        about:
+          "We are looking for individuals who can go beyond discovering viral content and understand why it performs. The selected candidate will transform social media activity, audience behaviour and competitor intelligence into actionable marketing recommendations for TourBhook.",
+        responsibilities: [
+          "Perform cross-platform trend monitoring",
+          "Identify emerging trends before they become mainstream",
+          "Conduct viral content breakdowns",
+          "Analyze hooks, storytelling, editing and emotional triggers",
+          "Conduct comment section intelligence and audience research",
+          "Monitor competitor campaigns and advertisements",
+          "Identify influencer collaboration opportunities",
+          "Analyze consumer sentiment towards travel platforms",
+          "Discover underserved content categories",
+          "Identify real-time marketing opportunities",
+          "Maintain a structured social media intelligence database",
+          "Recommend actionable content and campaign opportunities",
+        ],
+        eligibility: [
+          "Strong understanding of social media algorithms and content behaviour",
+          "Analytical and research-oriented mindset",
+          "Ability to interpret audience engagement patterns",
+          "Strong written communication skills",
+          "Familiarity with social media analytics tools",
+          "Ability to independently produce structured research reports",
+        ],
+        dailyDeliverables: [
+          "10 noteworthy content discoveries",
+          "3 actionable marketing opportunities",
+          "1 experimental campaign idea",
+          "2 detailed viral content breakdowns",
+        ],
+        weeklyDeliverables: [
+          "Competitor intelligence report",
+          "Emerging trend forecast",
+          "Influencer opportunity shortlist",
+        ],
+        evaluation:
+          "Research accuracy, actionable insights, early trend identification and quality of recommendations.",
+      },
+      {
+        id: "level-3",
+        title: "Level 3 - Advanced Social Media Intelligence Intern",
+        stipend: "Up to ₹10,000 per month",
+        experience: "Demonstrable advanced research and analytical capabilities",
+        openings: "1 opening",
+        about:
+          "We are looking for an exceptional digital researcher who understands how internet culture, consumer psychology, audience behaviour and emerging trends influence business growth. The selected candidate will contribute to building TourBhook's social media intelligence and trend forecasting capabilities.",
+        responsibilities: [
+          "Conduct advanced cross-platform social media intelligence research",
+          "Forecast emerging trends and assess their growth potential",
+          "Identify early signals of viral content",
+          "Conduct detailed consumer psychology and sentiment analysis",
+          "Develop competitor intelligence frameworks",
+          "Analyze competitor advertising strategies and positioning",
+          "Identify gaps in the travel content ecosystem",
+          "Develop data-backed campaign recommendations",
+          "Evaluate influencer suitability and audience alignment",
+          "Identify emerging communities and consumer segments",
+          "Build trend scoring and prioritization frameworks",
+          "Monitor brand-related conversations and potential reputational risks",
+          "Identify opportunities for moment marketing and organic growth",
+          "Evaluate the performance of campaigns inspired by research recommendations",
+          "Present strategic findings to the marketing team and management",
+        ],
+        eligibility: [
+          "Advanced understanding of social media ecosystems",
+          "Strong analytical and strategic thinking capabilities",
+          "Understanding of consumer psychology and digital marketing",
+          "Ability to interpret engagement metrics and audience behaviour",
+          "Proficiency in research, documentation and data visualization",
+          "Ability to convert unstructured information into business intelligence",
+          "Portfolio or practical demonstration of research capabilities",
+        ],
+        dailyDeliverables: [
+          "10 high-value intelligence discoveries",
+          "3 prioritized strategic recommendations",
+          "1 data-backed campaign hypothesis",
+          "1 emerging trend or market opportunity assessment",
+        ],
+        weeklyDeliverables: [
+          "Strategic social media intelligence report",
+          "Competitor and consumer sentiment analysis",
+          "Trend forecasting report",
+          "Campaign opportunity roadmap",
+          "Presentation of key findings to management",
+        ],
+        evaluation:
+          "Predictive accuracy, strategic relevance, quality of intelligence, business impact and measurable contribution to marketing decisions.",
+      },
+    ],
+  },
+  {
+    id: "professional-doomscroller-contract",
+    title: "Professional Doomscroller (Contract)",
+    type: "Contract",
+    duration: "3 years",
+    location: "Remote",
+    department: "Business Enablement",
+    tagColor: "orange",
+    badge: "Contract",
+    openings: "500 openings",
+    pay: "Performance and output-based",
+    applyColor: "orange",
+    about: `Imagine getting paid for doing what you already do every day - scrolling through social media.
+
+TourBhook is looking for digitally active, curious and research-oriented individuals who can transform their everyday social media consumption into meaningful contributions to a growing travel-tech ecosystem.
+
+As a Professional Doomscroller, you will be responsible for discovering, curating, researching and verifying travel-related short-form video content across social media platforms to enhance the content discovery experience on the TourBhook mobile application.
+
+This is not a conventional social media management, influencer marketing or content creation role. This is a 3-year contract with 500 openings. Freshers and experienced candidates are welcome.`,
+    eligibility: [
+      "Familiarity with Instagram and YouTube",
+      "Strong internet browsing and online research skills",
+      "Basic understanding of geography and travel destinations",
+      "Basic English reading and writing proficiency",
+      "Ability to identify authentic and reliable information",
+      "Strong attention to detail",
+      "Access to a smartphone or computer with a stable internet connection",
+      "Ability to work independently",
+      "No specific educational qualification or prior professional experience is mandatory",
+    ],
+    workingModel: [
+      "Employment type: contractual",
+      "Work mode: remote",
+      "Working hours: flexible",
+      "Duration: 3 years",
+      "Functional area: Digital Content Discovery and Research",
+      "Compensation: performance and output-based, not a fixed monthly salary",
+      "Eligible video link submission: per approved submission",
+      "Destination identification, geographical verification, creator identification, description and categorization, and additional verified data fields: additional earnings",
+      "Contractors can choose basic video submissions or detailed, information-rich contributions",
+      "Duplicate video URLs are not eligible for additional compensation",
+      "Different eligible videos featuring the same destination may qualify",
+      "Rejected or inaccurate submissions do not qualify for payment",
+      "Submission status and accumulated earnings can be tracked through the designated portal",
+      "Payout rates and the payment schedule are shared during contractual onboarding",
+    ],
+    responsibilities: [],
+    responsibilityGroups: [
+      {
+        title: "Content discovery",
+        items: [
+          "Discover relevant Instagram Reels and YouTube Shorts",
+          "Identify emerging travel destinations, hidden gems and unique experiences",
+          "Discover local festivals, cultural events, food destinations and tourist attractions",
+          "Identify informative and engaging travel-related content",
+          "Submit original video URLs through the company's designated content submission portal",
+        ],
+      },
+      {
+        title: "Research and data enrichment",
+        items: [
+          "Identify the exact destination featured in each video",
+          "Verify geographical locations, addresses and venue details",
+          "Identify the original content creator or publishing account",
+          "Provide relevant descriptions and supporting information",
+          "Categorize content under appropriate travel categories",
+          "Research additional destination-specific information wherever applicable",
+        ],
+      },
+      {
+        title: "Content quality and verification",
+        items: [
+          "Verify information using reliable sources",
+          "Identify misleading, inaccurate or manipulated content",
+          "Avoid duplicate video submissions",
+          "Ensure content meets TourBhook's quality standards",
+          "Adhere to intellectual property, copyright and content usage guidelines",
+          "Maintain accuracy and authenticity across all submissions",
+        ],
+      },
+    ],
+    skills: [
+      "Social media trend awareness",
+      "Advanced online research skills",
+      "Familiarity with Google Maps and location verification",
+      "Interest in travel, tourism and cultural experiences",
+      "Content categorization and data entry skills",
+      "Ability to identify original content sources",
+    ],
+    niceToHaveHeading: "Who should apply",
+    niceToHave: [
+      "Students and fresh graduates",
+      "Freelancers",
+      "Travel enthusiasts",
+      "Social media enthusiasts",
+      "Individuals seeking additional income",
+      "Individuals looking for flexible, remote earning opportunities",
+      "People who enjoy discovering interesting content online",
+    ],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Output-based earnings",
+        desc: "Earnings are calculated from approved contributions. Payout rates and the payment schedule are shared during contractual onboarding.",
+      },
+      {
+        icon: "🎁",
+        title: "Welcome kit",
+        desc: "A curated welcome kit.",
+      },
+      {
+        icon: "📱",
+        title: "Flexible remote work",
+        desc: "Work from anywhere, choose your own hours, and earn through content discovery rather than content creation.",
       },
     ],
   }
@@ -1704,8 +2008,14 @@ export default function App() {
     if (!job) return;
     const submittedFor = job.id;
     const data = new FormData(e.currentTarget);
+    const level = String(data.get("level") || "").trim();
+    if (job.levels?.length && !job.levels.some((item) => item.title === level)) {
+      setApplicationError("Choose the level you are applying for");
+      return;
+    }
     data.set("roleId", job.id);
-    data.set("roleTitle", job.title);
+    data.set("roleTitle", level ? `${job.title} — ${level}` : job.title);
+    if (level) data.set("level", level);
     setApplicationError("");
     setApplicationPending(true);
     try {
@@ -3370,9 +3680,11 @@ export default function App() {
                           >
                             {job.badge}
                           </span>
+                          {job.location ? (
                           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
                             {job.location}
                           </span>
+                          ) : null}
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold ${job.department === "Engineering" ? "bg-violet-50 text-violet-700" : "bg-emerald-50 text-emerald-700"}`}
                           >
@@ -3505,9 +3817,11 @@ export default function App() {
                       >
                         {job.badge}
                       </span>
+                      {job.location ? (
                       <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
                         {job.location}
                       </span>
+                      ) : null}
                       <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
                         {job.department}
                       </span>
@@ -3516,7 +3830,7 @@ export default function App() {
                       {job.title}
                     </h1>
                     <p className="text-lg text-slate-300">
-                      {job.duration} · {job.location}
+                      {job.location ? `${job.duration} · ${job.location}` : job.duration}
                     </p>
                     <p className="mt-3 text-base text-slate-300">
                       {job.deadline ? `${job.pay} · Apply by ${job.deadline}` : job.pay}
@@ -3585,6 +3899,54 @@ export default function App() {
                         </div>
                       </section>
 
+                      {job.levels?.length ? (
+                        <section className="space-y-8">
+                          <h2 className="text-2xl font-bold text-slate-900">Levels</h2>
+                          {job.levels.map((level) => (
+                            <div key={level.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                              <h3 className="text-xl font-bold text-slate-900">{level.title}</h3>
+                              <p className="mt-2 text-sm text-slate-500">
+                                {level.stipend} · {level.experience} · {level.openings}
+                              </p>
+                              <p className="mt-4 leading-relaxed text-slate-600">{level.about}</p>
+                              <h4 className="mt-5 mb-2 font-semibold text-slate-900">Key responsibilities</h4>
+                              <ul className="space-y-2">
+                                {level.responsibilities.map((item) => (
+                                  <li key={item} className="text-slate-600">{item}</li>
+                                ))}
+                              </ul>
+                              <h4 className="mt-5 mb-2 font-semibold text-slate-900">Eligibility</h4>
+                              <ul className="space-y-2">
+                                {level.eligibility.map((item) => (
+                                  <li key={item} className="text-slate-600">{item}</li>
+                                ))}
+                              </ul>
+                              <h4 className="mt-5 mb-2 font-semibold text-slate-900">Daily deliverables</h4>
+                              <ul className="space-y-2">
+                                {level.dailyDeliverables.map((item) => (
+                                  <li key={item} className="text-slate-600">{item}</li>
+                                ))}
+                              </ul>
+                              {level.weeklyDeliverables?.length ? (
+                                <>
+                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Weekly deliverables</h4>
+                                  <ul className="space-y-2">
+                                    {level.weeklyDeliverables.map((item) => (
+                                      <li key={item} className="text-slate-600">{item}</li>
+                                    ))}
+                                  </ul>
+                                </>
+                              ) : null}
+                              <p className="mt-5 text-sm text-slate-600">
+                                <strong className="text-slate-900">Performance evaluation: </strong>
+                                {level.evaluation}
+                              </p>
+                            </div>
+                          ))}
+                        </section>
+                      ) : null}
+
+                      {job.eligibility.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           Eligibility
@@ -3600,7 +3962,9 @@ export default function App() {
                           ))}
                         </ul>
                       </section>
+                      ) : null}
 
+                      {job.workingModel.length || job.workingModelGroups?.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           Working model
@@ -3636,8 +4000,10 @@ export default function App() {
                           </ul>
                         )}
                       </section>
+                      ) : null}
 
                       {/* Responsibilities */}
+                      {job.responsibilityGroups.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           What You'll Do
@@ -3660,8 +4026,10 @@ export default function App() {
                           ))}
                         </div>
                       </section>
+                      ) : null}
 
                       {/* Required Skills */}
+                      {job.skills.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           Skills We're Looking For
@@ -3677,11 +4045,12 @@ export default function App() {
                           ))}
                         </div>
                       </section>
+                      ) : null}
 
                       {job.niceToHave.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
-                          Nice to Have
+                          {job.niceToHaveHeading || "Nice to Have"}
                         </h2>
                         <ul className="space-y-2">
                           {job.niceToHave.map((n, i) => (
@@ -3874,6 +4243,27 @@ export default function App() {
                             </a>
                             {job.applySubject ? ` and mention “${job.applySubject}” in the subject line.` : "."}
                           </p>
+                        ) : null}
+
+                        {job.levels?.length ? (
+                          <div className="mt-6">
+                            <label className="mb-2 block text-sm font-semibold text-slate-700">
+                              Level *
+                            </label>
+                            <select
+                              name="level"
+                              required
+                              defaultValue=""
+                              className={`w-full rounded-xl border border-slate-200 bg-gray-50 px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 ${accentRing}`}
+                            >
+                              <option value="">Choose the level you are applying for</option>
+                              {job.levels.map((level) => (
+                                <option key={level.id} value={level.title}>
+                                  {level.title}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         ) : null}
 
                         <div className="mt-6 mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">

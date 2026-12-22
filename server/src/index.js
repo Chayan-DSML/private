@@ -37,6 +37,13 @@ function requireLocation(body, res) {
   return location;
 }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const APPLICATION_LEVELS = {
+  "doomscrolling-social-media-intelligence": [
+    "Level 1 - Doomscroller Intern",
+    "Level 2 - Social Media Intelligence Intern",
+    "Level 3 - Advanced Social Media Intelligence Intern",
+  ],
+};
 const INSTAGRAM_HANDLE = /^@?[A-Za-z0-9._]{1,30}$/;
 const CEO_TOPICS = new Set([
   "Product improvement",
@@ -545,6 +552,10 @@ export function createApp(pool, uploadDir) {
         const whyJoin = text(req.body?.whyJoin, 5000);
         const linkedinUrl = optionalUrl(req.body?.linkedinUrl);
         const githubUrl = optionalUrl(req.body?.githubUrl);
+        const level = text(req.body?.level, 120) || "";
+        const requiredLevels = Object.hasOwn(APPLICATION_LEVELS, roleId)
+          ? APPLICATION_LEVELS[roleId]
+          : null;
         if (
           !roleId ||
           !roleTitle ||
@@ -561,6 +572,12 @@ export function createApp(pool, uploadDir) {
           if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {});
           return res.status(400).json({
             error: "Name, email, experience, resume, and a short note are required",
+          });
+        }
+        if (requiredLevels && !requiredLevels.includes(level)) {
+          if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {});
+          return res.status(400).json({
+            error: "Choose the level you are applying for",
           });
         }
         const place = requireLocation(req.body, res);
@@ -585,14 +602,15 @@ export function createApp(pool, uploadDir) {
           await query(
             pool,
             `INSERT INTO job_applications (
-               id, role_id, role_title, full_name, email, phone, linkedin_url,
+               id, role_id, role_title, level, full_name, email, phone, linkedin_url,
                experience, github_url, why_join, resume_filename, resume_stored_name,
                latitude, longitude
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               id,
               roleId,
               roleTitle,
+              requiredLevels ? level : null,
               fullName,
               email,
               phone,
@@ -875,7 +893,7 @@ export function createApp(pool, uploadDir) {
     try {
       const items = await query(
         pool,
-        `SELECT id, role_id, role_title, full_name, email, phone, linkedin_url,
+        `SELECT id, role_id, role_title, level, full_name, email, phone, linkedin_url,
                 experience, github_url, why_join, resume_filename, created_at
          FROM job_applications ORDER BY created_at DESC`,
       );

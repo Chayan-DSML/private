@@ -26,7 +26,7 @@ const template = `<!DOCTYPE html>
 </body>
 </html>`;
 
-const routes = ["/", "/about", "/partner", "/faqs", "/pulsebhook", "/pulsebhook/pramahar-editorial", "/pulsebhook/android-live", "/seedbhook", "/milesbhook", "/udaanbhook", "/crewbhook", "/crewbhook/careers", "/crewbhook/roles/ai-video-ads-intern"];
+const routes = ["/", "/about", "/partner", "/faqs", "/pulsebhook", "/pulsebhook/pramahar-editorial", "/pulsebhook/android-live", "/seedbhook", "/milesbhook", "/udaanbhook", "/crewbhook", "/crewbhook/careers", "/crewbhook/roles/ai-video-ads-intern", "/crewbhook/roles/doomscrolling-social-media-intelligence", "/crewbhook/roles/professional-doomscroller-contract"];
 
 test("each public route has one h1, its own canonical, and at least 250 words", () => {
   const titles = new Set();

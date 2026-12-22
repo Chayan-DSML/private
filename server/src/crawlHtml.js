@@ -200,10 +200,10 @@ const PAGES = [
       <h1>Open roles</h1>
       <p>This is the crewBhook careers list for Pramahar Technologies. It shows the roles that are open now. Each card names the role, the location, the department, and the duration. Opening a card goes to that role’s own page, where the full description and the application form are published.</p>
       <h2>Roles listed now</h2>
-      <p>Operations Intern – Web Series Production is a paid internship in Bengaluru, Karnataka, hybrid, in Operations and Media Production, from 1 January to 28 February 2027, with 5 openings. Talent Acquisition Intern is a 12-month internship in Bengaluru, Karnataka, hybrid, in Human Resources, with 2 openings. Viral Copywriter and Hook Specialist Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 1 opening. Content Researcher Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 3 openings. AI Video and Ads Intern runs from January 2027 to June 2027 in Bengaluru, Karnataka, hybrid, in Brand and Marketing, with 2 openings.</p>
+      <p>Operations Intern – Web Series Production is a paid internship in Bengaluru, Karnataka, hybrid, in Operations and Media Production, from 1 January to 28 February 2027, with 5 openings. Talent Acquisition Intern is a 12-month internship in Bengaluru, Karnataka, hybrid, in Human Resources, with 2 openings. Viral Copywriter and Hook Specialist Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 1 opening. Content Researcher Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 3 openings. AI Video and Ads Intern runs from January 2027 to June 2027 in Bengaluru, Karnataka, hybrid, in Brand and Marketing, with 2 openings. Doomscrolling and Social Media Intelligence is a 1-year internship in Business Enablement, with 3 openings, one each for Level 1, Level 2, and Level 3. Professional Doomscroller (Contract) is a 3-year remote contract in Business Enablement, with 500 openings.</p>
       <h2>How to read a role</h2>
       <p>Each role page has a header, an About the Role section, eligibility, the working model, what the person will do, the skills the team is looking for, and what the role offers. Several Bengaluru roles use the office at 91Springboard, Dollars Colony, and the Quick Overview links that office to Google Maps. Apply by dates and opening counts are shown on the role page when the role has them.</p>
-      <p>Applications are sent from the role page. The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. Location access is required to submit, as with the other public forms. TourBhook reviews each application and replies within 3 business days.</p>
+      <p>Applications are sent from the role page. The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. The Doomscrolling and Social Media Intelligence form also asks the applicant to choose Level 1, Level 2, or Level 3. Location access is required to submit, as with the other public forms. TourBhook reviews each application and replies within 3 business days.</p>
       <h2>If a role is filled</h2>
       <p>When a role is filled, it is removed from this list. A saved link to that role then shows that the role was not found, with a link back to open roles. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
       <p>The list is part of the TourBhook website. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies through crewBhook.</p>
@@ -217,6 +217,8 @@ const OPEN_CREW_ROLES = {
   "viral-copywriter-hook-specialist-intern": "Viral Copywriter & Hook Specialist Intern",
   "content-researcher-intern": "Content Researcher Intern",
   "ai-video-ads-intern": "AI Video & Ads Intern",
+  "doomscrolling-social-media-intelligence": "Doomscrolling & Social Media Intelligence",
+  "professional-doomscroller-contract": "Professional Doomscroller (Contract)",
 };
 
 function decodePathSegment(raw) {
@@ -237,7 +239,7 @@ function missingCrewRolePage() {
       <p>This crewBhook address does not match a role that is open now. The role may have been filled, the link may be old, or the address may be incomplete. This page is not a job description and it is not an application form.</p>
       <h2>Where to look next</h2>
       <p>Open roles are listed on the crewBhook careers page. That list is the place to see which roles Pramahar Technologies is hiring for now. Each open role has its own page with the description, eligibility, working model, and an application form. A filled role is removed from that list.</p>
-      <p>The careers list currently includes Operations Intern – Web Series Production, Talent Acquisition Intern, Viral Copywriter and Hook Specialist Intern, Content Researcher Intern, and AI Video and Ads Intern. Those pages stay available only while the role is open.</p>
+      <p>The careers list currently includes Operations Intern – Web Series Production, Talent Acquisition Intern, Viral Copywriter and Hook Specialist Intern, Content Researcher Intern, AI Video and Ads Intern, Doomscrolling and Social Media Intelligence, and Professional Doomscroller (Contract). Those pages stay available only while the role is open.</p>
       <h2>How hiring works</h2>
       <p>The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview. Applications for an open role ask for a name, email, phone, experience, resume, and a short note, and they require location access like the other public forms on this site. TourBhook reviews each application and replies within 3 business days.</p>
       <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies through crewBhook, including name, email, phone number, resume, and the answers used to review an application.</p>
@@ -247,6 +249,15 @@ function missingCrewRolePage() {
 }
 
 function openCrewRolePage(role, title) {
+  const extra =
+    role === "doomscrolling-social-media-intelligence"
+      ? `<h2>Levels on this internship</h2>
+      <p>Doomscrolling and Social Media Intelligence is a 1-year internship in Business Enablement. There are 3 openings, one for Level 1 Doomscroller Intern, one for Level 2 Social Media Intelligence Intern, and one for Level 3 Advanced Social Media Intelligence Intern. Proposed working hours are 6 hours per day. The page lists each level with its responsibilities, eligibility, daily deliverables, and how the work is evaluated. Level 2 and Level 3 also list weekly deliverables. The monthly stipend is up to ₹5,000 for Level 1, up to ₹8,000 for Level 2, and up to ₹10,000 for Level 3. Non-cash benefits are included and optional.</p>
+      <p>The application form requires the applicant to choose Level 1, Level 2, or Level 3 before sending the form. The chosen level is stored with the application.</p>`
+      : role === "professional-doomscroller-contract"
+        ? `<h2>Contract terms on this page</h2>
+      <p>Professional Doomscroller (Contract) is a 3-year remote contract in Business Enablement, with 500 openings. Working hours are flexible. Freshers and experienced candidates are welcome. The work is discovering, researching, and verifying travel-related short-form video, then submitting original video URLs. Compensation is performance and output-based. Payout rates and the payment schedule are shared during contractual onboarding. The role includes a curated welcome kit.</p>`
+        : "";
   return {
     path: `/crewbhook/roles/${role}`,
     title: `${title} | crewBhook`,
@@ -257,6 +268,7 @@ function openCrewRolePage(role, title) {
       <h2>What the role page includes</h2>
       <p>The header names the role, the location, the department, and the duration. Quick Overview can include the office, the department, the duration, and the number of openings. Several Bengaluru roles use the office at 91Springboard, Dollars Colony, and that office links to Google Maps. About the Role explains the work. Eligibility says who can apply, including people already in Bangalore when the role allows that.</p>
       <p>The working model describes whether the role is hybrid, onsite, or remote, and the dates it covers. Responsibilities list the day-to-day work. Skills name what the team wants to see. Benefits can include a monthly stipend, leave, and other terms shared during selection. Apply-by dates appear when the role has them.</p>
+      ${extra}
       <h2>How to apply</h2>
       <p>The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. Location access is required to submit, as with the other public forms on this site. TourBhook reviews each application and replies within 3 business days.</p>
       <p>Open roles are listed at crewBhook careers. If this role is later filled, the page says the role was not found and links back to that list. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
