@@ -34,6 +34,10 @@ function legalPagePaths() {
         } else if (pathname === "/delete-account" || pathname === "/delete-account/") {
           req.url = `/delete-account/index.html${suffix}`;
         } else if (
+          pathname === "/about" ||
+          pathname === "/about/" ||
+          pathname === "/partner" ||
+          pathname === "/partner/" ||
           pathname === "/faqs" ||
           pathname === "/faqs/" ||
           pathname === "/pulsebhook" ||
@@ -43,7 +47,12 @@ function legalPagePaths() {
           pathname === "/milesbhook" ||
           pathname === "/milesbhook/" ||
           pathname === "/udaanbhook" ||
-          pathname === "/udaanbhook/"
+          pathname === "/udaanbhook/" ||
+          pathname === "/crewbhook" ||
+          pathname === "/crewbhook/" ||
+          pathname === "/crewbhook/careers" ||
+          pathname === "/crewbhook/careers/" ||
+          pathname.startsWith("/crewbhook/roles/")
         ) {
           req.url = `/index.html${suffix}`;
         }

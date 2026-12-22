@@ -7,11 +7,15 @@ The website publishes the product, a FAQ, company stories, a public seed, referr
 ## Pages
 
 - [Home](https://www.tourbhook.com/): What TourBhook is and how to join the waitlist
+- [About us](https://www.tourbhook.com/about): How TourBhook started at Pramahar Technologies
+- [Partner with us](https://www.tourbhook.com/partner): Relationship Manager applications for TourBhook
 - [FAQs](https://www.tourbhook.com/faqs): How TourBhook differs from booking sites, inbox organizers, and map planners
 - [pulseBhook](https://www.tourbhook.com/pulsebhook): Official notes, including the PRAMAHAR editorial and the Android launch dated 6 December 2026
 - [seedBhook](https://www.tourbhook.com/seedbhook): A non-refundable seed contribution toward the 1 crore rupee goal
 - [milesBhook](https://www.tourbhook.com/milesbhook): Referral coins for subscriptions bought in the mobile app
 - [udaanBhook](https://www.tourbhook.com/udaanbhook): TourBhook’s 21-day creator challenge. Creators share a referral code and compete for a tier reward.
+- [crewBhook](https://www.tourbhook.com/crewbhook): Careers at Pramahar Technologies, including how the team hires.
+- [Open roles](https://www.tourbhook.com/crewbhook/careers): Current crewBhook openings and application pages.
 - [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location, seedBhook, crewBhook, partner applications and the CEO’s office
 - [Terms and conditions](https://www.tourbhook.com/terms): Terms of use for the app and the website, including plans, refunds and account deletion
 - [Cookie policy](https://www.tourbhook.com/cookie-policy): Strictly necessary cookies on tourbhook.com, the app, and the PRAMAHAR website

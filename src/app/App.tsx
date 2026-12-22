@@ -87,22 +87,1014 @@ type Job = {
   department: string;
   tagColor: "teal" | "orange";
   badge: string;
+  openings?: string;
+  deadline?: string;
+  pay: string;
+  office?: string;
+  officeMapUrl?: string;
+  officeAboveAbout?: boolean;
+  workingDays?: string;
+  applyEmail?: string;
+  applySubject?: string;
   applyColor: "teal" | "orange";
   about: string;
+  eligibility: string[];
+  workingModel: string[];
+  workingModelGroups?: { title: string; items: string[] }[];
   responsibilities: string[];
+  responsibilityGroups: { title: string; items: string[] }[];
+  hiringSteps?: { title: string; body: string }[];
   skills: string[];
   niceToHave: string[];
+  niceToHaveHeading?: string;
   benefits: { icon: string; title: string; desc: string }[];
+  levels?: {
+    id: string;
+    title: string;
+    stipend: string;
+    experience: string;
+    openings: string;
+    about: string;
+    responsibilities: string[];
+    eligibility: string[];
+    dailyDeliverables: string[];
+    weeklyDeliverables?: string[];
+    evaluation: string;
+  }[];
+  levelComparison?: { parameter: string; values: [string, string, string] }[];
 };
 
-const JOBS: Job[] = [];
+const JOBS: Job[] = [
+  {
+    id: "operations-intern-web-series",
+    title: "Operations Intern – Web Series Production",
+    type: "Paid Internship",
+    duration: "1 January – 28 February 2027",
+    location: "Bengaluru, Karnataka · Hybrid",
+    department: "Operations & Media Production",
+    tagColor: "teal",
+    badge: "Paid Internship",
+    openings: "5 openings",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91Springboard - Dollars Colony, Bengaluru",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
+    applyColor: "teal",
+    about: `TourBhook is developing an original travel-based web series centred on authentic experiences, storytelling and human connections. We are seeking proactive students to coordinate the production from concept to final delivery, working closely with management. There are 5 paid internship openings. Working hours are 6 hours a day and 30 hours a week. Compensation is up to ₹9,000 per month, including optional non-cash benefits.`,
+    eligibility: [
+      "Currently residing in Bengaluru and pursuing a degree at a college or university in Bengaluru",
+      "Completed at least four semesters of the ongoing degree programme; all academic disciplines are welcome",
+      "Available for mandatory in-office work every Saturday and Sunday",
+      "Strong communication, organisation and ownership",
+    ],
+    workingModel: [
+      "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+    ],
+    responsibilities: [
+      "Connect with colleges and student communities to identify actors, camera operators, cinematographers, video editors and other production talent",
+      "Organise auditions, interviews, shortlisting, onboarding and crew scheduling, and maintain candidate records",
+      "Coordinate engagement terms subject to management approval",
+      "Develop concepts, storylines, scripts, dialogues and episode structures with the creative team",
+      "Research destinations and cultural experiences, and coordinate readings and rehearsals",
+      "Keep creative output aligned with TourBhook’s brand and storytelling objectives",
+      "Prepare production schedules, shortlist filming locations, and coordinate permissions, bookings, transport, accommodation, meals, equipment, costumes and props",
+      "Coordinate cast and crew on location, manage schedules, and resolve operational issues",
+      "Support safety arrangements and professional conduct throughout production",
+      "Prepare budgets, compare vendor quotations, negotiate arrangements, and track invoices, payments and expenses",
+      "Obtain management approval before committing company funds",
+      "Coordinate editing, footage organisation, internal reviews, and final episode and promotional deliverables",
+      "Maintain task trackers, production calendars and progress reports, and flag risks, delays and budget deviations to management",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Talent acquisition and campus outreach",
+        items: [
+          "Connect with colleges and student communities to identify actors, camera operators, cinematographers, video editors and other production talent",
+          "Organise auditions, interviews, shortlisting, onboarding and crew scheduling",
+          "Maintain candidate records and coordinate engagement terms subject to management approval",
+        ],
+      },
+      {
+        title: "Creative planning and scripting",
+        items: [
+          "Develop concepts, storylines, scripts, dialogues and episode structures with the creative team",
+          "Research destinations and cultural experiences, and coordinate readings and rehearsals",
+          "Ensure creative output aligns with TourBhook’s brand and storytelling objectives",
+        ],
+      },
+      {
+        title: "Pre-production and logistics",
+        items: [
+          "Prepare production schedules, shortlist filming locations, and coordinate permissions, bookings, transport, accommodation, meals, equipment, costumes and props",
+        ],
+      },
+      {
+        title: "Shoot operations",
+        items: [
+          "Coordinate cast and crew on location, manage schedules and resolve operational issues",
+          "Support safety arrangements and professional conduct throughout production",
+        ],
+      },
+      {
+        title: "Budgeting and expense management",
+        items: [
+          "Prepare budgets, compare vendor quotations, negotiate arrangements, and track invoices, payments and expenses",
+          "Obtain management approval before committing company funds",
+        ],
+      },
+      {
+        title: "Post-production and reporting",
+        items: [
+          "Coordinate editing, footage organisation, internal reviews, and final episode and promotional deliverables",
+          "Maintain task trackers, production calendars and progress reports, and flag risks, delays and budget deviations to management",
+        ],
+      },
+    ],
+    skills: [
+      "Currently residing in Bengaluru",
+      "Pursuing a degree at a college or university in Bengaluru",
+      "Completed at least four semesters of the ongoing degree",
+      "Available in the office every Saturday and Sunday",
+      "Strong communication, organisation and ownership",
+      "Leadership, networking and negotiation",
+      "Creative thinking, research and documentation",
+      "Budget planning, time management and accountability",
+    ],
+    niceToHave: [
+      "You need to have a laptop (which is mandatory).",
+      "Experience in student communities, college events or filmmaking",
+    ],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Up to ₹9,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "🎬",
+        title: "Media production experience",
+        desc: "Hands-on work in recruitment, budgeting, vendor coordination and project management.",
+      },
+      {
+        icon: "🤝",
+        title: "Creative collaboration",
+        desc: "Work with the creative team on an original travel-based web series.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
+      },
+    ],
+  },
+  {
+    id: "talent-acquisition-intern",
+    title: "Talent Acquisition Intern",
+    type: "Internship",
+    duration: "12-month internship",
+    location: "Bengaluru, Karnataka · Hybrid",
+    department: "Human Resources",
+    tagColor: "orange",
+    badge: "Internship",
+    openings: "2 openings",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91SpringBoard - Dollars Colony",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "Talent Acquisition Intern",
+    applyColor: "orange",
+    about: `We are looking for a deeply empathetic, highly organised HR Intern for a 12-month tenure to become the core champion of our people and culture. In this role, you will hold end-to-end ownership of the complete employee and candidate lifecycle - from first touchpoint to smooth off-boarding.
+
+You will not just be handling administrative paperwork; you will be the guardian of team wellbeing, candidate experience, and operational HR excellence.`,
+    eligibility: [
+      "Must have BBA/MBA in Human Resource Management",
+      "Have your own laptop (company isn't providing you)",
+    ],
+    workingModel: [
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to December 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
+    ],
+    responsibilities: [
+      "Coordinate, schedule, and lead interviews across open technical and business roles",
+      "Ensure every single candidate receives constructive, thoughtful interview feedback—no ghosting",
+      "Partner with universities and institutions to pipeline fresh talent for internship and full-time requirements",
+      "Draft, verify, and issue official offer letters and onboarding packs",
+      "Drive smooth, seamless onboarding journeys to integrate new hires into our async workflow",
+      "Manage professional, empathetic exit processes for transitioning team members",
+      "Manage monthly payroll payouts and verify compensation structures in a timely manner",
+      "Oversee leave applications, verify balances, and manage approvals",
+      "Manage incoming HR emails, build standardized email communication templates, and share relevant system updates with the development team",
+      "Act as the direct voice for team members—actively listen to concerns, ensure no employee feels ignored, and champion mental and workplace wellness",
+      "Continuously refine, iterate, and strengthen Pramahar's HR policies to elevate our work standards",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Talent acquisition and interview management",
+        items: [
+          "Coordinate, schedule, and lead interviews across open technical and business roles",
+          "Ensure every single candidate receives constructive, thoughtful interview feedback—no ghosting",
+          "Partner with universities and institutions to pipeline fresh talent for internship and full-time requirements",
+        ],
+      },
+      {
+        title: "Onboarding, exits and documentation",
+        items: [
+          "Draft, verify, and issue official offer letters and onboarding packs",
+          "Drive smooth, seamless onboarding journeys to integrate new hires into our async workflow",
+          "Manage professional, empathetic exit processes for transitioning team members",
+        ],
+      },
+      {
+        title: "Operations, leaves and payroll",
+        items: [
+          "Manage monthly payroll payouts and verify compensation structures in a timely manner",
+          "Oversee leave applications, verify balances, and manage approvals",
+          "Manage incoming HR emails, build standardized email communication templates, and share relevant system updates with the development team",
+        ],
+      },
+      {
+        title: "People wellbeing and cultural governance",
+        items: [
+          "Act as the direct voice for team members—actively listen to concerns, ensure no employee feels ignored, and champion mental and workplace wellness",
+          "Continuously refine, iterate, and strengthen Pramahar's HR policies to elevate our work standards",
+        ],
+      },
+    ],
+    skills: [
+      "BBA/MBA in Human Resource Management",
+      "Deeply empathetic and highly organised",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Up to ₹10,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
+      },
+    ],
+  },
+  {
+    id: "viral-copywriter-hook-specialist-intern",
+    title: "Viral Copywriter & Hook Specialist Intern",
+    type: "Internship",
+    duration: "6 months internship",
+    location: "Bengaluru · Hybrid",
+    department: "Brand & Marketing",
+    tagColor: "orange",
+    badge: "Internship",
+    openings: "1 opening",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91Springboard - Dollars Colony",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "Viral Copywriter & Hook Specialist Intern",
+    applyColor: "orange",
+    about: `We are looking for a Copywriter & Hook Specialist Intern who understands human psychology and scroll-stopping mechanics. You will focus on crafting angles, headlines, and opening hooks that demand attention in the first 3 seconds across short-form video and written content.`,
+    eligibility: [
+      "Already in Bengaluru",
+      "Exceptional short-form copywriting skills",
+      "Deep understanding of human psychology, attention metrics, and storytelling",
+      "Ability to write concisely without fluff",
+    ],
+    workingModel: [
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to June 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
+    ],
+    responsibilities: [
+      "Turn raw business research into compelling, high-curiosity content angles",
+      "Write 10+ distinct hook variations for every core concept",
+      "Engineer psychological triggers that stop users from scrolling past",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Angle generation",
+        items: [
+          "Turn raw business research into compelling, high-curiosity content angles",
+        ],
+      },
+      {
+        title: "Hook matrix creation",
+        items: [
+          "Write 10+ distinct hook variations (visual, audio, and text overlays) for every core concept",
+        ],
+      },
+      {
+        title: "Pattern interruption",
+        items: [
+          "Engineer psychological triggers (curiosity gaps, counter-intuitive statements) that stop users from scrolling past",
+        ],
+      },
+    ],
+    skills: [
+      "Exceptional short-form copywriting skills",
+      "Human psychology, attention metrics, and storytelling",
+      "Ability to write concisely without fluff",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Up to ₹6,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
+      },
+    ],
+  },
+  {
+    id: "content-researcher-intern",
+    title: "Content Researcher Intern",
+    type: "Internship",
+    duration: "6 months internship",
+    location: "Bengaluru · Hybrid",
+    department: "Brand & Marketing",
+    tagColor: "teal",
+    badge: "Internship",
+    openings: "3 openings",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91Springboard - Dollars Colony",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "Content Researcher Intern",
+    applyColor: "teal",
+    about: `We are looking for a sharp, curious Content Researcher Intern to find every growth opportunity for Pramahar across digital platforms. Your job is to spot trends before they go viral, track top creators and brands, and deliver actionable insights for our media team.`,
+    eligibility: [
+      "Already in Bengaluru",
+      "Strong pattern recognition and analytical thinking",
+      "Deep curiosity about business growth, digital media, and internet culture",
+      "Organized, documentation-first mindset",
+    ],
+    workingModel: [
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to June 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
+    ],
+    responsibilities: [
+      "Monitor top business creators, brands, and emerging accounts across LinkedIn, YouTube, X, and Instagram",
+      "Identify rising patterns, frameworks, and content formats before they hit the mainstream",
+      "Collect, analyze, and organize high-performing business posts into a structured research library",
+      "Discover untapped business niches, audience pain points, and viral opportunities",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Track competitors",
+        items: [
+          "Monitor top business creators, brands, and emerging accounts across LinkedIn, YouTube, X, and Instagram",
+        ],
+      },
+      {
+        title: "Spot trends",
+        items: [
+          "Identify rising patterns, frameworks, and content formats before they hit the mainstream",
+        ],
+      },
+      {
+        title: "Build swipe files",
+        items: [
+          "Collect, analyze, and organize high-performing business posts into a structured research library",
+        ],
+      },
+      {
+        title: "Identify opportunities",
+        items: [
+          "Discover untapped business niches, audience pain points, and viral opportunities",
+        ],
+      },
+    ],
+    skills: [
+      "Strong pattern recognition and analytical thinking",
+      "Deep curiosity about business growth, digital media, and internet culture",
+      "Organized, documentation-first mindset",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Up to ₹5,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
+      },
+    ],
+  },
+  {
+    id: "ai-video-ads-intern",
+    title: "AI Video & Ads Intern",
+    type: "Internship",
+    duration: "January 2027 – June 2027",
+    location: "Bengaluru, Karnataka · Hybrid",
+    department: "Brand & Marketing",
+    tagColor: "orange",
+    badge: "Internship",
+    openings: "2 openings",
+    deadline: "25 December 2026",
+    pay: "Monthly stipend",
+    office: "91Springboard - Dollars Colony",
+    officeMapUrl: "https://www.google.com/maps/search/?api=1&query=91Springboard%2C+Bannerghatta+Road%2C+Dollars+Colony%2C+J.P.+Nagar%2C+Bengaluru",
+    applyEmail: "hr.pramahartech@gmail.com",
+    applySubject: "AI Video & Ads Intern",
+    applyColor: "orange",
+    about: `Pramahar Technologies Private Limited is hiring a AI Video & Ads Intern for a 6-month internship from January 2027 to June 2027. Interns are free to hold multiple gigs while collaborating with us.
+
+You will sit at the intersection of performance marketing, creative copywriting, generative AI, and professional post-production. Your mission is to write high-converting ad scripts, engineer precise prompts to generate AI video assets, and assemble them into polished, broadcast-ready ad creatives.
+
+Research and ideation is 100% Human Brain. You are strictly forbidden from using AI for research, angle discovery, strategy, hooks, human psychology insights, and campaign angle must come from your own brain, deep observation, and real consumer research.
+
+Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You will be given access to premium AI video generation platforms, but there is a zero-tolerance policy for wasted generation credits. Every single prompt must be engineered intentionally before pressing generate. Trial-and-error credit burning is not allowed.`,
+    eligibility: [
+      "Already in Bengaluru",
+      "Must use their own laptop; no company laptop will be provided",
+      "Available for compulsory work from office every Saturday and Sunday",
+      "Prompt Engineering Precision: Proven ability to control AI video generation models using detailed, structured prompts to get exact visual outputs on the first try",
+      "Human Strategic Thinking: A sharp mind for performance ad angles, copywriting, and consumer psychology without depending on AI to think for you",
+      "Professional NLE Proficiency: Hands-on experience editing on desktop NLEs (Premiere Pro / Final Cut Pro / DaVinci Resolve)",
+      "Audio Sensitivity: Strong understanding of sound design, ducking, EQ, and audio polishing",
+      "Resource Discipline: Extreme mindfulness regarding software limits, credit budgets, and rendering pipelines",
+    ],
+    workingModel: [
+      "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+      "Two regular weekly offs must fall between Monday and Friday",
+      "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+      "Monday to Friday: 1 PM to 7 PM",
+      "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+      "Location: fully remote",
+      "Role type: remote / 100% async",
+      "No set hours and zero unnecessary meetings",
+      "No exclusivity; other gigs are allowed while building with the crew",
+    ],
+    workingModelGroups: [
+      {
+        title: "For Jan 2027 to Feb 2027 (Location: Bengaluru, Karnataka, hybrid)",
+        items: [
+          "Any three weekdays, Monday to Friday, remotely, and Saturday and Sunday in the office",
+          "Two regular weekly offs must fall between Monday and Friday",
+          "Routine weekend leave is not permitted; emergency leaves are handled under applicable company policy.",
+          "Monday to Friday: 1 PM to 7 PM",
+          "Saturday and Sunday: 10 AM to 4 PM, with a lunch break and high tea provided by the company",
+        ],
+      },
+      {
+        title: "March 2027 to June 2027",
+        items: [
+          "Location: fully remote",
+          "Role type: remote / 100% async",
+          "No set hours and zero unnecessary meetings",
+          "No exclusivity; other gigs are allowed while building with the crew",
+        ],
+      },
+    ],
+    responsibilities: [
+      "Independently research target audience pain points, travel psychology, and performance ad trends without leaning on AI models for ideas",
+      "Write tight, punchy, high-converting ad scripts with clear visual cues and hooks designed for high retention",
+      "Engineer highly detailed, precise prompts to generate video assets using AI tools—maximizing output while strictly preserving platform generation credits",
+      "Edit raw AI video outputs into high-performing ads using professional desktop software (Premiere Pro, Final Cut Pro, or DaVinci Resolve). Mobile editing apps (like CapCut mobile) are not permitted for this role",
+      "Clean up voiceovers, layer sound effects (SFX), balance background score levels, and ensure professional audio mixing across all ads",
+    ],
+    responsibilityGroups: [
+      {
+        title: "Human-driven research and concepting",
+        items: [
+          "Independently research target audience pain points, travel psychology, and performance ad trends without leaning on AI models for ideas",
+        ],
+      },
+      {
+        title: "Scriptwriting and storyboarding",
+        items: [
+          "Write tight, punchy, high-converting ad scripts with clear visual cues and hooks designed for high retention",
+        ],
+      },
+      {
+        title: "Credit-conscious AI video generation",
+        items: [
+          "Engineer highly detailed, precise prompts to generate video assets using AI tools—maximizing output while strictly preserving platform generation credits",
+        ],
+      },
+      {
+        title: "Desktop post-production",
+        items: [
+          "Edit raw AI video outputs into high-performing ads using professional desktop software (Premiere Pro, Final Cut Pro, or DaVinci Resolve)",
+          "Mobile editing apps (like CapCut mobile) are not permitted for this role",
+        ],
+      },
+      {
+        title: "Audio engineering and mixing",
+        items: [
+          "Clean up voiceovers, layer sound effects (SFX), balance background score levels, and ensure professional audio mixing across all ads",
+        ],
+      },
+    ],
+    skills: [
+      "Prompt engineering precision",
+      "Human strategic thinking",
+      "Premiere Pro, Final Cut Pro, or DaVinci Resolve",
+      "Sound design, ducking, EQ, and audio polishing",
+      "Credit budget and rendering discipline",
+    ],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Up to ₹5,000 per month",
+        desc: "Including optional non-cash benefits. Detailed terms are shared during selection.",
+      },
+      {
+        icon: "✈️",
+        title: "Company off-sites",
+        desc: "All-expenses-paid domestic and international offsite trips with the team.",
+      },
+      {
+        icon: "🎉",
+        title: "Special celebrations",
+        desc: "Amazon birthday gift vouchers.",
+      },
+      {
+        icon: "💗",
+        title: "Menstrual leave",
+        desc: "2 days of paid menstrual leave per month for female team members, no questions asked.",
+      },
+      {
+        icon: "🎁",
+        title: "Health and personal care",
+        desc: "Annual wellness kit, ₹3K equivalent value, and a curated welcome kit.",
+      },
+    ],
+  },
+  {
+    id: "doomscrolling-social-media-intelligence",
+    title: "Doomscrolling & Social Media Intelligence",
+    type: "Internship",
+    duration: "1 year",
+    location: "",
+    department: "Business Enablement",
+    tagColor: "teal",
+    badge: "Internship",
+    openings: "3 openings",
+    pay: "Monthly stipend",
+    applyColor: "teal",
+    about: `What if scrolling through social media could actually become your job?
+
+This 1-year internship sits in Business Enablement for TourBhook. There are 3 openings, one each for Level 1, Level 2, and Level 3. Proposed working hours are 6 hours per day. Choose the level you are applying for in the application form.
+
+Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intelligence Intern, for analysis. Level 3 is Advanced Social Media Intelligence Intern, for strategy.`,
+    eligibility: [
+      "Apply for one level: Level 1, Level 2, or Level 3",
+      "Each level has 1 opening",
+    ],
+    workingModel: [
+      "Duration: 1 year",
+      "Proposed working hours: 6 hours per day",
+      "Division: Business Enablement",
+      "Brand: TourBhook",
+    ],
+    responsibilities: [],
+    responsibilityGroups: [],
+    skills: [],
+    niceToHave: [],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Monthly stipend",
+        desc: "A monthly stipend is included.",
+      },
+      {
+        icon: "🎁",
+        title: "Non-cash benefits",
+        desc: "Included and optional at every level.",
+      },
+    ],
+    levels: [
+      {
+        id: "level-1",
+        title: "Level 1 - Doomscroller Intern",
+        stipend: "Monthly stipend",
+        experience: "Freshers welcome",
+        openings: "1 opening",
+        about:
+          "We are looking for curious, internet-savvy individuals who understand social media culture, recognize emerging trends and can transform everyday scrolling into useful marketing insights.",
+        responsibilities: [
+          "Discover trending reels, memes, sounds and hashtags",
+          "Monitor Instagram, YouTube Shorts, Reddit, X and Facebook",
+          "Identify engaging content formats and viral hooks",
+          "Track travel influencers and content creators",
+          "Discover relevant user-generated content",
+          "Maintain an organized daily content repository",
+          "Monitor competitor social media activities",
+          "Identify potential moment-marketing opportunities",
+          "Submit daily trend discovery reports",
+        ],
+        eligibility: [
+          "Strong familiarity with social media platforms",
+          "Understanding of internet culture and memes",
+          "Good observation and communication skills",
+          "Ability to distinguish meaningful trends from irrelevant content",
+          "No prior professional experience required",
+        ],
+        dailyDeliverables: [
+          "10 relevant content discoveries",
+          "3 emerging trends",
+          "1 potential content opportunity",
+        ],
+        evaluation: "Relevance, consistency, discovery speed and quality of reporting.",
+      },
+      {
+        id: "level-2",
+        title: "Level 2 - Social Media Intelligence Intern",
+        stipend: "Monthly stipend",
+        experience: "Demonstrable social media research skills preferred",
+        openings: "1 opening",
+        about:
+          "We are looking for individuals who can go beyond discovering viral content and understand why it performs. The selected candidate will transform social media activity, audience behaviour and competitor intelligence into actionable marketing recommendations for TourBhook.",
+        responsibilities: [
+          "Perform cross-platform trend monitoring",
+          "Identify emerging trends before they become mainstream",
+          "Conduct viral content breakdowns",
+          "Analyze hooks, storytelling, editing and emotional triggers",
+          "Conduct comment section intelligence and audience research",
+          "Monitor competitor campaigns and advertisements",
+          "Identify influencer collaboration opportunities",
+          "Analyze consumer sentiment towards travel platforms",
+          "Discover underserved content categories",
+          "Identify real-time marketing opportunities",
+          "Maintain a structured social media intelligence database",
+          "Recommend actionable content and campaign opportunities",
+        ],
+        eligibility: [
+          "Strong understanding of social media algorithms and content behaviour",
+          "Analytical and research-oriented mindset",
+          "Ability to interpret audience engagement patterns",
+          "Strong written communication skills",
+          "Familiarity with social media analytics tools",
+          "Ability to independently produce structured research reports",
+        ],
+        dailyDeliverables: [
+          "10 noteworthy content discoveries",
+          "3 actionable marketing opportunities",
+          "1 experimental campaign idea",
+          "2 detailed viral content breakdowns",
+        ],
+        weeklyDeliverables: [
+          "Competitor intelligence report",
+          "Emerging trend forecast",
+          "Influencer opportunity shortlist",
+        ],
+        evaluation:
+          "Research accuracy, actionable insights, early trend identification and quality of recommendations.",
+      },
+      {
+        id: "level-3",
+        title: "Level 3 - Advanced Social Media Intelligence Intern",
+        stipend: "Monthly stipend",
+        experience: "Demonstrable advanced research and analytical capabilities",
+        openings: "1 opening",
+        about:
+          "We are looking for an exceptional digital researcher who understands how internet culture, consumer psychology, audience behaviour and emerging trends influence business growth. The selected candidate will contribute to building TourBhook's social media intelligence and trend forecasting capabilities.",
+        responsibilities: [
+          "Conduct advanced cross-platform social media intelligence research",
+          "Forecast emerging trends and assess their growth potential",
+          "Identify early signals of viral content",
+          "Conduct detailed consumer psychology and sentiment analysis",
+          "Develop competitor intelligence frameworks",
+          "Analyze competitor advertising strategies and positioning",
+          "Identify gaps in the travel content ecosystem",
+          "Develop data-backed campaign recommendations",
+          "Evaluate influencer suitability and audience alignment",
+          "Identify emerging communities and consumer segments",
+          "Build trend scoring and prioritization frameworks",
+          "Monitor brand-related conversations and potential reputational risks",
+          "Identify opportunities for moment marketing and organic growth",
+          "Evaluate the performance of campaigns inspired by research recommendations",
+          "Present strategic findings to the marketing team and management",
+        ],
+        eligibility: [
+          "Advanced understanding of social media ecosystems",
+          "Strong analytical and strategic thinking capabilities",
+          "Understanding of consumer psychology and digital marketing",
+          "Ability to interpret engagement metrics and audience behaviour",
+          "Proficiency in research, documentation and data visualization",
+          "Ability to convert unstructured information into business intelligence",
+          "Portfolio or practical demonstration of research capabilities",
+        ],
+        dailyDeliverables: [
+          "10 high-value intelligence discoveries",
+          "3 prioritized strategic recommendations",
+          "1 data-backed campaign hypothesis",
+          "1 emerging trend or market opportunity assessment",
+        ],
+        weeklyDeliverables: [
+          "Strategic social media intelligence report",
+          "Competitor and consumer sentiment analysis",
+          "Trend forecasting report",
+          "Campaign opportunity roadmap",
+          "Presentation of key findings to management",
+        ],
+        evaluation:
+          "Predictive accuracy, strategic relevance, quality of intelligence, business impact and measurable contribution to marketing decisions.",
+      },
+    ],
+    levelComparison: [
+      { parameter: "Monthly stipend", values: ["Yes", "Yes", "Yes"] },
+      { parameter: "Non-cash Benefits", values: ["Yes - Included, Optional", "Yes - Included, Optional", "Yes - Included, Optional"] },
+      { parameter: "Trend discovery", values: ["Yes", "Yes", "Yes"] },
+      { parameter: "Competitor monitoring", values: ["Basic", "Detailed", "Strategic"] },
+      { parameter: "Consumer psychology", values: ["", "Intermediate", "Advanced"] },
+      { parameter: "Trend forecasting", values: ["Basic", "Intermediate", "Advanced"] },
+      { parameter: "Campaign recommendations", values: ["Basic", "Actionable", "Data-backed"] },
+      { parameter: "Business Intelligence", values: ["", "Intermediate", "Advanced"] },
+      { parameter: "Management Presentations", values: ["", "", "Yes"] },
+      { parameter: "Primary Function", values: ["Discovery", "Analysis", "Strategy"] },
+    ],
+  },
+  {
+    id: "professional-doomscroller-contract",
+    title: "Professional Doomscroller (Contract)",
+    type: "Contract",
+    duration: "3 years",
+    location: "Remote",
+    department: "Business Enablement",
+    tagColor: "orange",
+    badge: "Contract",
+    openings: "500 openings",
+    pay: "Performance and output-based",
+    applyColor: "orange",
+    about: `Imagine getting paid for doing what you already do every day - scrolling through social media.
+
+TourBhook is looking for digitally active, curious and research-oriented individuals who can transform their everyday social media consumption into meaningful contributions to a growing travel-tech ecosystem.
+
+As a Professional Doomscroller, you will be responsible for discovering, curating, researching and verifying travel-related short-form video content across social media platforms to enhance the content discovery experience on the TourBhook mobile application.
+
+This is not a conventional social media management, influencer marketing or content creation role. This is a 3-year contract with 500 openings. Freshers and experienced candidates are welcome.`,
+    eligibility: [
+      "Familiarity with Instagram and YouTube",
+      "Strong internet browsing and online research skills",
+      "Basic understanding of geography and travel destinations",
+      "Basic English reading and writing proficiency",
+      "Ability to identify authentic and reliable information",
+      "Strong attention to detail",
+      "Access to a smartphone or computer with a stable internet connection",
+      "Ability to work independently",
+      "No specific educational qualification or prior professional experience is mandatory",
+    ],
+    workingModel: [
+      "Employment type: contractual",
+      "Work mode: remote",
+      "Working hours: flexible",
+      "Duration: 3 years",
+      "Functional area: Digital Content Discovery and Research",
+      "Compensation: performance and output-based, not a fixed monthly salary",
+      "Eligible video link submission: per approved submission",
+      "Destination identification, geographical verification, creator identification, description and categorization, and additional verified data fields: additional earnings",
+      "Contractors can choose basic video submissions or detailed, information-rich contributions",
+      "Duplicate video URLs are not eligible for additional compensation",
+      "Different eligible videos featuring the same destination may qualify",
+      "Rejected or inaccurate submissions do not qualify for payment",
+      "Submission status and accumulated earnings can be tracked through the designated portal",
+      "Payout rates and the payment schedule are shared during contractual onboarding",
+    ],
+    responsibilities: [],
+    responsibilityGroups: [
+      {
+        title: "Content discovery",
+        items: [
+          "Discover relevant Instagram Reels and YouTube Shorts",
+          "Identify emerging travel destinations, hidden gems and unique experiences",
+          "Discover local festivals, cultural events, food destinations and tourist attractions",
+          "Identify informative and engaging travel-related content",
+          "Submit original video URLs through the company's designated content submission portal",
+        ],
+      },
+      {
+        title: "Research and data enrichment",
+        items: [
+          "Identify the exact destination featured in each video",
+          "Verify geographical locations, addresses and venue details",
+          "Identify the original content creator or publishing account",
+          "Provide relevant descriptions and supporting information",
+          "Categorize content under appropriate travel categories",
+          "Research additional destination-specific information wherever applicable",
+        ],
+      },
+      {
+        title: "Content quality and verification",
+        items: [
+          "Verify information using reliable sources",
+          "Identify misleading, inaccurate or manipulated content",
+          "Avoid duplicate video submissions",
+          "Ensure content meets TourBhook's quality standards",
+          "Adhere to intellectual property, copyright and content usage guidelines",
+          "Maintain accuracy and authenticity across all submissions",
+        ],
+      },
+    ],
+    skills: [
+      "Social media trend awareness",
+      "Advanced online research skills",
+      "Familiarity with Google Maps and location verification",
+      "Interest in travel, tourism and cultural experiences",
+      "Content categorization and data entry skills",
+      "Ability to identify original content sources",
+    ],
+    niceToHaveHeading: "Who should apply",
+    niceToHave: [
+      "Students and fresh graduates",
+      "Freelancers",
+      "Travel enthusiasts",
+      "Social media enthusiasts",
+      "Individuals seeking additional income",
+      "Individuals looking for flexible, remote earning opportunities",
+      "People who enjoy discovering interesting content online",
+    ],
+    benefits: [
+      {
+        icon: "💰",
+        title: "Output-based earnings",
+        desc: "Earnings are calculated from approved contributions. Payout rates and the payment schedule are shared during contractual onboarding.",
+      },
+      {
+        icon: "🎁",
+        title: "Welcome kit",
+        desc: "A curated welcome kit.",
+      },
+      {
+        icon: "📱",
+        title: "Flexible remote work",
+        desc: "Work from anywhere, choose your own hours, and earn through content discovery rather than content creation.",
+      },
+    ],
+  }
+];
 
 const PATH_PAGES: Partial<Record<Page, string>> = {
+  about: "/about",
   faqs: "/faqs",
   pulse: "/pulsebhook",
   seed: "/seedbhook",
   miles: "/milesbhook",
   udaan: "/udaanbhook",
+  crewbhook: "/crewbhook",
+  careers: "/crewbhook/careers",
+  partner: "/partner",
 };
 
 const QUERY_PAGES: Page[] = [
@@ -120,27 +1112,70 @@ function pageFromLocation(): Page {
   return locationState().page;
 }
 
-function locationState(): { page: Page; pulseSlug: string | null } {
-  if (typeof window === "undefined") return { page: "home", pulseSlug: null };
+function decodePathSegment(raw: string) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return "";
+  }
+}
+
+function locationState(): { page: Page; pulseSlug: string | null; role: string } {
+  if (typeof window === "undefined") return { page: "home", pulseSlug: null, role: "" };
   const path = window.location.pathname.replace(/\/$/, "") || "/";
   if (path === "/pulsebhook" || path.startsWith("/pulsebhook/")) {
     const raw = path === "/pulsebhook" ? "" : path.slice("/pulsebhook/".length);
-    return { page: "pulse", pulseSlug: raw ? decodeURIComponent(raw) : null };
+    return { page: "pulse", pulseSlug: raw ? decodeURIComponent(raw) : null, role: "" };
+  }
+  if (path === "/crewbhook") return { page: "crewbhook", pulseSlug: null, role: "" };
+  if (path === "/crewbhook/careers") return { page: "careers", pulseSlug: null, role: "" };
+  if (path.startsWith("/crewbhook/roles/")) {
+    const raw = path.slice("/crewbhook/roles/".length);
+    return {
+      page: "job-detail",
+      pulseSlug: null,
+      role: raw ? decodePathSegment(raw) : "",
+    };
   }
   const fromPath = (Object.entries(PATH_PAGES) as [Page, string][]).find(
     ([, pathname]) => pathname === path,
   );
-  if (fromPath) return { page: fromPath[0], pulseSlug: null };
-  const requested = new URLSearchParams(window.location.search).get("page");
+  if (fromPath) return { page: fromPath[0], pulseSlug: null, role: "" };
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get("page");
   const page = QUERY_PAGES.includes(requested as Page) ? (requested as Page) : "home";
-  return { page, pulseSlug: null };
+  return { page, pulseSlug: null, role: (params.get("role") || "").trim() };
 }
 
 function pathForPage(page: Page, section?: string) {
   const pathname = PATH_PAGES[page];
   if (pathname) return pathname;
   if (page === "home") return section ? `/#${section}` : "/";
+  if (page === "job-detail") return "/crewbhook/careers";
   return section ? `/?page=${page}#${section}` : `/?page=${page}`;
+}
+
+function cleanCrewUrl() {
+  if (typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  const page = params.get("page");
+  const hash = window.location.hash;
+  if (page === "about") {
+    window.history.replaceState({}, "", `/about${hash}`);
+  } else if (page === "partner") {
+    window.history.replaceState({}, "", `/partner${hash}`);
+  } else if (page === "crewbhook") {
+    window.history.replaceState({}, "", `/crewbhook${hash}`);
+  } else if (page === "careers") {
+    window.history.replaceState({}, "", `/crewbhook/careers${hash}`);
+  } else if (page === "job-detail") {
+    const role = (params.get("role") || "").trim();
+    window.history.replaceState(
+      {},
+      "",
+      role ? `/crewbhook/roles/${encodeURIComponent(role)}${hash}` : `/crewbhook/careers${hash}`,
+    );
+  }
 }
 
 type PulseSection = {
@@ -466,11 +1501,16 @@ function pageDescription(page: Page, article?: PulseArticle) {
     return "A Jaipur trip planned around a ₹5,000 budget became the starting point for TourBhook.";
   }
   const descriptions: Partial<Record<Page, string>> = {
+    about: "How TourBhook started at Pramahar Technologies, and what the team believes about travel planning.",
+    partner: "Partner with TourBhook as a Relationship Manager and apply on this page.",
     faqs: "How TourBhook differs from booking sites, inbox organizers, and do-it-yourself map planners.",
     pulse: "Official notes from TourBhook: news, launches, and stories.",
     seed: "The TourBhook seed: a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal.",
     miles: "Referral coins for TourBhook: 10 coins for a monthly app subscription and 100 coins for a yearly one.",
     udaan: "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
+    crewbhook: "crewBhook is the careers page for Pramahar Technologies, the team behind TourBhook.",
+    careers: "Open roles at Pramahar Technologies, including crewBhook internships.",
+    "job-detail": "Read an open role at Pramahar Technologies and apply on crewBhook.",
   };
   return descriptions[page] ?? HOME_DESCRIPTION;
 }
@@ -522,7 +1562,7 @@ export default function App() {
   const [applicationSubmitted, setApplicationSubmitted] =
     useState(false);
   const [selectedRole, setSelectedRole] = useState<string>("");
-  const [activeJobId, setActiveJobId] = useState<string>("");
+  const [activeJobId, setActiveJobId] = useState<string>(initialLocation.role);
   const [partnerSubmitted, setPartnerSubmitted] = useState(false);
   const [partnerSlider, setPartnerSlider] = useState(20);
   const [referralCopied, setReferralCopied] = useState(false);
@@ -540,6 +1580,8 @@ export default function App() {
   const [contactPending, setContactPending] = useState(false);
   const [applicationError, setApplicationError] = useState("");
   const [applicationPending, setApplicationPending] = useState(false);
+  const [levelTab, setLevelTab] = useState("level-1");
+  const activeJobIdRef = useRef(initialLocation.role);
   const [partnerError, setPartnerError] = useState("");
   const [partnerPending, setPartnerPending] = useState(false);
   const [ideaError, setIdeaError] = useState("");
@@ -587,6 +1629,7 @@ export default function App() {
   }, [referralGateOpen]);
 
   useEffect(() => {
+    cleanCrewUrl();
     const hash = window.location.hash.replace("#", "");
     if (hash) sectionTarget.current = hash;
     const page = pageFromLocation();
@@ -622,6 +1665,29 @@ export default function App() {
       return;
     }
     setCurrentPage(page);
+  };
+
+  const resetApplicationState = () => {
+    setApplicationSubmitted(false);
+    setApplicationError("");
+    setApplicationPending(false);
+  };
+
+  const showJob = (id: string) => {
+    activeJobIdRef.current = id;
+    setActiveJobId(id);
+    setLevelTab("level-1");
+    resetApplicationState();
+  };
+
+  const openJob = (id: string) => {
+    setMobileMenuOpen(false);
+    const nextUrl = `/crewbhook/roles/${encodeURIComponent(id)}`;
+    const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
+    showJob(id);
+    setCurrentPage("job-detail");
+    window.scrollTo(0, 0);
   };
 
   const openPulse = (slug?: string) => {
@@ -706,6 +1772,7 @@ export default function App() {
       const next = locationState();
       setCurrentPage(next.page);
       setPulseSlug(next.pulseSlug);
+      showJob(next.role);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -714,6 +1781,8 @@ export default function App() {
   useEffect(() => {
     const pulseArticle = PULSE_ARTICLES.find((article) => article.slug === pulseSlug);
     const titles: Partial<Record<Page, string>> = {
+      about: "About us | TourBhook by PRAMAHAR",
+      partner: "Partner with us | TourBhook by PRAMAHAR",
       faqs: "FAQs | TourBhook by PRAMAHAR",
       pulse: pulseArticle
         ? `${pulseArticle.title} | pulseBhook`
@@ -721,6 +1790,9 @@ export default function App() {
       seed: "seedBhook | TourBhook by PRAMAHAR",
       miles: "milesBhook | TourBhook by PRAMAHAR",
       udaan: "udaanBhook | TourBhook by PRAMAHAR",
+      crewbhook: "crewBhook | TourBhook by PRAMAHAR",
+      careers: "Open roles | crewBhook",
+      "job-detail": "Open role | crewBhook",
     };
     const description = document.querySelector('meta[name="description"]');
     if (description) {
@@ -731,10 +1803,14 @@ export default function App() {
     if (link) {
       const path = pulseArticle
         ? `/pulsebhook/${pulseArticle.slug}`
-        : (PATH_PAGES[currentPage] ?? "/");
+        : currentPage === "job-detail"
+          ? activeJobId
+            ? `/crewbhook/roles/${encodeURIComponent(activeJobId)}`
+            : "/crewbhook/careers"
+          : (PATH_PAGES[currentPage] ?? "/");
       link.setAttribute("href", `https://www.tourbhook.com${path}`);
     }
-  }, [currentPage, pulseSlug]);
+  }, [currentPage, pulseSlug, activeJobId]);
 
   // Animate waitlist counter on mount
   useEffect(() => {
@@ -945,9 +2021,16 @@ export default function App() {
     e.preventDefault();
     const job = JOBS.find((item) => item.id === activeJobId);
     if (!job) return;
+    const submittedFor = job.id;
     const data = new FormData(e.currentTarget);
+    const level = String(data.get("level") || "").trim();
+    if (job.levels?.length && !job.levels.some((item) => item.title === level)) {
+      setApplicationError("Choose the level you are applying for");
+      return;
+    }
     data.set("roleId", job.id);
-    data.set("roleTitle", job.title);
+    data.set("roleTitle", level ? `${job.title} — ${level}` : job.title);
+    if (level) data.set("level", level);
     setApplicationError("");
     setApplicationPending(true);
     try {
@@ -955,11 +2038,13 @@ export default function App() {
       data.set("latitude", String(place.latitude));
       data.set("longitude", String(place.longitude));
       await postForm("/api/applications", data);
+      if (activeJobIdRef.current !== submittedFor) return;
       setApplicationSubmitted(true);
     } catch (err) {
+      if (activeJobIdRef.current !== submittedFor) return;
       setApplicationError(err instanceof Error ? err.message : "Could not send the application");
     } finally {
-      setApplicationPending(false);
+      if (activeJobIdRef.current === submittedFor) setApplicationPending(false);
     }
   };
 
@@ -2562,8 +3647,8 @@ export default function App() {
             <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 px-6 py-24 text-center text-white">
               <div className="mx-auto max-w-3xl">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-teal-300">
-                  <Building2 className="h-3.5 w-3.5" /> Not
-                  hiring right now
+                  <Building2 className="h-3.5 w-3.5" />{" "}
+                  {JOBS.length ? "Now hiring" : "Not hiring right now"}
                 </div>
                 <h1 className="mb-6 text-5xl font-bold leading-tight md:text-6xl">
                   Build the Future of{" "}
@@ -2572,8 +3657,9 @@ export default function App() {
                   </span>
                 </h1>
                 <p className="mx-auto max-w-2xl text-lg text-slate-300">
-                  We are not hiring right now. New roles will
-                  appear here when we open them.
+                  {JOBS.length
+                    ? "Open roles are listed below. Open a role to read the details and apply."
+                    : "We are not hiring right now. New roles will appear here when we open them."}
                 </p>
               </div>
             </div>
@@ -2585,11 +3671,12 @@ export default function App() {
                   Open Positions
                 </div>
                 <h2 className="text-4xl font-bold text-slate-900">
-                  No open roles
+                  {JOBS.length ? "Open roles" : "No open roles"}
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl text-slate-500">
-                  We are not hiring right now. Roles will show
-                  up here when we start again.
+                  {JOBS.length
+                    ? "Choose a role to read the full description and apply."
+                    : "We are not hiring right now. Roles will show up here when we start again."}
                 </p>
               </div>
 
@@ -2597,12 +3684,7 @@ export default function App() {
                 {JOBS.map((job) => (
                   <div
                     key={job.id}
-                    onClick={() => {
-                      setActiveJobId(job.id);
-                      setApplicationSubmitted(false);
-                      setCurrentPage("job-detail");
-                      window.scrollTo(0, 0);
-                    }}
+                    onClick={() => openJob(job.id)}
                     className="group cursor-pointer rounded-3xl border border-slate-200 bg-white p-8 shadow-sm transition-all hover:border-teal-200 hover:shadow-lg"
                   >
                     <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -2613,9 +3695,11 @@ export default function App() {
                           >
                             {job.badge}
                           </span>
+                          {job.location ? (
                           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                            Remote
+                            {job.location}
                           </span>
+                          ) : null}
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold ${job.department === "Engineering" ? "bg-violet-50 text-violet-700" : "bg-emerald-50 text-emerald-700"}`}
                           >
@@ -2641,12 +3725,14 @@ export default function App() {
                             />{" "}
                             {job.duration}
                           </span>
-                          <span className="flex items-center gap-1.5">
-                            <Users
-                              className={`h-4 w-4 ${job.tagColor === "teal" ? "text-teal-500" : "text-orange-500"}`}
-                            />{" "}
-                            Small Team
-                          </span>
+                          {job.openings ? (
+                            <span className="flex items-center gap-1.5">
+                              <Users
+                                className={`h-4 w-4 ${job.tagColor === "teal" ? "text-teal-500" : "text-orange-500"}`}
+                              />{" "}
+                              {job.openings}
+                            </span>
+                          ) : null}
                         </div>
                       </div>
                       <div
@@ -2664,8 +3750,9 @@ export default function App() {
             {/* Bottom CTA */}
             <div className="border-t border-slate-100 bg-gradient-to-b from-slate-50 to-white py-16 text-center">
               <p className="text-slate-500">
-                Applications are closed until a role is listed
-                here.
+                {JOBS.length
+                  ? "Open a role to read the details and send an application."
+                  : "Applications are closed until a role is listed here."}
               </p>
             </div>
           </div>
@@ -2675,7 +3762,16 @@ export default function App() {
         {currentPage === "job-detail" &&
           (() => {
             const job = JOBS.find((j) => j.id === activeJobId);
-            if (!job) return null;
+            if (!job) {
+              return (
+                <div className="mx-auto max-w-3xl px-6 py-20">
+                  <h1 className="mb-4 text-3xl font-bold text-slate-900">Role not found</h1>
+                  <button type="button" onClick={() => navigateTo("careers")} className="font-semibold text-teal-700">
+                    Back to Open Roles
+                  </button>
+                </div>
+              );
+            }
             const isTeal = job.tagColor === "teal";
             const accent = isTeal ? "teal" : "orange";
             const accentBg = isTeal
@@ -2736,9 +3832,11 @@ export default function App() {
                       >
                         {job.badge}
                       </span>
+                      {job.location ? (
                       <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
                         {job.location}
                       </span>
+                      ) : null}
                       <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-md">
                         {job.department}
                       </span>
@@ -2747,7 +3845,10 @@ export default function App() {
                       {job.title}
                     </h1>
                     <p className="text-lg text-slate-300">
-                      {job.duration} · {job.location}
+                      {job.location ? `${job.duration} · ${job.location}` : job.duration}
+                    </p>
+                    <p className="mt-3 text-base text-slate-300">
+                      {job.deadline ? `${job.pay} · Apply by ${job.deadline}` : job.pay}
                     </p>
                     <button
                       onClick={() =>
@@ -2769,6 +3870,31 @@ export default function App() {
                   <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">
                     {/* Left — main content */}
                     <div className="lg:col-span-2 space-y-12">
+                      {(job.office && job.officeAboveAbout) || job.workingDays ? (
+                        <section className="space-y-2">
+                          {job.office && job.officeAboveAbout ? (
+                            <p className="leading-relaxed text-slate-600">
+                              Office location:{" "}
+                              {job.officeMapUrl ? (
+                                <a
+                                  href={job.officeMapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`font-semibold underline ${accentText}`}
+                                >
+                                  {job.office}
+                                </a>
+                              ) : (
+                                job.office
+                              )}
+                            </p>
+                          ) : null}
+                          {job.workingDays ? (
+                            <p className="leading-relaxed text-slate-600">{job.workingDays}</p>
+                          ) : null}
+                        </section>
+                      ) : null}
+
                       {/* About the Role */}
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
@@ -2788,33 +3914,205 @@ export default function App() {
                         </div>
                       </section>
 
-                      {/* Responsibilities */}
+                      {job.levels?.length ? (
+                        <section className="space-y-6">
+                          <h2 className="text-2xl font-bold text-slate-900">Levels</h2>
+                          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Internship levels">
+                            {job.levels.map((level, index) => {
+                              const selected = levelTab === level.id;
+                              return (
+                                <button
+                                  key={level.id}
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={selected}
+                                  onClick={() => setLevelTab(level.id)}
+                                  className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                                    selected
+                                      ? "bg-teal-600 text-white"
+                                      : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                                  }`}
+                                >
+                                  Level {index + 1}
+                                </button>
+                              );
+                            })}
+                            {job.levelComparison?.length ? (
+                              <button
+                                type="button"
+                                role="tab"
+                                aria-selected={levelTab === "compare"}
+                                onClick={() => setLevelTab("compare")}
+                                className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                                  levelTab === "compare"
+                                    ? "bg-teal-600 text-white"
+                                    : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                                }`}
+                              >
+                                Compare all 3 levels
+                              </button>
+                            ) : null}
+                          </div>
+                          {levelTab === "compare" && job.levelComparison?.length ? (
+                            <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
+                              <table className="min-w-full text-left text-sm">
+                                <caption className="px-5 py-4 text-left text-lg font-bold text-slate-900">
+                                  Role comparison
+                                </caption>
+                                <thead className="bg-slate-50 text-slate-700">
+                                  <tr>
+                                    <th className="px-5 py-3 font-semibold">Parameter</th>
+                                    <th className="px-5 py-3 font-semibold">Level 1</th>
+                                    <th className="px-5 py-3 font-semibold">Level 2</th>
+                                    <th className="px-5 py-3 font-semibold">Level 3</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {job.levelComparison.map((row) => (
+                                    <tr key={row.parameter} className="border-t border-slate-100">
+                                      <th className="px-5 py-3 font-semibold text-slate-900">{row.parameter}</th>
+                                      {row.values.map((value, index) => (
+                                        <td key={`${row.parameter}-${index}`} className="px-5 py-3 text-slate-600">
+                                          {value}
+                                        </td>
+                                      ))}
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          ) : (
+                            job.levels
+                              .filter((level) => level.id === levelTab)
+                              .map((level) => (
+                                <div key={level.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                                  <h3 className="text-xl font-bold text-slate-900">{level.title}</h3>
+                                  <p className="mt-2 text-sm text-slate-500">
+                                    {level.stipend} · {level.experience} · {level.openings}
+                                  </p>
+                                  <p className="mt-4 leading-relaxed text-slate-600">{level.about}</p>
+                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Key responsibilities</h4>
+                                  <ul className="space-y-2">
+                                    {level.responsibilities.map((item) => (
+                                      <li key={item} className="text-slate-600">{item}</li>
+                                    ))}
+                                  </ul>
+                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Eligibility</h4>
+                                  <ul className="space-y-2">
+                                    {level.eligibility.map((item) => (
+                                      <li key={item} className="text-slate-600">{item}</li>
+                                    ))}
+                                  </ul>
+                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Daily deliverables</h4>
+                                  <ul className="space-y-2">
+                                    {level.dailyDeliverables.map((item) => (
+                                      <li key={item} className="text-slate-600">{item}</li>
+                                    ))}
+                                  </ul>
+                                  {level.weeklyDeliverables?.length ? (
+                                    <>
+                                      <h4 className="mt-5 mb-2 font-semibold text-slate-900">Weekly deliverables</h4>
+                                      <ul className="space-y-2">
+                                        {level.weeklyDeliverables.map((item) => (
+                                          <li key={item} className="text-slate-600">{item}</li>
+                                        ))}
+                                      </ul>
+                                    </>
+                                  ) : null}
+                                  <p className="mt-5 text-sm text-slate-600">
+                                    <strong className="text-slate-900">Performance evaluation: </strong>
+                                    {level.evaluation}
+                                  </p>
+                                </div>
+                              ))
+                          )}
+                        </section>
+                      ) : null}
+
+                      {job.eligibility.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
-                          What You'll Do
+                          Eligibility
                         </h2>
                         <ul className="space-y-3">
-                          {job.responsibilities.map((r, i) => (
-                            <li
-                              key={i}
-                              className="flex items-start gap-3"
-                            >
-                              <div
-                                className={`mt-1 h-5 w-5 flex-shrink-0 rounded-full ${accentLight} flex items-center justify-center`}
-                              >
-                                <CheckCircle
-                                  className={`h-3.5 w-3.5 ${accentText}`}
-                                />
+                          {job.eligibility.map((item) => (
+                            <li key={item} className="flex items-start gap-3">
+                              <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
                               </div>
-                              <span className="text-slate-600">
-                                {r}
-                              </span>
+                              <span className="text-slate-600">{item}</span>
                             </li>
                           ))}
                         </ul>
                       </section>
+                      ) : null}
+
+                      {job.workingModel.length || job.workingModelGroups?.length ? (
+                      <section>
+                        <h2 className="mb-4 text-2xl font-bold text-slate-900">
+                          Working model
+                        </h2>
+                        {job.workingModelGroups?.length ? (
+                          <div className="space-y-8">
+                            {job.workingModelGroups.map((group) => (
+                              <div key={group.title}>
+                                <h3 className="mb-3 text-lg font-semibold text-slate-900">{group.title}</h3>
+                                <ul className="space-y-3">
+                                  {group.items.map((item) => (
+                                    <li key={item} className="flex items-start gap-3">
+                                      <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                        <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                                      </div>
+                                      <span className="text-slate-600">{item}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <ul className="space-y-3">
+                            {job.workingModel.map((item) => (
+                              <li key={item} className="flex items-start gap-3">
+                                <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                  <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                                </div>
+                                <span className="text-slate-600">{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </section>
+                      ) : null}
+
+                      {/* Responsibilities */}
+                      {job.responsibilityGroups.length ? (
+                      <section>
+                        <h2 className="mb-4 text-2xl font-bold text-slate-900">
+                          What You'll Do
+                        </h2>
+                        <div className="space-y-8">
+                          {job.responsibilityGroups.map((group) => (
+                            <div key={group.title}>
+                              <h3 className="mb-3 text-lg font-semibold text-slate-900">{group.title}</h3>
+                              <ul className="space-y-3">
+                                {group.items.map((item) => (
+                                  <li key={item} className="flex items-start gap-3">
+                                    <div className={`mt-1 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full ${accentLight}`}>
+                                      <CheckCircle className={`h-3.5 w-3.5 ${accentText}`} />
+                                    </div>
+                                    <span className="text-slate-600">{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                      ) : null}
 
                       {/* Required Skills */}
+                      {job.skills.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
                           Skills We're Looking For
@@ -2830,11 +4128,12 @@ export default function App() {
                           ))}
                         </div>
                       </section>
+                      ) : null}
 
-                      {/* Nice to Have */}
+                      {job.niceToHave.length ? (
                       <section>
                         <h2 className="mb-4 text-2xl font-bold text-slate-900">
-                          Nice to Have
+                          {job.niceToHaveHeading || "Nice to Have"}
                         </h2>
                         <ul className="space-y-2">
                           {job.niceToHave.map((n, i) => (
@@ -2850,6 +4149,25 @@ export default function App() {
                           ))}
                         </ul>
                       </section>
+                      ) : null}
+
+                      {job.hiringSteps?.length ? (
+                        <section>
+                          <h2 className="mb-4 text-2xl font-bold text-slate-900">
+                            How we hire
+                          </h2>
+                          <ol className="space-y-4">
+                            {job.hiringSteps.map((step, index) => (
+                              <li key={step.title} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+                                <div className="font-semibold text-slate-900">
+                                  {index + 1}. {step.title}
+                                </div>
+                                <p className="mt-1 text-sm leading-relaxed text-slate-600">{step.body}</p>
+                              </li>
+                            ))}
+                          </ol>
+                        </section>
+                      ) : null}
 
                       {/* Benefits */}
                       <section>
@@ -2888,38 +4206,32 @@ export default function App() {
                           Quick Overview
                         </h3>
                         <div className="space-y-3 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Role
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.badge}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Department
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.department}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Location
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.location}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">
-                              Duration
-                            </span>
-                            <span className="font-medium text-slate-800">
-                              {job.duration.split(" · ")[0]}
-                            </span>
-                          </div>
+                          {[
+                            ["Role", job.badge],
+                            ["Department", job.department],
+                            ["Location", job.location],
+                            ["Office", job.office],
+                            ["Duration", job.duration.split(" · ")[0]],
+                            ["Openings", job.openings],
+                            ["Pay", job.pay],
+                            ["Apply by", job.deadline],
+                          ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
+                            <div key={label} className="flex items-start justify-between gap-4">
+                              <span className="shrink-0 text-slate-500">{label}</span>
+                              {label === "Office" && job.officeMapUrl ? (
+                                <a
+                                  href={job.officeMapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={`text-right font-medium underline ${accentText}`}
+                                >
+                                  {value}
+                                </a>
+                              ) : (
+                                <span className="text-right font-medium text-slate-800">{value}</span>
+                              )}
+                            </div>
+                          ))}
                         </div>
                         <button
                           onClick={() =>
@@ -3006,6 +4318,36 @@ export default function App() {
                             {job.title}
                           </strong>
                         </div>
+                        {job.applyEmail ? (
+                          <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                            You can also send your application by emailing{" "}
+                            <a className="font-semibold text-slate-900 underline" href={`mailto:${job.applyEmail}?subject=${encodeURIComponent(job.applySubject || job.title)}`}>
+                              {job.applyEmail}
+                            </a>
+                            {job.applySubject ? ` and mention “${job.applySubject}” in the subject line.` : "."}
+                          </p>
+                        ) : null}
+
+                        {job.levels?.length ? (
+                          <div className="mt-6">
+                            <label className="mb-2 block text-sm font-semibold text-slate-700">
+                              Level *
+                            </label>
+                            <select
+                              name="level"
+                              required
+                              defaultValue=""
+                              className={`w-full rounded-xl border border-slate-200 bg-gray-50 px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 ${accentRing}`}
+                            >
+                              <option value="">Choose the level you are applying for</option>
+                              {job.levels.map((level) => (
+                                <option key={level.id} value={level.title}>
+                                  {level.title}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        ) : null}
 
                         <div className="mt-6 mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                           <div>
@@ -3117,7 +4459,7 @@ export default function App() {
 
                         <div className="mb-8">
                           <label className="mb-2 block text-sm font-semibold text-slate-700">
-                            Why do you want to join TourBhook?
+                            Why do you want this role?
                             *
                           </label>
                           <textarea

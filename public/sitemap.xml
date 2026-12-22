@@ -19,6 +19,12 @@
     <loc>https://www.tourbhook.com/delete-account</loc>
   </url>
   <url>
+    <loc>https://www.tourbhook.com/about</loc>
+  </url>
+  <url>
+    <loc>https://www.tourbhook.com/partner</loc>
+  </url>
+  <url>
     <loc>https://www.tourbhook.com/faqs</loc>
   </url>
   <url>
@@ -38,5 +44,11 @@
   </url>
   <url>
     <loc>https://www.tourbhook.com/udaanbhook</loc>
+  </url>
+  <url>
+    <loc>https://www.tourbhook.com/crewbhook</loc>
+  </url>
+  <url>
+    <loc>https://www.tourbhook.com/crewbhook/careers</loc>
   </url>
 </urlset>

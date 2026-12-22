@@ -17,6 +17,41 @@ const PAGES = [
     `,
   },
   {
+    path: "/about",
+    title: "About us | TourBhook by PRAMAHAR",
+    description:
+      "How TourBhook started at Pramahar Technologies, and what the team believes about travel planning.",
+    body: `
+      <h1>We got lost so you don't have to</h1>
+      <p>TourBhook started from a personal frustration: too many tabs, too many apps, and a holiday that felt like a project plan. The About page tells that story and introduces Pramahar Technologies, the company that builds TourBhook.</p>
+      <h2>The problem the team lived</h2>
+      <p>The page says planning a trip should not be a full-time job. The founders describe themselves as engineers and product designers at Pramahar Technologies who loved to travel. Every trip meant the same routine: hours on Google, WhatsApp groups full of links no one could agree on, screenshots scattered across different apps, and a crowded browser that failed when it was needed most.</p>
+      <p>They built TourBhook because they could not find the tool they wanted. The promise on this page is one app, one itinerary, and planning help that follows how a person actually travels. The page also lists four short points: one app, AI-powered planning, use on the ground, and a product built in India for travelers more widely.</p>
+      <h2>Pramahar Technologies</h2>
+      <p>Pramahar Technologies is the product studio that builds TourBhook. The About page describes a small, remote-first team distributed across India, with the belief that technology should make lived experiences better. TourBhook is described as the company’s first consumer product, built in public with its community. The page lists the company as founded in 2026, with headquarters in India, a remote-first team, and a focus on consumer travel tech.</p>
+      <h2>What the team believes</h2>
+      <p>Three beliefs are published here. Authenticity over algorithm means the product aims to surface places people actually love. Efficiency with soul means faster planning should still leave room for the trip itself. Trust through transparency means the company says it will explain where data comes from, what the planning help is doing, and why a recommendation was made.</p>
+      <p>The About page sits beside the other TourBhook pages. The home page describes the travel planner. FAQs explain how TourBhook differs from booking sites and map planners. pulseBhook carries official notes. crewBhook is the careers page. Partner with us is the Relationship Manager application page. The privacy policy describes the data the website and app collect.</p>
+    `,
+  },
+  {
+    path: "/partner",
+    title: "Partner with us | TourBhook by PRAMAHAR",
+    description: "Partner with TourBhook as a Relationship Manager and apply on this page.",
+    body: `
+      <h1>Turn your passion for travel into a stable career</h1>
+      <p>The Partner page invites people to join TourBhook as a Relationship Manager. It describes a guaranteed monthly base allowance, recurring subscription commissions, and a dedicated Partner App for managing clients. Hiring is described as open for the upcoming travel season. The application form is on this same page.</p>
+      <h2>What the partner role offers</h2>
+      <p>The page lists three advantages. A guaranteed base allowance is described as a monthly amount for maintaining an active traveler portfolio. Recurring commissions are described as a revenue share for up to 12 months, credited when a referred customer pays a subscription. The Partner App is described as the place to track client itineraries, monitor transit status, and resolve issues.</p>
+      <p>An earning calculator on the page lets a visitor choose how many active premium subscribers they could manage, from 5 to 50. The estimate shows a fixed monthly base plus a variable commission. The page says commission can grow for up to 12 months per subscriber.</p>
+      <h2>What a Relationship Manager does</h2>
+      <p>The duties listed on the page are end-to-end navigation for assigned travelers, custom itineraries built with TourBhook, and live ground support when a hotel booking, bus, or check-in goes wrong. The page describes the Relationship Manager as the travel custodian for those users, including restaurant reservations, sightseeing tips, and help with flight or train delays.</p>
+      <h2>How to apply</h2>
+      <p>The form asks for full name, phone or WhatsApp number, years of experience in travel, and current location. Experience choices on the form are 2 years, 3 to 5 years, and 5 or more years. After the form is sent, the page says the team will review the profile and reach out. Location access is required to submit, as with the other public forms on this site.</p>
+      <p>The privacy policy covers partner application data. Company notes stay on pulseBhook. Careers for internships and other crew roles stay on crewBhook. The About page describes Pramahar Technologies, the company behind TourBhook.</p>
+    `,
+  },
+  {
     path: "/faqs",
     title: "FAQs | TourBhook by PRAMAHAR",
     description:
@@ -139,11 +174,122 @@ const PAGES = [
       <p>In each tier, up to five creators below the reward eligibility minimum receive TourBhook merchandise. The creators closest to that minimum rank first. Registration is on this page and includes a fee of ₹11. The form asks for the name as on the PAN card, email, Instagram handle, two different content languages, a Reel link, and an Insights file. Location access is required to send it, as with the other public forms.</p>
     `,
   },
+  {
+    path: "/crewbhook",
+    title: "crewBhook | TourBhook by PRAMAHAR",
+    description:
+      "crewBhook is the careers page for Pramahar Technologies, the team behind TourBhook.",
+    body: `
+      <h1>crewBhook</h1>
+      <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. The page introduces the crew, the way the team hires, and the path to current openings. It is part of the TourBhook website at tourbhook.com. People who want to join open this page, read how hiring works, and then go to the open roles list.</p>
+      <h2>How the team hires</h2>
+      <p>The hiring process has four steps. The first step is people, not the resume. Every applicant answers 20 questions that have nothing to do with their work, so the team can know the person first. The second step is EQ over IQ. Applicants take two emotional intelligence assessments, covering attachment style and emotional regulation. The third step is a practical skill test based on the work of the role, not generic puzzles. The fourth step is the interview, which is when the team sees the resume for the first time.</p>
+      <h2>What the page covers</h2>
+      <p>crewBhook describes the crew behind Pramahar Technologies and points visitors to careers. Open roles are listed on the careers page under crewBhook. Each role has its own page with the description, eligibility, working model, and an application form. Applications ask for a name, email, experience, resume, and a short note, and they require location access like the other public forms on this site.</p>
+      <p>Current openings can change. The careers page is the place to see which roles are open now. A role that has been filled is removed from that list. The old address for a removed role shows that the role was not found and offers a way back to open roles.</p>
+      <h2>Where to apply</h2>
+      <p>Start at crewBhook, open Careers, and choose a role. Read the full description before applying. The application stays on that role page. TourBhook reviews applications and replies within 3 business days. Questions about a role can also go through the contact paths already published on the website.</p>
+      <p>crewBhook sits alongside the other TourBhook pages: pulseBhook for company notes, seedBhook for the public seed, milesBhook for referral coins, and udaanBhook for the creator challenge. The privacy policy describes the job application data collected on crewBhook, including name, email, phone number, resume, and the answers used to review an application.</p>
+    `,
+  },
+  {
+    path: "/crewbhook/careers",
+    title: "Open roles | crewBhook",
+    description: "Open roles at Pramahar Technologies, including crewBhook internships.",
+    body: `
+      <h1>Open roles</h1>
+      <p>This is the crewBhook careers list for Pramahar Technologies. It shows the roles that are open now. Each card names the role, the location, the department, and the duration. Opening a card goes to that role’s own page, where the full description and the application form are published.</p>
+      <h2>Roles listed now</h2>
+      <p>Operations Intern – Web Series Production is a paid internship in Bengaluru, Karnataka, hybrid, in Operations and Media Production, from 1 January to 28 February 2027, with 5 openings. Talent Acquisition Intern is a 12-month internship in Bengaluru, Karnataka, hybrid, in Human Resources, with 2 openings. Viral Copywriter and Hook Specialist Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 1 opening. Content Researcher Intern is a 6-month internship in Bengaluru, hybrid, in Brand and Marketing, with 3 openings. AI Video and Ads Intern runs from January 2027 to June 2027 in Bengaluru, Karnataka, hybrid, in Brand and Marketing, with 2 openings. Doomscrolling and Social Media Intelligence is a 1-year internship in Business Enablement, with 3 openings, one each for Level 1, Level 2, and Level 3. Professional Doomscroller (Contract) is a 3-year remote contract in Business Enablement, with 500 openings.</p>
+      <h2>How to read a role</h2>
+      <p>Each role page has a header, an About the Role section, eligibility, the working model, what the person will do, the skills the team is looking for, and what the role offers. Several Bengaluru roles use the office at 91Springboard, Dollars Colony, and the Quick Overview links that office to Google Maps. Apply by dates and opening counts are shown on the role page when the role has them.</p>
+      <p>Applications are sent from the role page. The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. The Doomscrolling and Social Media Intelligence form also asks the applicant to choose Level 1, Level 2, or Level 3. Location access is required to submit, as with the other public forms. TourBhook reviews each application and replies within 3 business days.</p>
+      <h2>If a role is filled</h2>
+      <p>When a role is filled, it is removed from this list. A saved link to that role then shows that the role was not found, with a link back to open roles. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
+      <p>The list is part of the TourBhook website. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies through crewBhook.</p>
+    `,
+  },
 ];
+
+const OPEN_CREW_ROLES = {
+  "operations-intern-web-series": "Operations Intern – Web Series Production",
+  "talent-acquisition-intern": "Talent Acquisition Intern",
+  "viral-copywriter-hook-specialist-intern": "Viral Copywriter & Hook Specialist Intern",
+  "content-researcher-intern": "Content Researcher Intern",
+  "ai-video-ads-intern": "AI Video & Ads Intern",
+  "doomscrolling-social-media-intelligence": "Doomscrolling & Social Media Intelligence",
+  "professional-doomscroller-contract": "Professional Doomscroller (Contract)",
+};
+
+function decodePathSegment(raw) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return "";
+  }
+}
+
+function missingCrewRolePage() {
+  return {
+    path: "/crewbhook/careers",
+    title: "Role not found | crewBhook",
+    description: "This crewBhook role is not open. See the current openings.",
+    body: `
+      <h1>Role not found</h1>
+      <p>This crewBhook address does not match a role that is open now. The role may have been filled, the link may be old, or the address may be incomplete. This page is not a job description and it is not an application form.</p>
+      <h2>Where to look next</h2>
+      <p>Open roles are listed on the crewBhook careers page. That list is the place to see which roles Pramahar Technologies is hiring for now. Each open role has its own page with the description, eligibility, working model, and an application form. A filled role is removed from that list.</p>
+      <p>The careers list currently includes Operations Intern – Web Series Production, Talent Acquisition Intern, Viral Copywriter and Hook Specialist Intern, Content Researcher Intern, AI Video and Ads Intern, Doomscrolling and Social Media Intelligence, and Professional Doomscroller (Contract). Those pages stay available only while the role is open.</p>
+      <h2>How hiring works</h2>
+      <p>The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview. Applications for an open role ask for a name, email, phone, experience, resume, and a short note, and they require location access like the other public forms on this site. TourBhook reviews each application and replies within 3 business days.</p>
+      <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies through crewBhook, including name, email, phone number, resume, and the answers used to review an application.</p>
+      <p>If you followed a saved link, go back to open roles and choose a role that is listed there. Questions about hiring can also go through the contact paths already published on the website.</p>
+    `,
+  };
+}
+
+function openCrewRolePage(role, title) {
+  const extra =
+    role === "doomscrolling-social-media-intelligence"
+      ? `<h2>Levels on this internship</h2>
+      <p>Doomscrolling and Social Media Intelligence is a 1-year internship in Business Enablement. There are 3 openings, one for Level 1 Doomscroller Intern, one for Level 2 Social Media Intelligence Intern, and one for Level 3 Advanced Social Media Intelligence Intern. Proposed working hours are 6 hours per day. The page has Level 1, Level 2, and Level 3 tabs. Each tab lists that level’s responsibilities, eligibility, daily deliverables, and how the work is evaluated. Level 2 and Level 3 also list weekly deliverables. Compare all 3 levels opens the role comparison table: monthly stipend Yes at every level; non-cash benefits included and optional at every level; trend discovery at every level; competitor monitoring basic, detailed, and strategic; consumer psychology intermediate at Level 2 and advanced at Level 3; trend forecasting basic, intermediate, and advanced; campaign recommendations basic, actionable, and data-backed; business intelligence intermediate at Level 2 and advanced at Level 3; management presentations at Level 3; primary function discovery, analysis, and strategy.</p>
+      <p>The application form requires the applicant to choose Level 1, Level 2, or Level 3 before sending the form. The chosen level is stored with the application.</p>`
+      : role === "professional-doomscroller-contract"
+        ? `<h2>Contract terms on this page</h2>
+      <p>Professional Doomscroller (Contract) is a 3-year remote contract in Business Enablement, with 500 openings. Working hours are flexible. Freshers and experienced candidates are welcome. The work is discovering, researching, and verifying travel-related short-form video, then submitting original video URLs. Compensation is performance and output-based. Payout rates and the payment schedule are shared during contractual onboarding. The role includes a curated welcome kit.</p>`
+        : "";
+  return {
+    path: `/crewbhook/roles/${role}`,
+    title: `${title} | crewBhook`,
+    description: `Read the ${title} role at Pramahar Technologies and apply on crewBhook.`,
+    body: `
+      <h1>${escapeText(title)}</h1>
+      <p>This is the crewBhook role page for ${escapeText(title)} at Pramahar Technologies. It publishes the description, eligibility, the working model, the work of the role, the skills the team is looking for, and what the role offers. The application form stays on this page.</p>
+      <h2>What the role page includes</h2>
+      <p>The header names the role, the location, the department, and the duration. Quick Overview can include the office, the department, the duration, and the number of openings. Several Bengaluru roles use the office at 91Springboard, Dollars Colony, and that office links to Google Maps. About the Role explains the work. Eligibility says who can apply, including people already in Bangalore when the role allows that.</p>
+      <p>The working model describes whether the role is hybrid, onsite, or remote, and the dates it covers. Responsibilities list the day-to-day work. Skills name what the team wants to see. Benefits can include a monthly stipend, leave, and other terms shared during selection. Apply-by dates appear when the role has them.</p>
+      ${extra}
+      <h2>How to apply</h2>
+      <p>The form asks for the applicant’s name, email, phone, experience, resume, and a short note about why they want to join. Location access is required to submit, as with the other public forms on this site. TourBhook reviews each application and replies within 3 business days.</p>
+      <p>Open roles are listed at crewBhook careers. If this role is later filled, the page says the role was not found and links back to that list. The crewBhook page explains the four hiring steps used before a resume is reviewed: personal questions, emotional intelligence assessments, a practical task, and a final interview.</p>
+      <h2>Where this page sits</h2>
+      <p>crewBhook is the careers page for Pramahar Technologies, the company behind TourBhook. Company notes stay on pulseBhook. The privacy policy covers the job application data collected when someone applies, including name, email, phone number, resume, and the answers used to review an application. Questions about a role can also go through the contact paths already published on the website.</p>
+      <p>This address is the public page for ${escapeText(title)}. Read the full description before applying. The list of roles that are open now stays on the careers page under crewBhook.</p>
+    `,
+  };
+}
 
 export function crawlPageForPath(pathname) {
   const clean = String(pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
-  return PAGES.find((page) => page.path === clean) ?? null;
+  const listed = PAGES.find((page) => page.path === clean);
+  if (listed) return listed;
+  if (!clean.startsWith("/crewbhook/roles/")) return null;
+  const role = decodePathSegment(clean.slice("/crewbhook/roles/".length));
+  const title =
+    role && !role.includes("/") && Object.hasOwn(OPEN_CREW_ROLES, role)
+      ? OPEN_CREW_ROLES[role]
+      : "";
+  return title ? openCrewRolePage(role, title) : missingCrewRolePage();
 }
 
 export function crawlWordCount(html) {
@@ -175,7 +321,7 @@ export function applyCrawlTemplate(html, pathname) {
     [/<title>[^<]*<\/title>/, `<title>${escapeText(page.title)}</title>`],
     [
       /<link rel="canonical" href="[^"]*"\s*\/?>/,
-      `<link rel="canonical" href="${canonical}" />`,
+      `<link rel="canonical" href="${escapeAttr(canonical)}" />`,
     ],
     [
       /<meta name="description" content="[^"]*"\s*\/?>/,

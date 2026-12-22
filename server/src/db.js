@@ -88,22 +88,34 @@ export async function migrate(pool) {
   await ensureFeatureVotes(pool);
 }
 
-const PULSE_READ_START = {
-  "pramahar-editorial": 561,
-  "android-live": 512,
-  "beyond-bookings": 624,
-  "jaipur-vision": 487,
+const PULSE_READ_FLOOR = 150001;
+const PULSE_READ_CEILING = 199999;
+
+const PULSE_READ_SLUGS = {
+  "pramahar-editorial": true,
+  "android-live": true,
+  "beyond-bookings": true,
+  "jaipur-vision": true,
 };
 
 export function pulseReadSlugs() {
-  return PULSE_READ_START;
+  return PULSE_READ_SLUGS;
+}
+
+export function randomPulseReads() {
+  return PULSE_READ_FLOOR + Math.floor(Math.random() * (PULSE_READ_CEILING - PULSE_READ_FLOOR + 1));
 }
 
 async function ensurePulseReads(pool) {
-  for (const [slug, reads] of Object.entries(PULSE_READ_START)) {
+  for (const slug of Object.keys(PULSE_READ_SLUGS)) {
+    const reads = randomPulseReads();
     await pool.query(
       "INSERT IGNORE INTO pulse_reads (slug, read_count) VALUES (?, ?)",
       [slug, reads],
+    );
+    await pool.query(
+      "UPDATE pulse_reads SET read_count = ? WHERE slug = ? AND read_count < ?",
+      [reads, slug, PULSE_READ_FLOOR],
     );
   }
 }
@@ -173,6 +185,7 @@ async function ensureWaitlistReferrals(pool) {
     await ensureColumn(pool, table, "latitude", "DECIMAL(9,6) NULL");
     await ensureColumn(pool, table, "longitude", "DECIMAL(9,6) NULL");
   }
+  await ensureColumn(pool, "job_applications", "level", "VARCHAR(120) NULL");
 
   const [missing] = await pool.query(
     "SELECT id FROM waitlist_signups WHERE referral_code IS NULL",

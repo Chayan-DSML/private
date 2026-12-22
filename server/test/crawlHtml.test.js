@@ -26,7 +26,7 @@ const template = `<!DOCTYPE html>
 </body>
 </html>`;
 
-const routes = ["/", "/faqs", "/pulsebhook", "/pulsebhook/pramahar-editorial", "/pulsebhook/android-live", "/seedbhook", "/milesbhook", "/udaanbhook"];
+const routes = ["/", "/about", "/partner", "/faqs", "/pulsebhook", "/pulsebhook/pramahar-editorial", "/pulsebhook/android-live", "/seedbhook", "/milesbhook", "/udaanbhook", "/crewbhook", "/crewbhook/careers", "/crewbhook/roles/ai-video-ads-intern", "/crewbhook/roles/doomscrolling-social-media-intelligence", "/crewbhook/roles/professional-doomscroller-contract"];
 
 test("each public route has one h1, its own canonical, and at least 250 words", () => {
   const titles = new Set();
@@ -51,6 +51,27 @@ test("each public route has one h1, its own canonical, and at least 250 words", 
   assert.equal(crawlPageForPath("/faqs/").path, "/faqs");
   assert.equal(crawlPageForPath("/robots.txt"), null);
   assert.equal(applyCrawlTemplate(template, "/robots.txt"), template);
+});
+
+test("closed or unknown crew roles are not published as open job pages", () => {
+  for (const route of [
+    "/crewbhook/roles/ios-app-developer",
+    "/crewbhook/roles/%",
+    "/crewbhook/roles/not-a-role",
+    "/crewbhook/roles/constructor",
+    "/crewbhook/roles/__proto__",
+    '/crewbhook/roles/%22%3E%3Cscript%3Ealert(1)%3C/script%3E',
+  ]) {
+    const page = crawlPageForPath(route);
+    assert.equal(page.title, "Role not found | crewBhook", route);
+    assert.equal(page.path, "/crewbhook/careers", route);
+    const html = applyCrawlTemplate(template, route);
+    assert.match(html, /<h1>Role not found<\/h1>/);
+    assert.match(html, /href="https:\/\/www\.tourbhook\.com\/crewbhook\/careers"/);
+    assert.equal(html.includes("publishes the description"), false, route);
+    assert.equal(html.includes("<script>alert(1)</script>"), false, route);
+    assert.ok(crawlWordCount(html) >= 250, `${route} has ${crawlWordCount(html)} words`);
+  }
 });
 
 test("llms.txt is markdown with an h1, a summary, and absolute links", () => {

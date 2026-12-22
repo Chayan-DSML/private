@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS job_applications (
   id CHAR(36) NOT NULL PRIMARY KEY,
   role_id VARCHAR(80) NOT NULL,
   role_title VARCHAR(200) NOT NULL,
+  level VARCHAR(120) NULL,
   full_name VARCHAR(200) NOT NULL,
   email VARCHAR(320) NOT NULL,
   phone VARCHAR(40) NULL,
