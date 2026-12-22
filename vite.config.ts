@@ -34,6 +34,10 @@ function legalPagePaths() {
         } else if (pathname === "/delete-account" || pathname === "/delete-account/") {
           req.url = `/delete-account/index.html${suffix}`;
         } else if (
+          pathname === "/about" ||
+          pathname === "/about/" ||
+          pathname === "/partner" ||
+          pathname === "/partner/" ||
           pathname === "/faqs" ||
           pathname === "/faqs/" ||
           pathname === "/pulsebhook" ||

@@ -769,6 +769,7 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
 ];
 
 const PATH_PAGES: Partial<Record<Page, string>> = {
+  about: "/about",
   faqs: "/faqs",
   pulse: "/pulsebhook",
   seed: "/seedbhook",
@@ -776,6 +777,7 @@ const PATH_PAGES: Partial<Record<Page, string>> = {
   udaan: "/udaanbhook",
   crewbhook: "/crewbhook",
   careers: "/crewbhook/careers",
+  partner: "/partner",
 };
 
 const QUERY_PAGES: Page[] = [
@@ -841,7 +843,11 @@ function cleanCrewUrl() {
   const params = new URLSearchParams(window.location.search);
   const page = params.get("page");
   const hash = window.location.hash;
-  if (page === "crewbhook") {
+  if (page === "about") {
+    window.history.replaceState({}, "", `/about${hash}`);
+  } else if (page === "partner") {
+    window.history.replaceState({}, "", `/partner${hash}`);
+  } else if (page === "crewbhook") {
     window.history.replaceState({}, "", `/crewbhook${hash}`);
   } else if (page === "careers") {
     window.history.replaceState({}, "", `/crewbhook/careers${hash}`);
@@ -1178,6 +1184,8 @@ function pageDescription(page: Page, article?: PulseArticle) {
     return "A Jaipur trip planned around a ₹5,000 budget became the starting point for TourBhook.";
   }
   const descriptions: Partial<Record<Page, string>> = {
+    about: "How TourBhook started at Pramahar Technologies, and what the team believes about travel planning.",
+    partner: "Partner with TourBhook as a Relationship Manager and apply on this page.",
     faqs: "How TourBhook differs from booking sites, inbox organizers, and do-it-yourself map planners.",
     pulse: "Official notes from TourBhook: news, launches, and stories.",
     seed: "The TourBhook seed: a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal.",
@@ -1454,6 +1462,8 @@ export default function App() {
   useEffect(() => {
     const pulseArticle = PULSE_ARTICLES.find((article) => article.slug === pulseSlug);
     const titles: Partial<Record<Page, string>> = {
+      about: "About us | TourBhook by PRAMAHAR",
+      partner: "Partner with us | TourBhook by PRAMAHAR",
       faqs: "FAQs | TourBhook by PRAMAHAR",
       pulse: pulseArticle
         ? `${pulseArticle.title} | pulseBhook`

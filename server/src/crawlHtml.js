@@ -17,6 +17,41 @@ const PAGES = [
     `,
   },
   {
+    path: "/about",
+    title: "About us | TourBhook by PRAMAHAR",
+    description:
+      "How TourBhook started at Pramahar Technologies, and what the team believes about travel planning.",
+    body: `
+      <h1>We got lost so you don't have to</h1>
+      <p>TourBhook started from a personal frustration: too many tabs, too many apps, and a holiday that felt like a project plan. The About page tells that story and introduces Pramahar Technologies, the company that builds TourBhook.</p>
+      <h2>The problem the team lived</h2>
+      <p>The page says planning a trip should not be a full-time job. The founders describe themselves as engineers and product designers at Pramahar Technologies who loved to travel. Every trip meant the same routine: hours on Google, WhatsApp groups full of links no one could agree on, screenshots scattered across different apps, and a crowded browser that failed when it was needed most.</p>
+      <p>They built TourBhook because they could not find the tool they wanted. The promise on this page is one app, one itinerary, and planning help that follows how a person actually travels. The page also lists four short points: one app, AI-powered planning, use on the ground, and a product built in India for travelers more widely.</p>
+      <h2>Pramahar Technologies</h2>
+      <p>Pramahar Technologies is the product studio that builds TourBhook. The About page describes a small, remote-first team distributed across India, with the belief that technology should make lived experiences better. TourBhook is described as the company’s first consumer product, built in public with its community. The page lists the company as founded in 2026, with headquarters in India, a remote-first team, and a focus on consumer travel tech.</p>
+      <h2>What the team believes</h2>
+      <p>Three beliefs are published here. Authenticity over algorithm means the product aims to surface places people actually love. Efficiency with soul means faster planning should still leave room for the trip itself. Trust through transparency means the company says it will explain where data comes from, what the planning help is doing, and why a recommendation was made.</p>
+      <p>The About page sits beside the other TourBhook pages. The home page describes the travel planner. FAQs explain how TourBhook differs from booking sites and map planners. pulseBhook carries official notes. crewBhook is the careers page. Partner with us is the Relationship Manager application page. The privacy policy describes the data the website and app collect.</p>
+    `,
+  },
+  {
+    path: "/partner",
+    title: "Partner with us | TourBhook by PRAMAHAR",
+    description: "Partner with TourBhook as a Relationship Manager and apply on this page.",
+    body: `
+      <h1>Turn your passion for travel into a stable career</h1>
+      <p>The Partner page invites people to join TourBhook as a Relationship Manager. It describes a guaranteed monthly base allowance, recurring subscription commissions, and a dedicated Partner App for managing clients. Hiring is described as open for the upcoming travel season. The application form is on this same page.</p>
+      <h2>What the partner role offers</h2>
+      <p>The page lists three advantages. A guaranteed base allowance is described as a monthly amount for maintaining an active traveler portfolio. Recurring commissions are described as a revenue share for up to 12 months, credited when a referred customer pays a subscription. The Partner App is described as the place to track client itineraries, monitor transit status, and resolve issues.</p>
+      <p>An earning calculator on the page lets a visitor choose how many active premium subscribers they could manage, from 5 to 50. The estimate shows a fixed monthly base plus a variable commission. The page says commission can grow for up to 12 months per subscriber.</p>
+      <h2>What a Relationship Manager does</h2>
+      <p>The duties listed on the page are end-to-end navigation for assigned travelers, custom itineraries built with TourBhook, and live ground support when a hotel booking, bus, or check-in goes wrong. The page describes the Relationship Manager as the travel custodian for those users, including restaurant reservations, sightseeing tips, and help with flight or train delays.</p>
+      <h2>How to apply</h2>
+      <p>The form asks for full name, phone or WhatsApp number, years of experience in travel, and current location. Experience choices on the form are 2 years, 3 to 5 years, and 5 or more years. After the form is sent, the page says the team will review the profile and reach out. Location access is required to submit, as with the other public forms on this site.</p>
+      <p>The privacy policy covers partner application data. Company notes stay on pulseBhook. Careers for internships and other crew roles stay on crewBhook. The About page describes Pramahar Technologies, the company behind TourBhook.</p>
+    `,
+  },
+  {
     path: "/faqs",
     title: "FAQs | TourBhook by PRAMAHAR",
     description:
