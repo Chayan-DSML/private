@@ -121,6 +121,7 @@ type Job = {
     weeklyDeliverables?: string[];
     evaluation: string;
   }[];
+  levelComparison?: { parameter: string; values: [string, string, string] }[];
 };
 
 const JOBS: Job[] = [
@@ -952,6 +953,18 @@ Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intellige
           "Predictive accuracy, strategic relevance, quality of intelligence, business impact and measurable contribution to marketing decisions.",
       },
     ],
+    levelComparison: [
+      { parameter: "Monthly stipend", values: ["Upto INR 5000/-", "Upto INR 8000/-", "Upto INR 10,000/-"] },
+      { parameter: "Non-cash Benefits", values: ["Yes - Included, Optional", "Yes - Included, Optional", "Yes - Included, Optional"] },
+      { parameter: "Trend discovery", values: ["Yes", "Yes", "Yes"] },
+      { parameter: "Competitor monitoring", values: ["Basic", "Detailed", "Strategic"] },
+      { parameter: "Consumer psychology", values: ["", "Intermediate", "Advanced"] },
+      { parameter: "Trend forecasting", values: ["Basic", "Intermediate", "Advanced"] },
+      { parameter: "Campaign recommendations", values: ["Basic", "Actionable", "Data-backed"] },
+      { parameter: "Business Intelligence", values: ["", "Intermediate", "Advanced"] },
+      { parameter: "Management Presentations", values: ["", "", "Yes"] },
+      { parameter: "Primary Function", values: ["Discovery", "Analysis", "Strategy"] },
+    ],
   },
   {
     id: "professional-doomscroller-contract",
@@ -1567,6 +1580,7 @@ export default function App() {
   const [contactPending, setContactPending] = useState(false);
   const [applicationError, setApplicationError] = useState("");
   const [applicationPending, setApplicationPending] = useState(false);
+  const [levelTab, setLevelTab] = useState("level-1");
   const activeJobIdRef = useRef(initialLocation.role);
   const [partnerError, setPartnerError] = useState("");
   const [partnerPending, setPartnerPending] = useState(false);
@@ -1662,6 +1676,7 @@ export default function App() {
   const showJob = (id: string) => {
     activeJobIdRef.current = id;
     setActiveJobId(id);
+    setLevelTab("level-1");
     resetApplicationState();
   };
 
@@ -3900,49 +3915,117 @@ export default function App() {
                       </section>
 
                       {job.levels?.length ? (
-                        <section className="space-y-8">
+                        <section className="space-y-6">
                           <h2 className="text-2xl font-bold text-slate-900">Levels</h2>
-                          {job.levels.map((level) => (
-                            <div key={level.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                              <h3 className="text-xl font-bold text-slate-900">{level.title}</h3>
-                              <p className="mt-2 text-sm text-slate-500">
-                                {level.stipend} · {level.experience} · {level.openings}
-                              </p>
-                              <p className="mt-4 leading-relaxed text-slate-600">{level.about}</p>
-                              <h4 className="mt-5 mb-2 font-semibold text-slate-900">Key responsibilities</h4>
-                              <ul className="space-y-2">
-                                {level.responsibilities.map((item) => (
-                                  <li key={item} className="text-slate-600">{item}</li>
-                                ))}
-                              </ul>
-                              <h4 className="mt-5 mb-2 font-semibold text-slate-900">Eligibility</h4>
-                              <ul className="space-y-2">
-                                {level.eligibility.map((item) => (
-                                  <li key={item} className="text-slate-600">{item}</li>
-                                ))}
-                              </ul>
-                              <h4 className="mt-5 mb-2 font-semibold text-slate-900">Daily deliverables</h4>
-                              <ul className="space-y-2">
-                                {level.dailyDeliverables.map((item) => (
-                                  <li key={item} className="text-slate-600">{item}</li>
-                                ))}
-                              </ul>
-                              {level.weeklyDeliverables?.length ? (
-                                <>
-                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Weekly deliverables</h4>
+                          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Internship levels">
+                            {job.levels.map((level, index) => {
+                              const selected = levelTab === level.id;
+                              return (
+                                <button
+                                  key={level.id}
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={selected}
+                                  onClick={() => setLevelTab(level.id)}
+                                  className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                                    selected
+                                      ? "bg-teal-600 text-white"
+                                      : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                                  }`}
+                                >
+                                  Level {index + 1}
+                                </button>
+                              );
+                            })}
+                            {job.levelComparison?.length ? (
+                              <button
+                                type="button"
+                                role="tab"
+                                aria-selected={levelTab === "compare"}
+                                onClick={() => setLevelTab("compare")}
+                                className={`rounded-full px-4 py-2 text-sm font-semibold ${
+                                  levelTab === "compare"
+                                    ? "bg-teal-600 text-white"
+                                    : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                                }`}
+                              >
+                                Compare all 3 levels
+                              </button>
+                            ) : null}
+                          </div>
+                          {levelTab === "compare" && job.levelComparison?.length ? (
+                            <div className="overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
+                              <table className="min-w-full text-left text-sm">
+                                <caption className="px-5 py-4 text-left text-lg font-bold text-slate-900">
+                                  Role comparison
+                                </caption>
+                                <thead className="bg-slate-50 text-slate-700">
+                                  <tr>
+                                    <th className="px-5 py-3 font-semibold">Parameter</th>
+                                    <th className="px-5 py-3 font-semibold">Level 1</th>
+                                    <th className="px-5 py-3 font-semibold">Level 2</th>
+                                    <th className="px-5 py-3 font-semibold">Level 3</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {job.levelComparison.map((row) => (
+                                    <tr key={row.parameter} className="border-t border-slate-100">
+                                      <th className="px-5 py-3 font-semibold text-slate-900">{row.parameter}</th>
+                                      {row.values.map((value, index) => (
+                                        <td key={`${row.parameter}-${index}`} className="px-5 py-3 text-slate-600">
+                                          {value}
+                                        </td>
+                                      ))}
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          ) : (
+                            job.levels
+                              .filter((level) => level.id === levelTab)
+                              .map((level) => (
+                                <div key={level.id} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                                  <h3 className="text-xl font-bold text-slate-900">{level.title}</h3>
+                                  <p className="mt-2 text-sm text-slate-500">
+                                    {level.stipend} · {level.experience} · {level.openings}
+                                  </p>
+                                  <p className="mt-4 leading-relaxed text-slate-600">{level.about}</p>
+                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Key responsibilities</h4>
                                   <ul className="space-y-2">
-                                    {level.weeklyDeliverables.map((item) => (
+                                    {level.responsibilities.map((item) => (
                                       <li key={item} className="text-slate-600">{item}</li>
                                     ))}
                                   </ul>
-                                </>
-                              ) : null}
-                              <p className="mt-5 text-sm text-slate-600">
-                                <strong className="text-slate-900">Performance evaluation: </strong>
-                                {level.evaluation}
-                              </p>
-                            </div>
-                          ))}
+                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Eligibility</h4>
+                                  <ul className="space-y-2">
+                                    {level.eligibility.map((item) => (
+                                      <li key={item} className="text-slate-600">{item}</li>
+                                    ))}
+                                  </ul>
+                                  <h4 className="mt-5 mb-2 font-semibold text-slate-900">Daily deliverables</h4>
+                                  <ul className="space-y-2">
+                                    {level.dailyDeliverables.map((item) => (
+                                      <li key={item} className="text-slate-600">{item}</li>
+                                    ))}
+                                  </ul>
+                                  {level.weeklyDeliverables?.length ? (
+                                    <>
+                                      <h4 className="mt-5 mb-2 font-semibold text-slate-900">Weekly deliverables</h4>
+                                      <ul className="space-y-2">
+                                        {level.weeklyDeliverables.map((item) => (
+                                          <li key={item} className="text-slate-600">{item}</li>
+                                        ))}
+                                      </ul>
+                                    </>
+                                  ) : null}
+                                  <p className="mt-5 text-sm text-slate-600">
+                                    <strong className="text-slate-900">Performance evaluation: </strong>
+                                    {level.evaluation}
+                                  </p>
+                                </div>
+                              ))
+                          )}
                         </section>
                       ) : null}
 
