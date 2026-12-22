@@ -791,7 +791,7 @@ Asset Generation is Masterful AI Prompting. You must be a prompt whisperer. You 
     tagColor: "teal",
     badge: "Internship",
     openings: "3 openings",
-    pay: "Monthly stipend by level",
+    pay: "Monthly stipend",
     applyColor: "teal",
     about: `What if scrolling through social media could actually become your job?
 
@@ -815,8 +815,8 @@ Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intellige
     benefits: [
       {
         icon: "💰",
-        title: "Monthly stipend by level",
-        desc: "Level 1: up to ₹5,000. Level 2: up to ₹8,000. Level 3: up to ₹10,000.",
+        title: "Monthly stipend",
+        desc: "A monthly stipend is included.",
       },
       {
         icon: "🎁",
@@ -828,7 +828,7 @@ Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intellige
       {
         id: "level-1",
         title: "Level 1 - Doomscroller Intern",
-        stipend: "Up to ₹5,000 per month",
+        stipend: "Monthly stipend",
         experience: "Freshers welcome",
         openings: "1 opening",
         about:
@@ -861,7 +861,7 @@ Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intellige
       {
         id: "level-2",
         title: "Level 2 - Social Media Intelligence Intern",
-        stipend: "Up to ₹8,000 per month",
+        stipend: "Monthly stipend",
         experience: "Demonstrable social media research skills preferred",
         openings: "1 opening",
         about:
@@ -905,7 +905,7 @@ Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intellige
       {
         id: "level-3",
         title: "Level 3 - Advanced Social Media Intelligence Intern",
-        stipend: "Up to ₹10,000 per month",
+        stipend: "Monthly stipend",
         experience: "Demonstrable advanced research and analytical capabilities",
         openings: "1 opening",
         about:
@@ -954,7 +954,7 @@ Level 1 is Doomscroller Intern, for discovery. Level 2 is Social Media Intellige
       },
     ],
     levelComparison: [
-      { parameter: "Monthly stipend", values: ["Upto INR 5000/-", "Upto INR 8000/-", "Upto INR 10,000/-"] },
+      { parameter: "Monthly stipend", values: ["Yes", "Yes", "Yes"] },
       { parameter: "Non-cash Benefits", values: ["Yes - Included, Optional", "Yes - Included, Optional", "Yes - Included, Optional"] },
       { parameter: "Trend discovery", values: ["Yes", "Yes", "Yes"] },
       { parameter: "Competitor monitoring", values: ["Basic", "Detailed", "Strategic"] },
