@@ -33,6 +33,8 @@ function legalPagePaths() {
           req.url = `/disclaimer/index.html${suffix}`;
         } else if (pathname === "/delete-account" || pathname === "/delete-account/") {
           req.url = `/delete-account/index.html${suffix}`;
+        } else if (pathname === "/investor" || pathname === "/investor/") {
+          req.url = `/investor/index.html${suffix}`;
         } else if (
           pathname === "/about" ||
           pathname === "/about/" ||

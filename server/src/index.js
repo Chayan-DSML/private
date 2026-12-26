@@ -1001,6 +1001,10 @@ export function createApp(pool, uploadDir) {
     ["/delete-account", "/delete-account/"],
     sendLegalPage("delete-account/index.html"),
   );
+  app.get(
+    ["/investor", "/investor/"],
+    sendLegalPage("investor/index.html"),
+  );
   const publicDir = path.resolve(serverRoot, "../public");
   const llmsPath = () => {
     const built = path.join(distDir, "llms.txt");
