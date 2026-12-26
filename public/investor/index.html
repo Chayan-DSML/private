@@ -176,13 +176,21 @@ $('#insight').style.opacity=showInsight?smooth((scenePos-6.00)/.22)*(1-smooth((s
 $('#insight').style.transform=showInsight?'translate(-50%,-50%) scale(1)':'translate(-50%,-50%) scale(.96)';
 }
 requestAnimationFrame(render);
-$('#play').onclick=()=>{if(playing){playing=false;$('#play').textContent='Resume film'}else{auto=progress>=.99?0:progress;playing=true;$('#play').textContent='Pause film'}};
+function pauseFilm(){if(!playing)return;playing=false;$('#play').textContent='Resume film'}
+$('#play').onclick=()=>{if(playing){pauseFilm()}else{auto=progress>=.99?0:progress;playing=true;$('#play').textContent='Pause film'}};
 const FILM_CHAPTERS=15, STAGE_START=6.85/12;
+let queuedChapter=null;
 function filmChapterIndex(ratio){if(ratio<STAGE_START)return Math.min(6,Math.floor(ratio*12));const local=(ratio-STAGE_START)/Math.max(1e-6,1-STAGE_START);return 7+Math.min(7,Math.floor(local*8))}
 function filmChapterStart(n){if(n<=0)return 0;if(n<7)return n/12;if(n>=FILM_CHAPTERS)return 1;return STAGE_START+((n-7)/8)*(1-STAGE_START)}
-$('#next').onclick=()=>{playing=false;$('#play').textContent='Play film';const total=Math.max(1,document.documentElement.scrollHeight-H);const cur=filmChapterIndex(clamp(scrollY/total));const next=Math.min(FILM_CHAPTERS-1,cur+1);const start=filmChapterStart(next), end=next>=FILM_CHAPTERS-1?1:filmChapterStart(next+1);scrollTo({top:Math.min(1,start+(end-start)*0.74)*total,behavior:'smooth'})};
+function filmChapterView(n){const start=filmChapterStart(n), end=n>=FILM_CHAPTERS-1?1:filmChapterStart(n+1);return start+(end-start)*0.74}
+$('#next').onclick=()=>{pauseFilm();$('#play').textContent='Play film';const total=Math.max(1,document.documentElement.scrollHeight-H);const live=filmChapterIndex(clamp(scrollY/total));const cur=queuedChapter==null?live:queuedChapter;if(cur>=FILM_CHAPTERS-1){queuedChapter=FILM_CHAPTERS-1;scrollTo({top:Math.max(scrollY,total),behavior:'smooth'});return}const next=cur+1;queuedChapter=next;scrollTo({top:Math.min(1,filmChapterView(next))*total,behavior:'smooth'})};
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
-addEventListener('wheel',()=>{if(playing){playing=false;$('#play').textContent='Resume film'}},{passive:true});
+function filmChrome(e){return !!(e.target&&e.target.closest&&e.target.closest('button,a,input,textarea'))}
+addEventListener('wheel',()=>{queuedChapter=null;pauseFilm()},{passive:true});
+addEventListener('touchstart',e=>{if(filmChrome(e))return;pauseFilm()},{passive:true});
+addEventListener('touchmove',e=>{if(filmChrome(e))return;queuedChapter=null;pauseFilm()},{passive:true});
+addEventListener('keydown',e=>{const space=e.key===' '||e.key==='Spacebar';if(space&&filmChrome(e))return;if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)||space){queuedChapter=null;pauseFilm()}});
+addEventListener('scroll',()=>{if(queuedChapter==null)return;const total=Math.max(1,document.documentElement.scrollHeight-H);const ratio=clamp(scrollY/total);if((filmChapterIndex(ratio)===queuedChapter&&ratio+0.02>=filmChapterView(queuedChapter))||(queuedChapter>=FILM_CHAPTERS-1&&scrollY>=total-2))queuedChapter=null},{passive:true});
 updateScene(0);
 </script>
 <script>

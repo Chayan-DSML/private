@@ -93,6 +93,10 @@ test("the investor film publishes a crawl summary and fifteen chapters", () => {
   assert.match(html, /#crawl-summary\{[^}]*clip:\s*rect\(0,\s*0,\s*0,\s*0\)/);
   assert.equal(html.includes("<main id=\"crawl-summary\">"), false);
   assert.match(html, /filmChapterIndex/);
+  assert.match(html, /queuedChapter/);
+  assert.match(html, /touchstart/);
+  assert.match(html, /touchmove/);
+  assert.match(html, /ArrowDown/);
   assert.match(html, /CHAPTER \$\{String\(i\+1\)\.padStart\(2,'0'\)\} \/ 15/);
   const summary = html.match(/id="crawl-summary">([\s\S]*?)<\/div>/)[1];
   const words = summary.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean);
