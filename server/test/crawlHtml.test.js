@@ -85,6 +85,34 @@ test("llms.txt is markdown with an h1, a summary, and absolute links", () => {
   assert.match(text, /^## Optional$/m);
 });
 
+test("the investor film publishes a crawl summary and fifteen chapters", () => {
+  const html = fs.readFileSync(path.join(root, "public/investor/index.html"), "utf8");
+  assert.match(html, /<title>TourBhook investor film \| Scalability and flywheel<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.tourbhook\.com\/investor">/);
+  assert.match(html, /id="crawl-summary"/);
+  assert.match(html, /#crawl-summary\{[^}]*clip:\s*rect\(0,\s*0,\s*0,\s*0\)/);
+  assert.equal(html.includes("<main id=\"crawl-summary\">"), false);
+  assert.match(html, /filmChapterIndex/);
+  assert.match(html, /queuedChapter/);
+  assert.match(html, /touchstart/);
+  assert.match(html, /touchmove/);
+  assert.match(html, /pointerdown/);
+  assert.match(html, /filmScrollbar/);
+  assert.match(html, /clientWidth\+\.5/);
+  assert.equal(html.includes("clientWidth-16"), false);
+  assert.match(html, /prefers-reduced-motion/);
+  assert.match(html, /filmScrollExpected/);
+  assert.match(html, /ArrowDown/);
+  assert.match(html, /CHAPTER \$\{String\(i\+1\)\.padStart\(2,'0'\)\} \/ 15/);
+  const summary = html.match(/id="crawl-summary">([\s\S]*?)<\/div>/)[1];
+  const words = summary.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean);
+  assert.ok(words.length >= 250, `investor crawl summary has ${words.length} words`);
+  const sitemap = fs.readFileSync(path.join(root, "public/sitemap.xml"), "utf8");
+  assert.match(sitemap, /https:\/\/www\.tourbhook\.com\/investor/);
+  const llms = fs.readFileSync(path.join(root, "public/llms.txt"), "utf8");
+  assert.match(llms, /https:\/\/www\.tourbhook\.com\/investor/);
+});
+
 test("the homepage source hides the crawl summary without hiding the app", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(html, /<main id="crawl-summary">/);

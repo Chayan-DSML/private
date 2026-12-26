@@ -2,7 +2,7 @@
 
 > TourBhook is an AI travel planner from Pramahar Technologies. It builds route-aware itineraries for a day in a new city, after the trip is booked.
 
-The website publishes the product, a FAQ, company stories, a public seed, referral coins, the udaanBhook creator challenge, the privacy policy, the terms of use, the cookie policy, the disclaimer, and account deletion steps. Subscriptions are sold in the mobile app. Seed contributions are paid on the website.
+The website publishes the product, a FAQ, company stories, a public seed, referral coins, the udaanBhook creator challenge, an investor film, the privacy policy, the terms of use, the cookie policy, the disclaimer, and account deletion steps. Subscriptions are sold in the mobile app. Seed contributions are paid on the website.
 
 ## Pages
 
@@ -16,6 +16,7 @@ The website publishes the product, a FAQ, company stories, a public seed, referr
 - [udaanBhook](https://www.tourbhook.com/udaanbhook): TourBhook’s 21-day creator challenge. Creators share a referral code and compete for a tier reward.
 - [crewBhook](https://www.tourbhook.com/crewbhook): Careers at Pramahar Technologies, including how the team hires.
 - [Open roles](https://www.tourbhook.com/crewbhook/careers): Current crewBhook openings and application pages.
+- [Investor film](https://www.tourbhook.com/investor): A cinematic film of the Jaipur budget trip, TourBhook’s budget-first product, India-first scalability, and the product flywheel.
 - [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location, seedBhook, crewBhook, partner applications and the CEO’s office
 - [Terms and conditions](https://www.tourbhook.com/terms): Terms of use for the app and the website, including plans, refunds and account deletion
 - [Cookie policy](https://www.tourbhook.com/cookie-policy): Strictly necessary cookies on tourbhook.com, the app, and the PRAMAHAR website
