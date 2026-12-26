@@ -188,6 +188,9 @@ function filmChapterView(n){const start=filmChapterStart(n), end=n>=FILM_CHAPTER
 $('#next').onclick=()=>{pauseFilm();$('#play').textContent='Play film';const total=Math.max(1,document.documentElement.scrollHeight-H);const live=filmChapterIndex(clamp(scrollY/total));const cur=queuedChapter==null?live:queuedChapter;if(cur>=FILM_CHAPTERS-1){queuedChapter=FILM_CHAPTERS-1;scrollTo({top:Math.max(scrollY,total),behavior:'smooth'});return}const next=cur+1;queuedChapter=next;scrollTo({top:Math.min(1,filmChapterView(next))*total,behavior:'smooth'})};
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 function filmChrome(e){return !!(e.target&&e.target.closest&&e.target.closest('button,a,input,textarea'))}
+function filmNextControl(e){return !!(e.target&&e.target.closest&&e.target.closest('#next'))}
+function interruptFilm(e){if(filmNextControl(e))return;queuedChapter=null;if(!filmChrome(e))pauseFilm()}
+addEventListener('pointerdown',interruptFilm,{passive:true});
 addEventListener('wheel',()=>{queuedChapter=null;pauseFilm()},{passive:true});
 addEventListener('touchstart',e=>{if(filmChrome(e))return;pauseFilm()},{passive:true});
 addEventListener('touchmove',e=>{if(filmChrome(e))return;queuedChapter=null;pauseFilm()},{passive:true});
