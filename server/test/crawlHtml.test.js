@@ -97,6 +97,8 @@ test("the investor film publishes a crawl summary and fifteen chapters", () => {
   assert.match(html, /touchstart/);
   assert.match(html, /touchmove/);
   assert.match(html, /pointerdown/);
+  assert.match(html, /prefers-reduced-motion/);
+  assert.match(html, /filmScrollExpected/);
   assert.match(html, /ArrowDown/);
   assert.match(html, /CHAPTER \$\{String\(i\+1\)\.padStart\(2,'0'\)\} \/ 15/);
   const summary = html.match(/id="crawl-summary">([\s\S]*?)<\/div>/)[1];

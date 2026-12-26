@@ -181,9 +181,9 @@ requestAnimationFrame(render);
 function pauseFilm(){if(!playing)return;playing=false;$('#play').textContent='Resume film'}
 $('#play').onclick=()=>{if(playing){pauseFilm()}else{cancelFilmScroll();queuedChapter=null;const raw=clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-H));auto=raw>=.99?0:raw;playing=true;$('#play').textContent='Pause film'}};
 const FILM_CHAPTERS=15, STAGE_START=6.85/12;
-let queuedChapter=null, queuedScrollY=0, filmScrollAnim=0, filmScrollGen=0;
-function cancelFilmScroll(){filmScrollGen++;if(filmScrollAnim){cancelAnimationFrame(filmScrollAnim);filmScrollAnim=0}}
-function animateFilmScroll(target){cancelFilmScroll();const gen=filmScrollGen, start=scrollY, delta=target-start, t0=performance.now(), dur=Math.min(700,Math.max(280,Math.abs(delta)*0.35));const step=now=>{if(gen!==filmScrollGen)return;const u=Math.max(0,Math.min(1,(now-t0)/dur)), eased=1-Math.pow(1-u,3);scrollTo(0,start+delta*eased);if(u<1)filmScrollAnim=requestAnimationFrame(step);else filmScrollAnim=0};filmScrollAnim=requestAnimationFrame(step)}
+let queuedChapter=null, queuedScrollY=0, filmScrollAnim=0, filmScrollGen=0, filmScrollExpected=null;
+function cancelFilmScroll(){filmScrollGen++;filmScrollExpected=null;if(filmScrollAnim){cancelAnimationFrame(filmScrollAnim);filmScrollAnim=0}}
+function animateFilmScroll(target){cancelFilmScroll();if(matchMedia('(prefers-reduced-motion: reduce)').matches){scrollTo(0,target);return}const gen=filmScrollGen, start=scrollY, delta=target-start, t0=performance.now(), dur=Math.min(700,Math.max(280,Math.abs(delta)*0.35));const step=now=>{if(gen!==filmScrollGen)return;const u=Math.max(0,Math.min(1,(now-t0)/dur)), eased=1-Math.pow(1-u,3);filmScrollExpected=start+delta*eased;scrollTo(0,filmScrollExpected);if(u<1)filmScrollAnim=requestAnimationFrame(step);else{filmScrollAnim=0;filmScrollExpected=null}};filmScrollAnim=requestAnimationFrame(step)}
 function filmChapterIndex(ratio){if(ratio<STAGE_START)return Math.min(6,Math.floor(ratio*12));const local=(ratio-STAGE_START)/Math.max(1e-6,1-STAGE_START);return 7+Math.min(7,Math.floor(local*8))}
 function filmChapterStart(n){if(n<=0)return 0;if(n<7)return n/12;if(n>=FILM_CHAPTERS)return 1;return STAGE_START+((n-7)/8)*(1-STAGE_START)}
 function filmChapterView(n){const start=filmChapterStart(n), end=n>=FILM_CHAPTERS-1?1:filmChapterStart(n+1);return start+(end-start)*0.74}
@@ -191,14 +191,13 @@ $('#next').onclick=()=>{pauseFilm();$('#play').textContent='Play film';const tot
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 function filmChrome(e){return !!(e.target&&e.target.closest&&e.target.closest('button,a,input,textarea'))}
 function filmNextControl(e){return !!(e.target&&e.target.closest&&e.target.closest('#next'))}
-function filmScrollbar(e){return typeof e.clientX==='number'&&e.clientX>=document.documentElement.clientWidth-16}
-function interruptFilm(e){if(filmNextControl(e))return;if(filmScrollbar(e)){cancelFilmScroll();queuedChapter=null}if(!filmChrome(e))pauseFilm()}
+function interruptFilm(e){if(filmNextControl(e))return;if(!filmChrome(e))pauseFilm()}
 addEventListener('pointerdown',interruptFilm,{passive:true});
 addEventListener('wheel',()=>{cancelFilmScroll();queuedChapter=null;pauseFilm()},{passive:true});
 addEventListener('touchstart',e=>{if(filmChrome(e))return;pauseFilm()},{passive:true});
 addEventListener('touchmove',e=>{if(filmChrome(e))return;cancelFilmScroll();queuedChapter=null;pauseFilm()},{passive:true});
 addEventListener('keydown',e=>{const space=e.key===' '||e.key==='Spacebar';if(space&&filmChrome(e))return;if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)||space){cancelFilmScroll();queuedChapter=null;pauseFilm()}});
-addEventListener('scroll',()=>{if(queuedChapter==null)return;if(scrollY+2<queuedScrollY){cancelFilmScroll();queuedChapter=null;return}queuedScrollY=Math.max(queuedScrollY,scrollY);const total=Math.max(1,document.documentElement.scrollHeight-H);const ratio=clamp(scrollY/total);const live=filmChapterIndex(ratio);if(live>queuedChapter||(live===queuedChapter&&ratio+0.02>=filmChapterView(queuedChapter))||(queuedChapter>=FILM_CHAPTERS-1&&scrollY>=total-2))queuedChapter=null},{passive:true});
+addEventListener('scroll',()=>{if(filmScrollAnim&&filmScrollExpected!=null&&Math.abs(scrollY-filmScrollExpected)>4){cancelFilmScroll();queuedChapter=null;return}if(queuedChapter==null)return;if(scrollY+2<queuedScrollY){cancelFilmScroll();queuedChapter=null;return}queuedScrollY=Math.max(queuedScrollY,scrollY);const total=Math.max(1,document.documentElement.scrollHeight-H);const ratio=clamp(scrollY/total);const live=filmChapterIndex(ratio);if(live>queuedChapter||(live===queuedChapter&&ratio+0.02>=filmChapterView(queuedChapter))||(queuedChapter>=FILM_CHAPTERS-1&&scrollY>=total-2))queuedChapter=null},{passive:true});
 updateScene(0);
 </script>
 <script>
