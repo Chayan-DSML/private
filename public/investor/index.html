@@ -99,7 +99,8 @@ function drawCountryMap(a,R,cx,cy,alpha){
       ctx.stroke();
     }
   }
-  // labels for visible hemisphere
+  // labels for visible hemisphere; phones keep the outlines so the headline stays readable
+  if(W>=800){
   ctx.font='7px Arial';
   ctx.fillStyle='rgba(224,255,255,0.82)';
   for(const c of countryLabels){
@@ -107,6 +108,7 @@ function drawCountryMap(a,R,cx,cy,alpha){
     if(q[2]>0.08){
       ctx.fillText(c[0],q[0]+2,q[1]-1);
     }
+  }
   }
   ctx.restore();
 }
@@ -129,7 +131,7 @@ function updateScene(i){if(i===active||i<0||i>=scenes.length)return;active=i;$('
 function render(t){requestAnimationFrame(render);const dt=Math.min(50,t-last||16);last=t;if(playing){auto+=dt/135000;if(auto>=1){auto=1;playing=false;$('#play').textContent='Replay film'}scrollTo(0,auto*(document.documentElement.scrollHeight-H))}
 const raw=clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-H));progress=matchMedia('(prefers-reduced-motion: reduce)').matches?raw:mix(progress,raw,.12);$('#progress').style.width=(raw*100)+'%';
 const scenePos=progress*scenes.length, scene=Math.min(scenes.length-1,Math.floor(scenePos)), f=scenePos-scene; updateScene(scene);
-ctx.fillStyle='#020709';ctx.fillRect(0,0,W,H); let cx=W*(W<800?.56:.74), cy=H*.42, R=Math.min(W*.28,H*.34), a=-1.05+Math.sin(t*.00016)*.28+scenePos*.11;
+ctx.fillStyle='#020709';ctx.fillRect(0,0,W,H); let cx=W*(W<800?.5:.74), cy=H*(W<800?.60:.42), R=Math.min(W*(W<800?.34:.28),H*(W<800?.20:.34)), a=-1.05+Math.sin(t*.00016)*.28+scenePos*.11;
 for(let [x,y,z] of stars){ctx.fillStyle=`rgba(170,240,255,${.12+z*.45})`;ctx.fillRect((x*W+t*.004*z)%W,y*H,1+z,1+z)}
 // Opening globe + logo film for first 3 scenes
 const openPhase=Math.min(scenePos,3); const form=smooth(openPhase/.85), morph=smooth((openPhase-1.72)/.65), reveal=smooth((openPhase-.65)/.7);
@@ -140,7 +142,7 @@ for(let lon=-180;lon<180;lon+=15){let arr=[];for(let lat=-90;lat<=90;lat+=3)arr.
 drawCountryMap(a,R,cx,cy,Math.max(0.18,globeVisible*0.95));
 let origin=geo(cities[0][1],cities[0][2]);
 for(let j=1;j<cities.length;j++){let dest=geo(cities[j][1],cities[j][2]),arr=[];for(let k=0;k<=Math.floor(80*reveal);k++){let u=k/80,v=origin.map((x,i)=>mix(x,dest[i],u)),len=Math.hypot(...v),lift=1+.24*Math.sin(Math.PI*u);arr.push(project(v.map(x=>x/len*lift),a,R,cx,cy))}line(arr,'#44eaf3',1.5);let dot=arr[Math.floor((t*.018+j*9)%Math.max(1,arr.length))];if(dot&&dot[2]>0)glow(dot[0],dot[1],9,'#aaffff')}
-for(let [name,lat,lon] of cities){let q=project(geo(lat,lon),a,R,cx,cy);if(q[2]>0){glow(q[0],q[1],12,'#5afaff');ctx.fillStyle='#d8ffff';ctx.font='9px Arial';ctx.fillText(name,q[0]+7,q[1]-6)}}
+for(let [name,lat,lon] of cities){let q=project(geo(lat,lon),a,R,cx,cy);if(q[2]>0){glow(q[0],q[1],12,'#5afaff');if(W>=800){ctx.fillStyle='#d8ffff';ctx.font='9px Arial';ctx.fillText(name,q[0]+7,q[1]-6)}}}
 ctx.globalAlpha=globeVisible;let logoR=Math.min(W*.22,H*.25);for(let i=0;i<N;i++){let v=particles[i],q=project(v,a,R,cx,cy),target=targets[i],x=mix(mix(cx+v[3]*W*.65,q[0],form),cx+target[0]*logoR,morph),y=mix(mix(cy+v[4]*H*.65,q[1],form),cy-target[1]*logoR,morph);let alpha=mix(.25+Math.max(0,q[2])*.65,.95,morph);ctx.fillStyle=target[2]&&morph>.5?`rgba(255,255,255,${alpha*globeVisible})`:`rgba(31,218,234,${alpha*globeVisible})`;let size=mix(.8+Math.max(0,q[2])*1.1,2.2,morph);ctx.fillRect(x,y,size,size)}}
 // Founder story visuals after scene 3
 const jaipurPhase=Math.max(0,scenePos-3);
