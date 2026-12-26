@@ -97,6 +97,9 @@ test("the investor film publishes a crawl summary and fifteen chapters", () => {
   assert.match(html, /touchstart/);
   assert.match(html, /touchmove/);
   assert.match(html, /pointerdown/);
+  assert.match(html, /filmScrollbar/);
+  assert.match(html, /clientWidth\+\.5/);
+  assert.equal(html.includes("clientWidth-16"), false);
   assert.match(html, /prefers-reduced-motion/);
   assert.match(html, /filmScrollExpected/);
   assert.match(html, /ArrowDown/);

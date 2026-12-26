@@ -191,7 +191,8 @@ $('#next').onclick=()=>{pauseFilm();$('#play').textContent='Play film';const tot
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 function filmChrome(e){return !!(e.target&&e.target.closest&&e.target.closest('button,a,input,textarea'))}
 function filmNextControl(e){return !!(e.target&&e.target.closest&&e.target.closest('#next'))}
-function interruptFilm(e){if(filmNextControl(e))return;if(!filmChrome(e))pauseFilm()}
+function filmScrollbar(e){const t=e.target;if(t===document.documentElement||t===document.body||t===document.scrollingElement)return true;const root=document.documentElement,gutter=innerWidth-root.clientWidth;return gutter>0&&typeof e.clientX==='number'&&e.clientX>=root.clientWidth+.5}
+function interruptFilm(e){if(filmNextControl(e))return;if(filmScrollbar(e)){cancelFilmScroll();queuedChapter=null}if(!filmChrome(e))pauseFilm()}
 addEventListener('pointerdown',interruptFilm,{passive:true});
 addEventListener('wheel',()=>{cancelFilmScroll();queuedChapter=null;pauseFilm()},{passive:true});
 addEventListener('touchstart',e=>{if(filmChrome(e))return;pauseFilm()},{passive:true});
