@@ -84,8 +84,36 @@ export async function migrate(pool) {
     "VARCHAR(64) NULL",
   );
   await ensureSeedPayments(pool);
+  await ensureWebsiteSubscriptions(pool);
   await ensurePulseReads(pool);
   await ensureFeatureVotes(pool);
+}
+
+async function ensureWebsiteSubscriptions(pool) {
+  await ensureColumn(
+    pool,
+    "website_subscriptions",
+    "temporary_password_seal",
+    "VARCHAR(255) NULL",
+  );
+  const [columns] = await pool.query(
+    "SHOW COLUMNS FROM website_subscriptions LIKE 'paid_email'",
+  );
+  if (columns.length === 0) {
+    await pool.query(
+      `ALTER TABLE website_subscriptions
+       ADD COLUMN paid_email VARCHAR(320)
+       GENERATED ALWAYS AS (CASE WHEN status = 'paid' THEN email ELSE NULL END) STORED`,
+    );
+  }
+  const [indexes] = await pool.query(
+    "SHOW INDEX FROM website_subscriptions WHERE Key_name = 'subscription_paid_email'",
+  );
+  if (indexes.length === 0) {
+    await pool.query(
+      "ALTER TABLE website_subscriptions ADD UNIQUE KEY subscription_paid_email (paid_email)",
+    );
+  }
 }
 
 const PULSE_READ_FLOOR = 150001;

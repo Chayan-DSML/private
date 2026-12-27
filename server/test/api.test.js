@@ -424,6 +424,134 @@ test("subscription offer uses the India book price plus GST and the platform fee
   assert.equal(lifetime.baseMinor, 699900);
 });
 
+function withRazorpayKeys(run) {
+  const previousId = process.env.RAZORPAY_KEY_ID;
+  const previousSecret = process.env.RAZORPAY_KEY_SECRET;
+  process.env.RAZORPAY_KEY_ID = "rzp_test_key";
+  process.env.RAZORPAY_KEY_SECRET = "test-secret";
+  return Promise.resolve()
+    .then(run)
+    .finally(() => {
+      if (previousId === undefined) delete process.env.RAZORPAY_KEY_ID;
+      else process.env.RAZORPAY_KEY_ID = previousId;
+      if (previousSecret === undefined) delete process.env.RAZORPAY_KEY_SECRET;
+      else process.env.RAZORPAY_KEY_SECRET = previousSecret;
+    });
+}
+
+function paymentSignature(orderId, paymentId) {
+  return crypto.createHmac("sha256", "test-secret").update(`${orderId}|${paymentId}`).digest("hex");
+}
+
+async function insertPendingSubscription(id, email, orderId) {
+  await started.pool.query(
+    `INSERT INTO website_subscriptions
+      (id, name, email, phone, dial_code, country, plan, currency,
+       base_minor, gst_minor, platform_minor, total_minor,
+       razorpay_order_id, status, latitude, longitude)
+     VALUES (?, 'Test User', ?, '9876543210', '+91', 'IN', 'annual', 'INR',
+       119900, 21582, 120, 141602, ?, 'pending', 12.970000, 77.590000)`,
+    [id, email, orderId],
+  );
+}
+
+async function verifySubscription(id, orderId, paymentId) {
+  const response = await fetch(`${base}/api/subscription-payments/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      subscriptionId: id,
+      razorpayOrderId: orderId,
+      razorpayPaymentId: paymentId,
+      razorpaySignature: paymentSignature(orderId, paymentId),
+    }),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+test("a formatted subscription phone reaches the location check", async () => {
+  const response = await fetch(`${base}/api/subscription-orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Test User",
+      email: "phone-format@example.com",
+      phone: "(98765) 43210",
+      dialCode: "+91",
+      plan: "annual",
+      country: "IN",
+    }),
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "Location access is required");
+});
+
+test("overlapping confirmations return the stored temporary password", async () => {
+  await withRazorpayKeys(async () => {
+    const id = crypto.randomUUID();
+    const orderId = `order_${id.slice(0, 8)}`;
+    const paymentId = `pay_${id.slice(0, 8)}`;
+    await insertPendingSubscription(id, `overlap-${id.slice(0, 8)}@example.com`, orderId);
+    const [first, second] = await Promise.all([
+      verifySubscription(id, orderId, paymentId),
+      verifySubscription(id, orderId, paymentId),
+    ]);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.ok(first.body.temporaryPassword);
+    assert.equal(first.body.temporaryPassword, second.body.temporaryPassword);
+    const again = await verifySubscription(id, orderId, paymentId);
+    assert.equal(again.body.temporaryPassword, first.body.temporaryPassword);
+    await started.pool.query("DELETE FROM website_subscriptions WHERE id = ?", [id]);
+  });
+});
+
+test("changing the password stops a later confirmation from returning it", async () => {
+  await withRazorpayKeys(async () => {
+    const id = crypto.randomUUID();
+    const email = `changed-${id.slice(0, 8)}@example.com`;
+    const orderId = `order_${id.slice(0, 8)}`;
+    const paymentId = `pay_${id.slice(0, 8)}`;
+    await insertPendingSubscription(id, email, orderId);
+    const confirmed = await verifySubscription(id, orderId, paymentId);
+    assert.equal(confirmed.status, 200);
+    const changed = await fetch(`${base}/api/subscription-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        currentPassword: confirmed.body.temporaryPassword,
+        newPassword: "new-password-1",
+      }),
+    });
+    assert.equal(changed.status, 200);
+    const again = await verifySubscription(id, orderId, paymentId);
+    assert.equal(again.status, 200);
+    assert.equal(again.body.temporaryPassword, undefined);
+    await started.pool.query("DELETE FROM website_subscriptions WHERE id = ?", [id]);
+  });
+});
+
+test("the same email cannot finish two paid subscriptions", async () => {
+  await withRazorpayKeys(async () => {
+    const email = `twice-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    const firstId = crypto.randomUUID();
+    const secondId = crypto.randomUUID();
+    await insertPendingSubscription(firstId, email, `order_${firstId.slice(0, 8)}`);
+    await insertPendingSubscription(secondId, email, `order_${secondId.slice(0, 8)}`);
+    const first = await verifySubscription(firstId, `order_${firstId.slice(0, 8)}`, `pay_${firstId.slice(0, 8)}`);
+    const second = await verifySubscription(secondId, `order_${secondId.slice(0, 8)}`, `pay_${secondId.slice(0, 8)}`);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 409);
+    const [rows] = await started.pool.query(
+      "SELECT status FROM website_subscriptions WHERE email = ? ORDER BY status",
+      [email],
+    );
+    assert.deepEqual(rows.map((row) => row.status).sort(), ["duplicate", "paid"]);
+    await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
+  });
+});
+
 test("invalid public payloads are rejected", async () => {
   const response = await fetch(`${base}/api/waitlist`, {
     method: "POST",

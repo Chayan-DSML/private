@@ -18,6 +18,30 @@ export function passwordMatches(password, hash) {
   return bcrypt.compare(password, hash);
 }
 
+function sealKey() {
+  return crypto.createHash("sha256").update(String(process.env.JWT_SECRET || "")).digest();
+}
+
+export function sealPassword(password) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", sealKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(String(password), "utf8"), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString("base64");
+}
+
+export function openPassword(sealed) {
+  if (!sealed) return null;
+  try {
+    const raw = Buffer.from(String(sealed), "base64");
+    if (raw.length < 29) return null;
+    const decipher = crypto.createDecipheriv("aes-256-gcm", sealKey(), raw.subarray(0, 12));
+    decipher.setAuthTag(raw.subarray(12, 28));
+    return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
 export function clientIp(req) {
   const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
   const raw = forwarded || req.ip || "";

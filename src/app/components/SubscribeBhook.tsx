@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { createCheckoutSession } from "../../../shared/checkoutSession.js";
 import { postJson } from "../api";
 
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.tourbhookmobile";
@@ -73,13 +74,23 @@ export function SubscribeBhook() {
 
   useEffect(() => {
     let ignore = false;
+    setOffer(null);
     fetch(`/api/subscription-offer?country=${encodeURIComponent(country)}`)
-      .then((response) => response.json())
+      .then(async (response) => {
+        const data = await response.json().catch(() => null);
+        if (!response.ok || data?.country !== country || !Array.isArray(data?.plans)) {
+          throw new Error("Could not load subscription prices.");
+        }
+        return data as Offer;
+      })
       .then((data) => {
         if (!ignore) setOffer(data);
       })
       .catch(() => {
-        if (!ignore) setFeedback("Could not load subscription prices.");
+        if (!ignore) {
+          setOffer(null);
+          setFeedback("Could not load subscription prices.");
+        }
       });
     return () => {
       ignore = true;
@@ -89,9 +100,13 @@ export function SubscribeBhook() {
   useEffect(() => {
     let ignore = false;
     fetch("/api/subscription-offer")
-      .then((response) => response.json())
+      .then(async (response) => {
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.country) return null;
+        return data;
+      })
       .then((data) => {
-        if (ignore || !data?.country || countryPicked.current) return;
+        if (ignore || !data || countryPicked.current) return;
         setCountry(data.country);
         const match = (data.dialCodes as [string, string][] | undefined)?.find(([code]) => code === data.detectedCountry || code === data.country);
         if (match) setDialCode(match[1]);
@@ -102,9 +117,10 @@ export function SubscribeBhook() {
     };
   }, []);
 
+  const offerMatches = Boolean(offer && offer.country === country);
   const selected = useMemo(
-    () => offer?.plans.find((item) => item.plan === plan) || null,
-    [offer, plan],
+    () => (offerMatches ? offer?.plans.find((item) => item.plan === plan) || null : null),
+    [offer, offerMatches, plan],
   );
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -114,14 +130,18 @@ export function SubscribeBhook() {
     setFeedback("");
     setPending(true);
     try {
+      if (!offer || offer.country !== country || !selected) {
+        throw new Error("Wait for the prices for the selected country.");
+      }
+      const phone = String(data.get("phone") || "").replace(/\D+/g, "");
       const place = await deviceLocation();
       const order = await postJson("/api/subscription-orders", {
         name: String(data.get("name") || ""),
         email: String(data.get("email") || ""),
-        phone: String(data.get("phone") || "").replace(/\s+/g, ""),
+        phone,
         dialCode,
         plan,
-        country,
+        country: offer.country,
         latitude: place.latitude,
         longitude: place.longitude,
       });
@@ -129,19 +149,29 @@ export function SubscribeBhook() {
       if (!ready || !window.Razorpay) throw new Error("Could not open the payment window");
       setPending(false);
       await new Promise<void>((resolve, reject) => {
+        const session = createCheckoutSession();
+        let settled = false;
+        const finish = (error?: Error) => {
+          if (settled) return;
+          settled = true;
+          if (error) reject(error);
+          else resolve();
+        };
         const checkout = new window.Razorpay({
           key: order.keyId,
           amount: order.amountMinor,
           currency: order.currency,
           name: "TourBhook",
-          description: `${selected?.label || "Voyager"} subscription`,
+          description: `${selected.label} subscription`,
           order_id: order.orderId,
           prefill: {
             name: String(data.get("name") || ""),
             email: String(data.get("email") || ""),
-            contact: `${dialCode}${String(data.get("phone") || "")}`,
+            contact: `${dialCode}${phone}`,
           },
           handler: async (response: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+            const result = session.paymentSucceeded();
+            if (result === "ignored") return;
             try {
               const verified = await postJson("/api/subscription-payments/verify", {
                 subscriptionId: order.subscriptionId,
@@ -149,24 +179,34 @@ export function SubscribeBhook() {
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
               });
-              if (!verified.temporaryPassword) {
-                setFeedback("This payment was already confirmed. Use the password from the first confirmation.");
-                resolve();
-                return;
+              if (verified.temporaryPassword) {
+                setPaid({
+                  email: verified.email,
+                  temporaryPassword: verified.temporaryPassword,
+                  emailed: Boolean(verified.emailed),
+                });
+                setFeedback("");
+              } else {
+                setFeedback("This payment was already confirmed. Sign in with the password you set.");
               }
-              setPaid({
-                email: verified.email,
-                temporaryPassword: verified.temporaryPassword,
-                emailed: Boolean(verified.emailed),
-              });
-              resolve();
+              finish();
             } catch (error) {
-              reject(error);
+              finish(error instanceof Error ? error : new Error("Could not confirm the payment"));
             }
           },
           modal: {
-            ondismiss: () => reject(new Error("Payment was not completed.")),
+            ondismiss: () => {
+              const outcome = session.dismissed();
+              if (outcome === "failed") {
+                finish(new Error("Payment did not go through. You can try again."));
+                return;
+              }
+              if (outcome === "cancelled") finish();
+            },
           },
+        });
+        checkout.on("payment.failed", () => {
+          session.paymentFailed();
         });
         checkout.open();
       });
@@ -237,6 +277,10 @@ export function SubscribeBhook() {
             </button>
           ))}
         </div>
+
+        {!selected ? (
+          <p className="mt-6 text-sm text-slate-500">Updating prices for the selected country.</p>
+        ) : null}
 
         {selected ? (
           <div className="mt-6 max-w-xl rounded-3xl border border-slate-200 p-6">

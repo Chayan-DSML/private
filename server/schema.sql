@@ -142,13 +142,16 @@ CREATE TABLE IF NOT EXISTS website_subscriptions (
   password_hash VARCHAR(255) NULL,
   razorpay_order_id VARCHAR(64) NOT NULL,
   razorpay_payment_id VARCHAR(64) NULL,
+  temporary_password_seal VARCHAR(255) NULL,
   status VARCHAR(16) NOT NULL DEFAULT 'pending',
   latitude DECIMAL(9,6) NOT NULL,
   longitude DECIMAL(9,6) NOT NULL,
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   paid_at TIMESTAMP(3) NULL,
+  paid_email VARCHAR(320) GENERATED ALWAYS AS (CASE WHEN status = 'paid' THEN email ELSE NULL END) STORED,
   KEY subscription_email (email),
-  KEY subscription_order (razorpay_order_id)
+  KEY subscription_order (razorpay_order_id),
+  UNIQUE KEY subscription_paid_email (paid_email)
 );
 
 CREATE TABLE IF NOT EXISTS admin_users (

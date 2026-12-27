@@ -25,7 +25,9 @@ import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptio
 import {
   countryFromRequest,
   hashPassword,
+  openPassword,
   passwordMatches,
+  sealPassword,
   sendSubscriptionMail,
   temporaryPassword,
 } from "./subscriptionAccount.js";
@@ -43,6 +45,19 @@ function requireLocation(body, res) {
     return null;
   }
   return location;
+}
+
+function paidSubscriptionResponse(row, paymentId) {
+  const password = row.razorpay_payment_id === paymentId
+    ? openPassword(row.temporary_password_seal)
+    : null;
+  return {
+    ok: true,
+    alreadyPaid: true,
+    email: row.email,
+    ...(password ? { temporaryPassword: password } : {}),
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.tourbhookmobile",
+  };
 }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APPLICATION_LEVELS = {
@@ -823,14 +838,15 @@ export function createApp(pool, uploadDir) {
     try {
       const name = text(req.body?.name, 200);
       const email = text(req.body?.email, 320)?.toLowerCase();
-      const phone = text(req.body?.phone, 20);
+      const phoneRaw = String(req.body?.phone ?? "").trim();
+      const phone = phoneRaw.replace(/\D+/g, "");
       const dialCode = text(req.body?.dialCode, 8);
       const plan = text(req.body?.plan, 20);
       const country = text(req.body?.country, 8);
       if (!name || !email || !EMAIL.test(email)) {
         return res.status(400).json({ error: "Name and a valid email are required" });
       }
-      if (!phone || !/^[0-9]{6,15}$/.test(phone) || !dialCode || !/^\+[0-9]{1,4}$/.test(dialCode)) {
+      if (!phoneRaw || phoneRaw.length > 40 || !/^[0-9]{6,15}$/.test(phone) || !dialCode || !/^\+[0-9]{1,4}$/.test(dialCode)) {
         return res.status(400).json({ error: "Phone number and country code are required" });
       }
       const quote = quotePlan(country, plan);
@@ -898,7 +914,7 @@ export function createApp(pool, uploadDir) {
       }
       const rows = await query(
         pool,
-        `SELECT id, name, email, plan, razorpay_order_id, status, password_hash
+        `SELECT id, name, email, plan, razorpay_order_id, razorpay_payment_id, status, temporary_password_seal
          FROM website_subscriptions WHERE id = ?`,
         [subscriptionId],
       );
@@ -907,17 +923,45 @@ export function createApp(pool, uploadDir) {
         return res.status(404).json({ error: "Subscription was not found" });
       }
       if (row.status === "paid") {
-        return res.json({ ok: true, alreadyPaid: true, email: row.email });
+        return res.json(paidSubscriptionResponse(row, paymentId));
+      }
+      if (row.status !== "pending") {
+        return res.status(409).json({ error: "This email already has a subscription. Sign in and change the password if needed." });
       }
       const password = temporaryPassword();
       const passwordHash = await hashPassword(password);
-      await query(
-        pool,
-        `UPDATE website_subscriptions
-         SET status = 'paid', razorpay_payment_id = ?, password_hash = ?, paid_at = CURRENT_TIMESTAMP(3)
-         WHERE id = ? AND razorpay_order_id = ? AND status = 'pending'`,
-        [paymentId, passwordHash, subscriptionId, orderId],
-      );
+      let updated;
+      try {
+        updated = await query(
+          pool,
+          `UPDATE website_subscriptions
+           SET status = 'paid', razorpay_payment_id = ?, password_hash = ?, temporary_password_seal = ?, paid_at = CURRENT_TIMESTAMP(3)
+           WHERE id = ? AND razorpay_order_id = ? AND status = 'pending'`,
+          [paymentId, passwordHash, sealPassword(password), subscriptionId, orderId],
+        );
+      } catch (error) {
+        if (error?.code !== "ER_DUP_ENTRY") throw error;
+        await query(
+          pool,
+          `UPDATE website_subscriptions
+           SET status = 'duplicate', razorpay_payment_id = ?
+           WHERE id = ? AND status = 'pending'`,
+          [paymentId, subscriptionId],
+        );
+        return res.status(409).json({ error: "This email already has a subscription. Sign in and change the password if needed." });
+      }
+      if (!updated.affectedRows) {
+        const again = await query(
+          pool,
+          `SELECT email, razorpay_payment_id, status, temporary_password_seal
+           FROM website_subscriptions WHERE id = ?`,
+          [subscriptionId],
+        );
+        if (again[0]?.status === "paid") {
+          return res.json(paidSubscriptionResponse(again[0], paymentId));
+        }
+        return res.status(409).json({ error: "This subscription cannot be confirmed" });
+      }
       const planLabel = quotePlan("IN", row.plan)?.label || row.plan;
       let emailed = false;
       try {
@@ -965,7 +1009,7 @@ export function createApp(pool, uploadDir) {
       }
       await query(
         pool,
-        "UPDATE website_subscriptions SET password_hash = ? WHERE id = ?",
+        "UPDATE website_subscriptions SET password_hash = ?, temporary_password_seal = NULL WHERE id = ?",
         [await hashPassword(newPassword), row.id],
       );
       return res.json({ ok: true });
