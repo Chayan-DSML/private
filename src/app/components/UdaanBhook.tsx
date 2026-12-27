@@ -15,7 +15,7 @@ const ELIGIBILITY = [
 ] as const;
 
 const REWARDS = [
-  { tier: "Nano", target: "2,500", range: "1,750–2,000", reward: "", low: 1750, high: 2000, goal: 2500 },
+  { tier: "Nano", target: "2,500", range: "1,750–2,000", reward: "Zouk's Duffle Bag + Fanny Bag", low: 1750, high: 2000, goal: 2500 },
   { tier: "Micro", target: "5,000", range: "3,713–3,787", reward: "BANGE Travel Backpack", low: 3713, high: 3787, goal: 5000 },
   { tier: "Middle", target: "10,000", range: "7,425–7,575", reward: "MOKOBARA The Transit Backpack 2.0 30L", low: 7425, high: 7575, goal: 10000 },
   { tier: "Upper 1", target: "15,000", range: "11,138–11,362", reward: "MOKOBARA Transit Cabin Pro 15.6 Inch Laptop Trolley Bag 56cm 40L Blue", low: 11138, high: 11362, goal: 15000 },
@@ -460,7 +460,7 @@ export function UdaanBhook() {
                         </div>
                       ) : null}
                     </td>
-                    <td className="px-4 py-4 text-slate-700">{row.reward || "—"}</td>
+                    <td className="px-4 py-4 text-slate-700">{row.reward}</td>
                   </tr>
                 );
               })}
@@ -469,7 +469,7 @@ export function UdaanBhook() {
         </div>
         <ColumnHelp label={rewardsHelp} />
         <p className="mt-4 text-sm font-semibold text-teal-700" aria-live="polite">
-          {chosen.reward ? `${chosen.tier}: ${chosen.reward}. Average Expectations ${chosen.range}.` : `${chosen.tier}: Average Expectations ${chosen.range}.`}
+          {chosen.tier}: {chosen.reward}. Average Expectations {chosen.range}.
         </p>
         <h3 className="mt-12 text-2xl font-bold text-slate-900">TourBhook merchandise</h3>
         <p className="mt-4 max-w-3xl text-slate-600">
