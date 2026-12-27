@@ -412,6 +412,18 @@ test("feature wishlist votes only increase", async () => {
   assert.equal(missing.status, 404);
 });
 
+test("subscription offer uses the India book price plus GST and the platform fee", async () => {
+  const response = await fetch(`${base}/api/subscription-offer?country=IN`);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.country, "IN");
+  const monthly = body.plans.find((plan) => plan.plan === "monthly");
+  assert.equal(monthly.baseMinor, 14900);
+  assert.equal(monthly.totalMinor, 17597);
+  const lifetime = body.plans.find((plan) => plan.plan === "lifetime");
+  assert.equal(lifetime.baseMinor, 699900);
+});
+
 test("invalid public payloads are rejected", async () => {
   const response = await fetch(`${base}/api/waitlist`, {
     method: "POST",

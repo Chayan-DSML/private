@@ -21,6 +21,14 @@ import {
   createRazorpayOrder,
   verifyPaymentSignature,
 } from "./razorpay.js";
+import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptionCatalog.js";
+import {
+  countryFromRequest,
+  hashPassword,
+  passwordMatches,
+  sendSubscriptionMail,
+  temporaryPassword,
+} from "./subscriptionAccount.js";
 
 const serverRoot = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -797,6 +805,175 @@ export function createApp(pool, uploadDir) {
     },
   );
 
+  app.get("/api/subscription-offer", async (req, res, next) => {
+    try {
+      const requested = text(req.query?.country, 8);
+      const detected = requested || (await countryFromRequest(req)) || "IN";
+      res.json({
+        ...offerForCountry(detected),
+        detectedCountry: requested ? null : detected,
+        dialCodes: DIAL_CODES,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/subscription-orders", publicWrite, async (req, res, next) => {
+    try {
+      const name = text(req.body?.name, 200);
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      const phone = text(req.body?.phone, 20);
+      const dialCode = text(req.body?.dialCode, 8);
+      const plan = text(req.body?.plan, 20);
+      const country = text(req.body?.country, 8);
+      if (!name || !email || !EMAIL.test(email)) {
+        return res.status(400).json({ error: "Name and a valid email are required" });
+      }
+      if (!phone || !/^[0-9]{6,15}$/.test(phone) || !dialCode || !/^\+[0-9]{1,4}$/.test(dialCode)) {
+        return res.status(400).json({ error: "Phone number and country code are required" });
+      }
+      const quote = quotePlan(country, plan);
+      if (!quote) {
+        return res.status(400).json({ error: "Choose monthly, annual, or lifetime" });
+      }
+      const location = requireLocation(req.body, res);
+      if (!location) return;
+      const existing = await query(
+        pool,
+        "SELECT id FROM website_subscriptions WHERE email = ? AND status = 'paid' LIMIT 1",
+        [email],
+      );
+      if (existing[0]) {
+        return res.status(409).json({ error: "This email already has a subscription. Sign in and change the password if needed." });
+      }
+      const id = crypto.randomUUID();
+      let order;
+      try {
+        order = await createRazorpayOrder({
+          amountMinor: quote.totalMinor,
+          currency: quote.currency,
+          receipt: id,
+        });
+      } catch (error) {
+        return res.status(error.status || 502).json({ error: error.message });
+      }
+      await query(
+        pool,
+        `INSERT INTO website_subscriptions
+           (id, name, email, phone, dial_code, country, plan, currency,
+            base_minor, gst_minor, platform_minor, total_minor,
+            razorpay_order_id, status, latitude, longitude)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+        [
+          id, name, email, phone, dialCode, quote.country, quote.plan, quote.currency,
+          quote.baseMinor, quote.gstMinor, quote.platformMinor, quote.totalMinor,
+          order.orderId, location.latitude, location.longitude,
+        ],
+      );
+      return res.status(201).json({
+        ok: true,
+        subscriptionId: id,
+        orderId: order.orderId,
+        amountMinor: order.amountPaise,
+        currency: quote.currency,
+        keyId: order.keyId,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post("/api/subscription-payments/verify", publicWrite, async (req, res, next) => {
+    try {
+      const subscriptionId = text(req.body?.subscriptionId, 36);
+      const orderId = text(req.body?.razorpayOrderId, 64);
+      const paymentId = text(req.body?.razorpayPaymentId, 64);
+      const signature = text(req.body?.razorpaySignature, 128);
+      if (!subscriptionId || !orderId || !paymentId || !signature) {
+        return res.status(400).json({ error: "Payment confirmation is incomplete" });
+      }
+      if (!verifyPaymentSignature(orderId, paymentId, signature)) {
+        return res.status(400).json({ error: "Payment could not be verified" });
+      }
+      const rows = await query(
+        pool,
+        `SELECT id, name, email, plan, razorpay_order_id, status, password_hash
+         FROM website_subscriptions WHERE id = ?`,
+        [subscriptionId],
+      );
+      const row = rows[0];
+      if (!row || row.razorpay_order_id !== orderId) {
+        return res.status(404).json({ error: "Subscription was not found" });
+      }
+      if (row.status === "paid") {
+        return res.json({ ok: true, alreadyPaid: true, email: row.email });
+      }
+      const password = temporaryPassword();
+      const passwordHash = await hashPassword(password);
+      await query(
+        pool,
+        `UPDATE website_subscriptions
+         SET status = 'paid', razorpay_payment_id = ?, password_hash = ?, paid_at = CURRENT_TIMESTAMP(3)
+         WHERE id = ? AND razorpay_order_id = ? AND status = 'pending'`,
+        [paymentId, passwordHash, subscriptionId, orderId],
+      );
+      const planLabel = quotePlan("IN", row.plan)?.label || row.plan;
+      let emailed = false;
+      try {
+        emailed = await sendSubscriptionMail({
+          email: row.email,
+          name: row.name,
+          planLabel,
+          password,
+        });
+      } catch (error) {
+        console.error(error);
+      }
+      return res.json({
+        ok: true,
+        email: row.email,
+        temporaryPassword: password,
+        emailed,
+        playStoreUrl: "https://play.google.com/store/apps/details?id=com.tourbhookmobile",
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post("/api/subscription-password", publicWrite, async (req, res, next) => {
+    try {
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      const currentPassword = text(req.body?.currentPassword, 80);
+      const newPassword = text(req.body?.newPassword, 80);
+      if (!email || !EMAIL.test(email) || !currentPassword || !newPassword) {
+        return res.status(400).json({ error: "Email, current password, and new password are required" });
+      }
+      if (newPassword.length < 8) {
+        return res.status(400).json({ error: "Use a new password of at least 8 characters" });
+      }
+      const rows = await query(
+        pool,
+        `SELECT id, password_hash FROM website_subscriptions
+         WHERE email = ? AND status = 'paid' ORDER BY paid_at DESC LIMIT 1`,
+        [email],
+      );
+      const row = rows[0];
+      if (!row?.password_hash || !(await passwordMatches(currentPassword, row.password_hash))) {
+        return res.status(401).json({ error: "Email or current password is incorrect" });
+      }
+      await query(
+        pool,
+        "UPDATE website_subscriptions SET password_hash = ? WHERE id = ?",
+        [await hashPassword(newPassword), row.id],
+      );
+      return res.json({ ok: true });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   app.post("/api/admin/login", adminLogin, async (req, res, next) => {
     try {
       const session = await loginAdmin(pool, req.body?.email, req.body?.password);
@@ -1032,7 +1209,7 @@ export function createApp(pool, uploadDir) {
     res.type("text/plain; charset=utf-8");
     return res.sendFile(file);
   });
-  app.get(["/about", "/about/", "/partner", "/partner/", "/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/", "/crewbhook", "/crewbhook/", "/crewbhook/careers", "/crewbhook/careers/"], sendAppHtml);
+  app.get(["/about", "/about/", "/partner", "/partner/", "/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/", "/subscribebhook", "/subscribebhook/", "/crewbhook", "/crewbhook/", "/crewbhook/careers", "/crewbhook/careers/"], sendAppHtml);
   app.get("/crewbhook/roles/:role", sendAppHtml);
 
   if (fs.existsSync(path.join(distDir, "index.html"))) {

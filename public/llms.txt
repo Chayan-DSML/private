@@ -2,7 +2,7 @@
 
 > TourBhook is an AI travel planner from Pramahar Technologies. It builds route-aware itineraries for a day in a new city, after the trip is booked.
 
-The website publishes the product, a FAQ, company stories, a public seed, referral coins, the udaanBhook creator challenge, the privacy policy, the terms of use, the cookie policy, the disclaimer, and account deletion steps. Subscriptions are sold in the mobile app. Seed contributions are paid on the website.
+The website publishes the product, a FAQ, company stories, a public seed, referral coins, the udaanBhook creator challenge, subscribeBhook for Voyager subscriptions, the privacy policy, the terms of use, the cookie policy, the disclaimer, and account deletion steps. Seed contributions and website subscriptions are paid on the website.
 
 ## Pages
 
@@ -14,6 +14,7 @@ The website publishes the product, a FAQ, company stories, a public seed, referr
 - [seedBhook](https://www.tourbhook.com/seedbhook): A non-refundable seed contribution toward the 1 crore rupee goal
 - [milesBhook](https://www.tourbhook.com/milesbhook): Referral coins for subscriptions bought in the mobile app
 - [udaanBhook](https://www.tourbhook.com/udaanbhook): TourBhook’s 21-day creator challenge. Creators share a referral code and compete for a tier reward.
+- [subscribeBhook](https://www.tourbhook.com/subscribebhook): Pay for a Voyager monthly, annual, or lifetime subscription. Prices follow the visitor’s country.
 - [crewBhook](https://www.tourbhook.com/crewbhook): Careers at Pramahar Technologies, including how the team hires.
 - [Open roles](https://www.tourbhook.com/crewbhook/careers): Current crewBhook openings and application pages.
 - [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location, seedBhook, crewBhook, partner applications and the CEO’s office

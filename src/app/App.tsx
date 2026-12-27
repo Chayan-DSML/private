@@ -40,6 +40,7 @@ import { postForm, postJson } from "./api";
 import { SeedGrowth } from "./components/SeedGrowth";
 import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
 import { UdaanBhook } from "./components/UdaanBhook";
+import { SubscribeBhook } from "./components/SubscribeBhook";
 type Page =
   | "home"
   | "about"
@@ -54,7 +55,8 @@ type Page =
   | "pulse"
   | "seed"
   | "miles"
-  | "udaan";
+  | "udaan"
+  | "subscribe";
 
 const OFFICE_MAILTO = "mailto:info@tourbhook.com";
 
@@ -1092,6 +1094,7 @@ const PATH_PAGES: Partial<Record<Page, string>> = {
   seed: "/seedbhook",
   miles: "/milesbhook",
   udaan: "/udaanbhook",
+  subscribe: "/subscribebhook",
   crewbhook: "/crewbhook",
   careers: "/crewbhook/careers",
   partner: "/partner",
@@ -1508,6 +1511,7 @@ function pageDescription(page: Page, article?: PulseArticle) {
     seed: "The TourBhook seed: a non-refundable contribution from 100 rupees to 10,00,000 rupees toward a 1 crore rupee goal.",
     miles: "Referral coins for TourBhook: 10 coins for a monthly app subscription and 100 coins for a yearly one.",
     udaan: "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
+    subscribe: "Pay for a TourBhook Voyager subscription. Prices follow the country you are viewing from.",
     crewbhook: "crewBhook is the careers page for Pramahar Technologies, the team behind TourBhook.",
     careers: "Open roles at Pramahar Technologies, including crewBhook internships.",
     "job-detail": "Read an open role at Pramahar Technologies and apply on crewBhook.",
@@ -1790,6 +1794,7 @@ export default function App() {
       seed: "seedBhook | TourBhook by PRAMAHAR",
       miles: "milesBhook | TourBhook by PRAMAHAR",
       udaan: "udaanBhook | TourBhook by PRAMAHAR",
+      subscribe: "subscribeBhook | TourBhook by PRAMAHAR",
       crewbhook: "crewBhook | TourBhook by PRAMAHAR",
       careers: "Open roles | crewBhook",
       "job-detail": "Open role | crewBhook",
@@ -2114,27 +2119,27 @@ export default function App() {
       <>
       {/* Navigation */}
       <nav className="sticky top-0 z-40 w-full border-b border-slate-100/50 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-12">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-8">
           <button
             onClick={() => navigateTo("home")}
-            className="group flex items-center gap-3 transition-opacity hover:opacity-90"
+            className="group flex shrink-0 items-center gap-3 transition-opacity hover:opacity-90"
           >
             <img
               src={dark ? logoDark : logoLight}
               alt="TourBhook"
-              className="h-12 w-auto"
+              className="h-12 w-auto shrink-0"
             />
-            <div className="flex flex-col">
-              <span className="text-2xl font-bold tracking-tight text-slate-900 text-left">
+            <div className="flex shrink-0 flex-col">
+              <span className="whitespace-nowrap text-2xl font-bold tracking-tight text-slate-900 text-left">
                 Tour<span className="bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent">Bhook</span>
               </span>
-              <span className="text-[10px] text-slate-500 -mt-1">
+              <span className="whitespace-nowrap text-[10px] text-slate-500 -mt-1">
                 A Pramahar Technologies Product
               </span>
             </div>
           </button>
 
-          <div className="hidden items-center gap-x-5 text-sm font-medium text-slate-500 lg:flex">
+          <div className="hidden items-center gap-x-3 whitespace-nowrap text-sm font-medium text-slate-500 xl:flex">
             <button
               onClick={() => navigateTo("about")}
               className={`transition-colors hover:text-slate-900 ${currentPage === "about" ? "font-semibold text-slate-900" : ""}`}
@@ -2166,6 +2171,12 @@ export default function App() {
               udaanBhook
             </button>
             <button
+              onClick={() => navigateTo("subscribe")}
+              className={`transition-colors hover:text-slate-900 ${currentPage === "subscribe" ? "font-semibold text-slate-900" : ""}`}
+            >
+              subscribeBhook
+            </button>
+            <button
               onClick={() => navigateTo("crewbhook")}
               className={`transition-colors hover:text-slate-900 ${currentPage === "crewbhook" || currentPage === "careers" || currentPage === "job-detail" ? "font-semibold text-slate-900" : ""}`}
             >
@@ -2195,7 +2206,7 @@ export default function App() {
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-slate-900 lg:hidden"
+            className="text-slate-900 xl:hidden"
           >
             <Menu className="h-6 w-6" />
           </button>
@@ -2203,7 +2214,7 @@ export default function App() {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="border-t border-slate-100 bg-white px-4 py-6 shadow-lg lg:hidden">
+          <div className="border-t border-slate-100 bg-white px-4 py-6 shadow-lg xl:hidden">
             <div className="flex flex-col space-y-4">
               <button
                 onClick={() => navigateTo("about")}
@@ -2234,6 +2245,12 @@ export default function App() {
                 className={`text-left font-medium ${currentPage === "udaan" ? "text-teal-600" : "text-slate-600"}`}
               >
                 udaanBhook
+              </button>
+              <button
+                onClick={() => navigateTo("subscribe")}
+                className={`text-left font-medium ${currentPage === "subscribe" ? "text-teal-600" : "text-slate-600"}`}
+              >
+                subscribeBhook
               </button>
               <button
                 onClick={() => navigateTo("home", "services")}
@@ -5587,7 +5604,9 @@ export default function App() {
 
         {currentPage === "udaan" && <UdaanBhook />}
 
-        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan"].includes(currentPage) && (
+        {currentPage === "subscribe" && <SubscribeBhook />}
+
+        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan","subscribe"].includes(currentPage) && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center animate-in fade-in duration-500">
             <div className="mb-6 text-7xl">🗺️</div>
             <h1 className="mb-3 text-4xl font-bold text-slate-900">Page not found</h1>
@@ -5646,13 +5665,14 @@ export default function App() {
               <h4 className="mb-4 font-bold text-slate-900">
                 Company
               </h4>
-              <ul className="grid grid-flow-col grid-rows-5 gap-x-8 gap-y-2 text-left text-sm text-slate-500">
+              <ul className="grid grid-flow-col grid-rows-6 gap-x-8 gap-y-2 text-left text-sm text-slate-500">
                 {(
                   [
                     ["pulse", "pulseBhook"],
                     ["seed", "seedBhook"],
                     ["miles", "milesBhook"],
                     ["udaan", "udaanBhook"],
+                    ["subscribe", "subscribeBhook"],
                     ["crewbhook", "crewBhook"],
                     ["about", "About Us"],
                     ["partner", "Partner with Us"],

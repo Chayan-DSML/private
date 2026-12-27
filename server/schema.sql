@@ -126,6 +126,31 @@ CREATE TABLE IF NOT EXISTS creator_registration_fees (
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 
+CREATE TABLE IF NOT EXISTS website_subscriptions (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  name VARCHAR(200) NOT NULL,
+  email VARCHAR(320) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  dial_code VARCHAR(8) NOT NULL,
+  country VARCHAR(8) NOT NULL,
+  plan VARCHAR(20) NOT NULL,
+  currency CHAR(3) NOT NULL,
+  base_minor INT NOT NULL,
+  gst_minor INT NOT NULL,
+  platform_minor INT NOT NULL,
+  total_minor INT NOT NULL,
+  password_hash VARCHAR(255) NULL,
+  razorpay_order_id VARCHAR(64) NOT NULL,
+  razorpay_payment_id VARCHAR(64) NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'pending',
+  latitude DECIMAL(9,6) NOT NULL,
+  longitude DECIMAL(9,6) NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  paid_at TIMESTAMP(3) NULL,
+  KEY subscription_email (email),
+  KEY subscription_order (razorpay_order_id)
+);
+
 CREATE TABLE IF NOT EXISTS admin_users (
   id CHAR(36) NOT NULL PRIMARY KEY,
   email VARCHAR(320) NOT NULL,

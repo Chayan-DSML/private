@@ -48,6 +48,8 @@ function legalPagePaths() {
           pathname === "/milesbhook/" ||
           pathname === "/udaanbhook" ||
           pathname === "/udaanbhook/" ||
+          pathname === "/subscribebhook" ||
+          pathname === "/subscribebhook/" ||
           pathname === "/crewbhook" ||
           pathname === "/crewbhook/" ||
           pathname === "/crewbhook/careers" ||

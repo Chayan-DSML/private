@@ -22,7 +22,7 @@ export function verifyPaymentSignature(orderId, paymentId, signature) {
   return crypto.timingSafeEqual(left, right);
 }
 
-export async function createRazorpayOrder({ amountInr, receipt }) {
+export async function createRazorpayOrder({ amountInr, amountMinor, currency = "INR", receipt }) {
   const keys = razorpayKeys();
   if (!keys) {
     const error = new Error("Payments are not ready yet");
@@ -37,8 +37,8 @@ export async function createRazorpayOrder({ amountInr, receipt }) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      amount: amountInr * 100,
-      currency: "INR",
+      amount: amountMinor ?? amountInr * 100,
+      currency,
       receipt,
     }),
   });
