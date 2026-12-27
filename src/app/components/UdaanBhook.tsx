@@ -4,6 +4,7 @@ import { CONTENT_LANGUAGES } from "../../../shared/contentLanguages.js";
 import { postForm, postJson } from "../api";
 
 const ELIGIBILITY = [
+  ["Nano", "99–999"],
   ["Micro", "1,000–9,999"],
   ["Middle", "10,000–99,999"],
   ["Upper 1", "1,00,000–1,99,999"],
@@ -14,6 +15,7 @@ const ELIGIBILITY = [
 ] as const;
 
 const REWARDS = [
+  { tier: "Nano", target: "2,500", range: "1,750–2,000", reward: "", low: 1750, high: 2000, goal: 2500 },
   { tier: "Micro", target: "5,000", range: "3,713–3,787", reward: "BANGE Travel Backpack", low: 3713, high: 3787, goal: 5000 },
   { tier: "Middle", target: "10,000", range: "7,425–7,575", reward: "MOKOBARA The Transit Backpack 2.0 30L", low: 7425, high: 7575, goal: 10000 },
   { tier: "Upper 1", target: "15,000", range: "11,138–11,362", reward: "MOKOBARA Transit Cabin Pro 15.6 Inch Laptop Trolley Bag 56cm 40L Blue", low: 11138, high: 11362, goal: 15000 },
@@ -105,6 +107,52 @@ const FAQS: { q: string; a: string[] }[] = [
     a: [],
   },
 ];
+
+const COLUMN_HELP = {
+  "Creator tier": "The challenge category for a creator, based on the Instagram follower count on the profile page.",
+  "Instagram followers": "The follower count shown on the creator’s Instagram profile page. This count decides the creator tier.",
+  "Verified purchasers target": "The published verified-purchaser goal for that tier. A verified purchaser is a new user who completes a purchase on TourBhook using the creator’s unique referral code.",
+  "Average Expectations": "The expected range of verified purchasers for that tier. A creator qualifies for the tier reward when the count reaches the lower end of this range or higher.",
+  Reward: "The prize for creators in that tier who meet the qualification minimum.",
+} as const;
+
+function ColumnHead({
+  label,
+  open,
+  onToggle,
+}: {
+  label: keyof typeof COLUMN_HELP;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {label}
+      <button
+        type="button"
+        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-white/70 text-[10px] font-bold leading-none text-white"
+        aria-label={`What ${label} means`}
+        aria-expanded={open}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggle();
+        }}
+      >
+        i
+      </button>
+    </span>
+  );
+}
+
+function ColumnHelp({ label }: { label: keyof typeof COLUMN_HELP | null }) {
+  if (!label) return null;
+  return (
+    <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600" role="status">
+      <span className="font-semibold text-slate-900">{label}. </span>
+      {COLUMN_HELP[label]}
+    </p>
+  );
+}
 
 const fieldClass = "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal text-slate-900 outline-none placeholder:text-slate-400 focus:border-teal-500";
 const selectClass = "h-12 w-full min-w-0 appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm font-normal text-slate-900 outline-none focus:border-teal-500";
@@ -199,6 +247,8 @@ function deviceLocation() {
 export function UdaanBhook() {
   const [tier, setTier] = useState(0);
   const [reward, setReward] = useState(0);
+  const [eligibilityHelp, setEligibilityHelp] = useState<"Creator tier" | "Instagram followers" | null>(null);
+  const [rewardsHelp, setRewardsHelp] = useState<"Creator tier" | "Verified purchasers target" | "Average Expectations" | "Reward" | null>(null);
   const [openFaq, setOpenFaq] = useState(-1);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -316,11 +366,11 @@ export function UdaanBhook() {
       <section className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="text-3xl font-bold text-slate-900">Creator tier eligibility</h2>
         <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-200">
-          <table className="w-full min-w-[520px] text-left text-sm">
+          <table className="w-full text-left text-sm">
             <thead className="bg-slate-900 text-white">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">Creator tier</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Instagram followers</th>
+                <th scope="col" className="px-4 py-3 font-semibold"><ColumnHead label="Creator tier" open={eligibilityHelp === "Creator tier"} onToggle={() => setEligibilityHelp((value) => value === "Creator tier" ? null : "Creator tier")} /></th>
+                <th scope="col" className="px-4 py-3 font-semibold"><ColumnHead label="Instagram followers" open={eligibilityHelp === "Instagram followers"} onToggle={() => setEligibilityHelp((value) => value === "Instagram followers" ? null : "Instagram followers")} /></th>
               </tr>
             </thead>
             <tbody>
@@ -345,6 +395,7 @@ export function UdaanBhook() {
             </tbody>
           </table>
         </div>
+        <ColumnHelp label={eligibilityHelp} />
         <p className="mt-4 text-sm font-semibold text-teal-700" aria-live="polite">
           {ELIGIBILITY[tier][0]}: {ELIGIBILITY[tier][1]} Instagram followers
         </p>
@@ -369,16 +420,16 @@ export function UdaanBhook() {
         <h2 className="text-3xl font-bold text-slate-900">Targets & Rewards</h2>
         <div className="mt-4 max-w-3xl space-y-4 text-slate-600">
           <p>During the 21-day challenge, each verified user counts once toward your goal when they complete a purchase on TourBhook using your unique referral code. A download, sign-up, or Instagram follow alone does not count.</p>
-          <p>You qualify for your tier’s reward when your count reaches the lower end of its Average Expectations range or higher. For Micro, the minimum is 3,713 verified purchasers.</p>
+          <p>You qualify for your tier’s reward when your count reaches the lower end of its Average Expectations range or higher. For Nano, the minimum is 1,750 verified purchasers. For Micro, the minimum is 3,713 verified purchasers.</p>
         </div>
         <div className="mt-8 overflow-x-auto rounded-2xl border border-slate-200">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-900 text-white">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">Creator tier</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Verified purchasers target</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Average Expectations</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Reward</th>
+                <th scope="col" className="px-4 py-3 font-semibold"><ColumnHead label="Creator tier" open={rewardsHelp === "Creator tier"} onToggle={() => setRewardsHelp((value) => value === "Creator tier" ? null : "Creator tier")} /></th>
+                <th scope="col" className="px-4 py-3 font-semibold"><ColumnHead label="Verified purchasers target" open={rewardsHelp === "Verified purchasers target"} onToggle={() => setRewardsHelp((value) => value === "Verified purchasers target" ? null : "Verified purchasers target")} /></th>
+                <th scope="col" className="px-4 py-3 font-semibold"><ColumnHead label="Average Expectations" open={rewardsHelp === "Average Expectations"} onToggle={() => setRewardsHelp((value) => value === "Average Expectations" ? null : "Average Expectations")} /></th>
+                <th scope="col" className="px-4 py-3 font-semibold"><ColumnHead label="Reward" open={rewardsHelp === "Reward"} onToggle={() => setRewardsHelp((value) => value === "Reward" ? null : "Reward")} /></th>
               </tr>
             </thead>
             <tbody>
@@ -409,15 +460,16 @@ export function UdaanBhook() {
                         </div>
                       ) : null}
                     </td>
-                    <td className="px-4 py-4 text-slate-700">{row.reward}</td>
+                    <td className="px-4 py-4 text-slate-700">{row.reward || "—"}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+        <ColumnHelp label={rewardsHelp} />
         <p className="mt-4 text-sm font-semibold text-teal-700" aria-live="polite">
-          {chosen.tier}: {chosen.reward}. Average Expectations {chosen.range}.
+          {chosen.reward ? `${chosen.tier}: ${chosen.reward}. Average Expectations ${chosen.range}.` : `${chosen.tier}: Average Expectations ${chosen.range}.`}
         </p>
         <h3 className="mt-12 text-2xl font-bold text-slate-900">TourBhook merchandise</h3>
         <p className="mt-4 max-w-3xl text-slate-600">
