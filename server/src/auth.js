@@ -5,7 +5,7 @@ import { query } from "./db.js";
 
 const TOKEN_TTL = "12h";
 
-function jwtSecret() {
+export function jwtSecret() {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 16) {
     throw new Error("JWT_SECRET must be at least 16 characters");

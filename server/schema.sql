@@ -142,6 +142,7 @@ CREATE TABLE IF NOT EXISTS website_subscriptions (
   password_hash VARCHAR(255) NULL,
   razorpay_order_id VARCHAR(64) NOT NULL,
   razorpay_payment_id VARCHAR(64) NULL,
+  razorpay_refund_id VARCHAR(64) NULL,
   temporary_password_seal VARCHAR(255) NULL,
   status VARCHAR(16) NOT NULL DEFAULT 'pending',
   latitude DECIMAL(9,6) NOT NULL,

@@ -50,3 +50,25 @@ export async function createRazorpayOrder({ amountInr, amountMinor, currency = "
   }
   return { orderId: body.id, amountPaise: body.amount, keyId: keys.keyId };
 }
+
+export async function refundRazorpayPayment(paymentId) {
+  const keys = razorpayKeys();
+  if (!keys || !paymentId) return null;
+  const auth = Buffer.from(`${keys.keyId}:${keys.keySecret}`).toString("base64");
+  const response = await fetch(
+    `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${auth}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        notes: { reason: "duplicate subscription payment" },
+      }),
+    },
+  );
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok || !body.id) return null;
+  return { refundId: body.id, status: body.status || "" };
+}

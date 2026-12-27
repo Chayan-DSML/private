@@ -16,6 +16,7 @@ process.env.PORT = "0";
 process.env.UPLOAD_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "tourbhook-uploads-"));
 
 const { start } = await import("../src/index.js");
+const { migrate } = await import("../src/db.js");
 
 const started = await start();
 const base = `http://127.0.0.1:${started.port}`;
@@ -548,8 +549,39 @@ test("the same email cannot finish two paid subscriptions", async () => {
       [email],
     );
     assert.deepEqual(rows.map((row) => row.status).sort(), ["duplicate", "paid"]);
+    assert.match(second.body.error, /refunded/);
     await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
   });
+});
+
+test("paid email migration keeps the earlier paid subscription", async () => {
+  const email = `migrate-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const firstId = crypto.randomUUID();
+  const secondId = crypto.randomUUID();
+  await started.pool.query("ALTER TABLE website_subscriptions DROP INDEX subscription_paid_email");
+  await insertPendingSubscription(firstId, email, `order_${firstId.slice(0, 8)}`);
+  await insertPendingSubscription(secondId, email, `order_${secondId.slice(0, 8)}`);
+  await started.pool.query(
+    "UPDATE website_subscriptions SET status = 'paid', paid_at = '2026-01-01 00:00:00.000' WHERE id = ?",
+    [firstId],
+  );
+  await started.pool.query(
+    "UPDATE website_subscriptions SET status = 'paid', paid_at = '2026-01-02 00:00:00.000' WHERE id = ?",
+    [secondId],
+  );
+  await migrate(started.pool);
+  const [rows] = await started.pool.query(
+    "SELECT id, status FROM website_subscriptions WHERE email = ?",
+    [email],
+  );
+  const byId = Object.fromEntries(rows.map((row) => [row.id, row.status]));
+  assert.equal(byId[firstId], "paid");
+  assert.equal(byId[secondId], "duplicate");
+  const [indexes] = await started.pool.query(
+    "SHOW INDEX FROM website_subscriptions WHERE Key_name = 'subscription_paid_email'",
+  );
+  assert.ok(indexes.length > 0);
+  await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
 });
 
 test("invalid public payloads are rejected", async () => {

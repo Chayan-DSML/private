@@ -7,7 +7,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
 import multer from "multer";
-import { ensureAdmin, loginAdmin, requireAdmin } from "./auth.js";
+import { ensureAdmin, jwtSecret, loginAdmin, requireAdmin } from "./auth.js";
 import { createPool, featureVoteIds, migrate, pulseReadSlugs, query } from "./db.js";
 import { sendCeoOfficeNote } from "./ceoMail.js";
 import { CREATOR_FEE_INR } from "./creatorFee.js";
@@ -19,6 +19,7 @@ import { scheduleSheetSync } from "./sheetSync.js";
 import { applyCrawlTemplate } from "./crawlHtml.js";
 import {
   createRazorpayOrder,
+  refundRazorpayPayment,
   verifyPaymentSignature,
 } from "./razorpay.js";
 import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptionCatalog.js";
@@ -948,7 +949,27 @@ export function createApp(pool, uploadDir) {
            WHERE id = ? AND status = 'pending'`,
           [paymentId, subscriptionId],
         );
-        return res.status(409).json({ error: "This email already has a subscription. Sign in and change the password if needed." });
+        let refunded = false;
+        try {
+          const refund = await refundRazorpayPayment(paymentId);
+          if (refund?.refundId) {
+            refunded = true;
+            await query(
+              pool,
+              `UPDATE website_subscriptions
+               SET status = 'refunded', razorpay_refund_id = ?
+               WHERE id = ? AND status = 'duplicate'`,
+              [refund.refundId, subscriptionId],
+            );
+          }
+        } catch (refundError) {
+          console.error(refundError);
+        }
+        return res.status(409).json({
+          error: refunded
+            ? "This email already has a subscription. The extra payment was refunded."
+            : "This email already has a subscription. The extra payment was recorded and will be refunded.",
+        });
       }
       if (!updated.affectedRows) {
         const again = await query(
@@ -1283,6 +1304,7 @@ export function createApp(pool, uploadDir) {
 }
 
 export async function start() {
+  jwtSecret();
   const pool = createPool();
   await migrate(pool);
   await ensureAdmin(pool);

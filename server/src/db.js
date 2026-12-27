@@ -96,6 +96,12 @@ async function ensureWebsiteSubscriptions(pool) {
     "temporary_password_seal",
     "VARCHAR(255) NULL",
   );
+  await ensureColumn(
+    pool,
+    "website_subscriptions",
+    "razorpay_refund_id",
+    "VARCHAR(64) NULL",
+  );
   const [columns] = await pool.query(
     "SHOW COLUMNS FROM website_subscriptions LIKE 'paid_email'",
   );
@@ -106,6 +112,21 @@ async function ensureWebsiteSubscriptions(pool) {
        GENERATED ALWAYS AS (CASE WHEN status = 'paid' THEN email ELSE NULL END) STORED`,
     );
   }
+  await pool.query(
+    `UPDATE website_subscriptions AS extra
+     INNER JOIN website_subscriptions AS keeper
+       ON keeper.email = extra.email
+      AND keeper.status = 'paid'
+      AND extra.status = 'paid'
+      AND (
+        COALESCE(keeper.paid_at, keeper.created_at) < COALESCE(extra.paid_at, extra.created_at)
+        OR (
+          COALESCE(keeper.paid_at, keeper.created_at) = COALESCE(extra.paid_at, extra.created_at)
+          AND keeper.id < extra.id
+        )
+      )
+     SET extra.status = 'duplicate'`,
+  );
   const [indexes] = await pool.query(
     "SHOW INDEX FROM website_subscriptions WHERE Key_name = 'subscription_paid_email'",
   );

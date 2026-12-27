@@ -187,7 +187,7 @@ export function SubscribeBhook() {
                 });
                 setFeedback("");
               } else {
-                setFeedback("This payment was already confirmed. Sign in with the password you set.");
+                setFeedback("This payment is confirmed. Sign in with the temporary password from the confirmation, or with the password you set later.");
               }
               finish();
             } catch (error) {

@@ -19,7 +19,11 @@ export function passwordMatches(password, hash) {
 }
 
 function sealKey() {
-  return crypto.createHash("sha256").update(String(process.env.JWT_SECRET || "")).digest();
+  const secret = String(process.env.JWT_SECRET || "");
+  if (secret.length < 16) {
+    throw new Error("JWT_SECRET must be at least 16 characters");
+  }
+  return crypto.createHash("sha256").update(secret).digest();
 }
 
 export function sealPassword(password) {
