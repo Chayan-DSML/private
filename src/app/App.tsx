@@ -31,6 +31,7 @@ import {
   Check,
   Rocket,
   Newspaper,
+  Film,
   ExternalLink,
   Gift,
   Coins,
@@ -4955,6 +4956,22 @@ export default function App() {
             </div>
 
             <div className="mx-auto max-w-5xl px-6 py-20">
+              <div className="mb-16 rounded-3xl border border-slate-200 bg-slate-950 p-8 text-white shadow-sm md:p-10">
+                <div className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-teal-300">
+                  <Film className="h-3.5 w-3.5" /> Investor film
+                </div>
+                <h2 className="mb-3 text-2xl font-bold">Scalability and the product flywheel</h2>
+                <p className="mb-6 max-w-3xl leading-relaxed text-slate-300">
+                  A cinematic film of the Jaipur budget trip, the planning problem, TourBhook’s budget-first product, India-first scalability, and how itineraries and reviews can make later recommendations smarter.
+                </p>
+                <a
+                  href="/investor"
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+                >
+                  Watch the film <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+
               {/* Boilerplate */}
               <div className="mb-16 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm md:p-10">
                 <h2 className="mb-4 text-2xl font-bold text-slate-900">Company Boilerplate</h2>
