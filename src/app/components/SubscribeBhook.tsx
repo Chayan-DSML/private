@@ -84,6 +84,7 @@ export function SubscribeBhook() {
     setSendingCode(true);
     try {
       await postJson("/api/subscription-email-code", { email });
+      setEmailCode("");
       setCodeNote(`We emailed a 6-digit code to ${email}. Check spam if you do not see it.`);
     } catch (error) {
       setCodeNote(error instanceof Error ? error.message : "Could not send the code");
@@ -332,6 +333,7 @@ export function SubscribeBhook() {
                     type="email"
                     required
                     maxLength={320}
+                    readOnly={sendingCode}
                     value={email}
                     onChange={(event) => {
                       setEmail(event.target.value);
@@ -340,7 +342,7 @@ export function SubscribeBhook() {
                     }}
                     className={fieldClass}
                   />
-                  <button type="button" onClick={sendCode} disabled={sendingCode} className="min-h-11 shrink-0 cursor-pointer rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:opacity-60">
+                  <button type="button" onClick={sendCode} disabled={sendingCode || pending} className="min-h-11 shrink-0 cursor-pointer rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:opacity-60">
                     {sendingCode ? "Sending" : "Send code"}
                   </button>
                 </div>
@@ -376,7 +378,7 @@ export function SubscribeBhook() {
                   <input name="phone" inputMode="numeric" required className={fieldClass} />
                 </label>
               </div>
-              <button type="submit" disabled={pending} className="min-h-11 w-full cursor-pointer rounded-full bg-black px-6 py-3 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60 dark:bg-teal-600!">
+              <button type="submit" disabled={pending || sendingCode} className="min-h-11 w-full cursor-pointer rounded-full bg-black px-6 py-3 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60 dark:bg-teal-600!">
                 {pending ? "Please wait" : `Pay ${selected.totalLabel}`}
               </button>
               {feedback ? <p className="text-sm text-slate-700" role="status">{feedback}</p> : null}

@@ -24,21 +24,32 @@ export async function sendEmailCode(pool, email) {
     `UPDATE subscription_email_codes
      SET sends = IF(${WINDOW_EXPIRED}, 1, sends + 1),
        window_started_at = IF(${WINDOW_EXPIRED}, CURRENT_TIMESTAMP(3), window_started_at),
-       code_hash = ?, attempts = 0, sent_at = CURRENT_TIMESTAMP(3),
-       expires_at = CURRENT_TIMESTAMP(3) + INTERVAL ${VALID_MINUTES} MINUTE
+       sent_at = CURRENT_TIMESTAMP(3)
      WHERE email = ?
        AND (sent_at IS NULL OR sent_at < CURRENT_TIMESTAMP(3) - INTERVAL 1 MINUTE)
        AND (sends < ${MAX_SENDS_PER_HOUR} OR ${WINDOW_EXPIRED})`,
-    [codeHash(email, code), email],
+    [email],
   );
   if (!claimed.affectedRows) return "wait";
   try {
     await sendVerificationCodeMail(mailer, { email, code, minutes: VALID_MINUTES });
   } catch (error) {
     console.error("verification code email failed:", error.message);
-    await query(pool, "UPDATE subscription_email_codes SET sent_at = NULL WHERE email = ?", [email]);
+    await query(
+      pool,
+      "UPDATE subscription_email_codes SET sent_at = NULL, sends = IF(sends > 0, sends - 1, 0) WHERE email = ?",
+      [email],
+    );
     return "failed";
   }
+  // Saved only after delivery, so a failed resend leaves the earlier code usable.
+  await query(
+    pool,
+    `UPDATE subscription_email_codes
+     SET code_hash = ?, attempts = 0, expires_at = CURRENT_TIMESTAMP(3) + INTERVAL ${VALID_MINUTES} MINUTE
+     WHERE email = ?`,
+    [codeHash(email, code), email],
+  );
   return "sent";
 }
 

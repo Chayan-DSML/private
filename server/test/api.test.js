@@ -602,6 +602,30 @@ test("an email code locks after five wrong guesses and expires", async () => {
   await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
 });
 
+test("a failed resend keeps the delivered code and does not use up the hourly limit", async () => {
+  const email = `resend-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const stored = async () => {
+    const [rows] = await started.pool.query(
+      "SELECT code_hash, sends, sent_at FROM subscription_email_codes WHERE email = ?",
+      [email],
+    );
+    return rows[0];
+  };
+  await withSmtp(async (sent) => {
+    await postSubscription("/api/subscription-email-code", { email }, "10.1.0.5");
+    const delivered = await stored();
+    await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
+    process.env.SMTP_PORT = "1";
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.6")).status, 502);
+    }
+    assert.deepEqual(await stored(), { code_hash: delivered.code_hash, sends: 1, sent_at: null });
+    const order = await orderRequest(email, mailedCode(sent[0]), "10.1.0.5");
+    assert.notEqual(order.status, 403);
+  });
+  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+});
+
 test("no code can be requested when email sending is not set up", async () => {
   const result = await postSubscription("/api/subscription-email-code", { email: "nomail@example.com" }, "10.1.0.4");
   assert.equal(result.status, 503);
