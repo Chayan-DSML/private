@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 
 const inputStyle = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm font-medium text-ink'
 const action = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-ink bg-brand-bright px-4 py-2 text-sm font-bold text-ink hover:bg-brand-soft'
@@ -71,6 +71,10 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
   const [ready, setReady] = useState(false)
   const [attempted, setAttempted] = useState(false)
   const firstMaterial = useRef<HTMLInputElement>(null)
+  const confirmation = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (ready) confirmation.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+  }, [ready])
   const today = new Date()
   const dateMax = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
   const age = ageFor(dob, today)
@@ -183,7 +187,7 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
           <div className="self-end rounded-lg border border-ink/30 bg-brand-soft px-3 py-2 text-sm"><span className="block font-semibold">Registration fee</span><strong aria-live="polite">{fee}</strong></div>
           <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2"><input type="checkbox" required className="size-4 shrink-0 accent-brand" />I’m the parent or legal guardian. The child created this hand-drawn artwork independently, and this is their only entry for this period. *</label>
           <div className="sm:col-span-2"><button type="submit" className={action}>Check preview registration</button></div>
-          {ready && <p role="status" className="rounded-lg border border-ink/30 bg-brand-wash p-3 text-sm font-bold sm:col-span-2">Preview checks passed. Nothing was submitted or charged.</p>}
+          {ready && <p ref={confirmation} role="status" className="rounded-lg border border-ink/30 bg-brand-wash p-3 text-sm font-bold sm:col-span-2">Preview checks passed. Nothing was submitted or charged.</p>}
         </Section>
       </form>
     </div>

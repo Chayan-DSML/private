@@ -1531,6 +1531,8 @@ export default function App() {
       ? ""
       : (new URLSearchParams(window.location.search).get("ref") || "").trim().toLowerCase(),
   );
+  // React 18 drops the inert attribute, so it is set on the element directly.
+  const pageBehindGate = useRef<HTMLDivElement>(null);
   const [referralGateOpen, setReferralGateOpen] = useState(
     () => incomingReferral.current.length > 0,
   );
@@ -1623,6 +1625,10 @@ export default function App() {
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   };
+
+  useEffect(() => {
+    if (pageBehindGate.current) pageBehindGate.current.inert = referralGateOpen;
+  }, [referralGateOpen]);
 
   useEffect(() => {
     if (!referralGateOpen) return;
@@ -2119,7 +2125,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white">
-      <>
+      <div ref={pageBehindGate}>
       <SiteNav
         currentPage={currentPage}
         menuOpen={mobileMenuOpen}
@@ -5601,7 +5607,7 @@ export default function App() {
           </div>
         </div>
       </footer>
-      </>
+      </div>
 
       {/* Referral gate */}
       {referralGateOpen && (

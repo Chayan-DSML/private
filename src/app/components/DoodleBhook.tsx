@@ -316,12 +316,14 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
       </div>
     </footer>
 
-    <dialog ref={registerDialog} onClose={closeRegister} aria-labelledby="registration-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-6xl overflow-auto rounded-2xl border border-ink bg-brand-wash p-0 text-ink shadow-[5px_5px_0_var(--color-ink)] backdrop:bg-[#0f172aaa]">
+    <dialog ref={registerDialog} onClose={closeRegister} aria-labelledby="registration-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-6xl scroll-pt-20 overflow-auto rounded-2xl border border-ink bg-brand-wash p-0 text-ink shadow-[5px_5px_0_var(--color-ink)] backdrop:bg-[#0f172aaa]">
       {registerOpen ? <>
         <div className="sticky top-0 z-10 flex justify-end bg-brand-wash/95 px-4 pt-4 sm:px-6">
           <button type="button" aria-label="Close registration" autoFocus onClick={() => registerDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
         </div>
-        <DoodleRegistration competitionMonth={`${months[current]} 2027`} theme={themes[current]} />
+        <div className="[&_:is(input,select,textarea,button,fieldset)]:scroll-mt-20">
+          <DoodleRegistration competitionMonth={`${months[current]} 2027`} theme={themes[current]} />
+        </div>
       </> : null}
     </dialog>
 
