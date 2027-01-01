@@ -19,9 +19,9 @@ import { scheduleSheetSync } from "./sheetSync.js";
 import { applyCrawlTemplate } from "./crawlHtml.js";
 import {
   createRazorpayOrder,
-  refundRazorpayPayment,
   verifyPaymentSignature,
 } from "./razorpay.js";
+import { refundDuplicate, scheduleDuplicateRefunds } from "./subscriptionRefunds.js";
 import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptionCatalog.js";
 import {
   countryFromRequest,
@@ -46,6 +46,12 @@ function requireLocation(body, res) {
     return null;
   }
   return location;
+}
+
+function duplicatePaymentMessage(refunded) {
+  return refunded
+    ? "This email already has a subscription. The extra payment was refunded."
+    : "This email already has a subscription. The extra payment was recorded and will be refunded.";
 }
 
 function paidSubscriptionResponse(row, paymentId) {
@@ -927,7 +933,9 @@ export function createApp(pool, uploadDir) {
         return res.json(paidSubscriptionResponse(row, paymentId));
       }
       if (row.status !== "pending") {
-        return res.status(409).json({ error: "This email already has a subscription. Sign in and change the password if needed." });
+        const refunded = row.status === "refunded"
+          || (row.status === "duplicate" && await refundDuplicate(pool, row.id, row.razorpay_payment_id));
+        return res.status(409).json({ error: duplicatePaymentMessage(refunded) });
       }
       const password = temporaryPassword();
       const passwordHash = await hashPassword(password);
@@ -949,27 +957,8 @@ export function createApp(pool, uploadDir) {
            WHERE id = ? AND status = 'pending'`,
           [paymentId, subscriptionId],
         );
-        let refunded = false;
-        try {
-          const refund = await refundRazorpayPayment(paymentId);
-          if (refund?.refundId) {
-            refunded = true;
-            await query(
-              pool,
-              `UPDATE website_subscriptions
-               SET status = 'refunded', razorpay_refund_id = ?
-               WHERE id = ? AND status = 'duplicate'`,
-              [refund.refundId, subscriptionId],
-            );
-          }
-        } catch (refundError) {
-          console.error(refundError);
-        }
-        return res.status(409).json({
-          error: refunded
-            ? "This email already has a subscription. The extra payment was refunded."
-            : "This email already has a subscription. The extra payment was recorded and will be refunded.",
-        });
+        const refunded = await refundDuplicate(pool, subscriptionId, paymentId);
+        return res.status(409).json({ error: duplicatePaymentMessage(refunded) });
       }
       if (!updated.affectedRows) {
         const again = await query(
@@ -1320,6 +1309,7 @@ export async function start() {
   const address = server.address();
   const boundPort = typeof address === "object" && address ? address.port : port;
   scheduleSheetSync(pool);
+  scheduleDuplicateRefunds(pool);
   return { server, pool, port: boundPort };
 }
 

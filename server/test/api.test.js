@@ -17,6 +17,7 @@ process.env.UPLOAD_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "tourbhook-upload
 
 const { start } = await import("../src/index.js");
 const { migrate } = await import("../src/db.js");
+const { refundDuplicates } = await import("../src/subscriptionRefunds.js");
 
 const started = await start();
 const base = `http://127.0.0.1:${started.port}`;
@@ -459,7 +460,8 @@ async function insertPendingSubscription(id, email, orderId) {
 async function verifySubscription(id, orderId, paymentId) {
   const response = await fetch(`${base}/api/subscription-payments/verify`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // A separate client address per subscription stays under the public write limit.
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.0.${parseInt(id.slice(0, 2), 16)}.${parseInt(id.slice(2, 4), 16)}` },
     body: JSON.stringify({
       subscriptionId: id,
       razorpayOrderId: orderId,
@@ -534,7 +536,7 @@ test("changing the password stops a later confirmation from returning it", async
 });
 
 test("the same email cannot finish two paid subscriptions", async () => {
-  await withRazorpayKeys(async () => {
+  await withRazorpayRefunds(() => ({ id: "rfnd_duplicate" }), async () => {
     const email = `twice-${crypto.randomUUID().slice(0, 8)}@example.com`;
     const firstId = crypto.randomUUID();
     const secondId = crypto.randomUUID();
@@ -548,10 +550,79 @@ test("the same email cannot finish two paid subscriptions", async () => {
       "SELECT status FROM website_subscriptions WHERE email = ? ORDER BY status",
       [email],
     );
-    assert.deepEqual(rows.map((row) => row.status).sort(), ["duplicate", "paid"]);
-    assert.match(second.body.error, /refunded/);
+    assert.deepEqual(rows.map((row) => row.status).sort(), ["paid", "refunded"]);
+    assert.match(second.body.error, /was refunded/);
     await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
   });
+});
+
+async function withRazorpayRefunds(reply, run) {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).startsWith("https://api.razorpay.com/")) return realFetch(url, options);
+    const body = reply(String(url).split("/v1/payments/")[1], options?.method || "GET");
+    return new Response(JSON.stringify(body || {}), { status: body ? 200 : 400 });
+  };
+  try {
+    await withRazorpayKeys(run);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+async function subscriptionRow(id) {
+  const [rows] = await started.pool.query(
+    "SELECT status, razorpay_refund_id FROM website_subscriptions WHERE id = ?",
+    [id],
+  );
+  return rows[0];
+}
+
+test("a failed duplicate refund is retried until it is recorded", async () => {
+  const email = `retry-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const firstId = crypto.randomUUID();
+  const secondId = crypto.randomUUID();
+  const orderId = `order_${secondId.slice(0, 8)}`;
+  const paymentId = `pay_${secondId.slice(0, 8)}`;
+  let razorpayUp = false;
+  await withRazorpayRefunds(
+    (path) => (razorpayUp && path === `${paymentId}/refund` ? { id: "rfnd_retry" } : null),
+    async () => {
+      await insertPendingSubscription(firstId, email, `order_${firstId.slice(0, 8)}`);
+      await insertPendingSubscription(secondId, email, orderId);
+      await verifySubscription(firstId, `order_${firstId.slice(0, 8)}`, `pay_${firstId.slice(0, 8)}`);
+      const failed = await verifySubscription(secondId, orderId, paymentId);
+      assert.match(failed.body.error, /will be refunded/);
+      assert.equal((await subscriptionRow(secondId)).status, "duplicate");
+      razorpayUp = true;
+      await refundDuplicates(started.pool);
+      assert.deepEqual(await subscriptionRow(secondId), { status: "refunded", razorpay_refund_id: "rfnd_retry" });
+      const again = await verifySubscription(secondId, orderId, paymentId);
+      assert.equal(again.status, 409);
+      assert.match(again.body.error, /was refunded/);
+    },
+  );
+  await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
+});
+
+test("a refund that was made but not saved is recorded without a second refund", async () => {
+  const id = crypto.randomUUID();
+  const paymentId = `pay_${id.slice(0, 8)}`;
+  await insertPendingSubscription(id, `saved-${id.slice(0, 8)}@example.com`, `order_${id.slice(0, 8)}`);
+  await started.pool.query(
+    "UPDATE website_subscriptions SET status = 'duplicate', razorpay_payment_id = ? WHERE id = ?",
+    [paymentId, id],
+  );
+  await withRazorpayRefunds(
+    (path) => {
+      if (path === paymentId) return { refund_status: "full" };
+      if (path === `${paymentId}/refunds`) return { items: [{ id: "rfnd_earlier" }] };
+      return null;
+    },
+    () => refundDuplicates(started.pool),
+  );
+  assert.deepEqual(await subscriptionRow(id), { status: "refunded", razorpay_refund_id: "rfnd_earlier" });
+  await started.pool.query("DELETE FROM website_subscriptions WHERE id = ?", [id]);
 });
 
 test("paid email migration keeps the earlier paid subscription", async () => {
