@@ -61,8 +61,9 @@ function followAnchor(event: MouseEvent<HTMLAnchorElement>) {
   const target = document.querySelector(link.hash);
   if (!target) return;
   event.preventDefault();
-  window.history.replaceState({}, "", `${window.location.pathname}${link.hash}`);
-  target.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.history.replaceState({}, "", `${window.location.pathname}${window.location.search}${link.hash}`);
+  // Wait a frame so a closing mobile menu no longer shifts the target.
+  requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
   if (link.hash === "#main") (target as HTMLElement).focus();
 }
 
@@ -167,6 +168,16 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
   const returnFocus = useRef<HTMLElement | null>(null)
   const selected = typeof modal === 'number' ? samples[modal] : null
 
+  useEffect(() => {
+    const showHash = () => {
+      const target = window.location.hash && document.querySelector(window.location.hash);
+      if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+    };
+    showHash();
+    window.addEventListener("popstate", showHash);
+    return () => window.removeEventListener("popstate", showHash);
+  }, []);
+
   function openModal(value: number) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
     setMenu(false)
@@ -203,7 +214,7 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
       </nav>
     </header>
 
-    <main id="main" tabIndex={-1}>
+    <div id="main" tabIndex={-1}>
       <section className="bg-linear-to-br from-slate-900 via-slate-800 to-[#004454]">
         <div className={`${shell} grid items-center gap-9 pt-10 pb-12 md:grid-cols-[.92fr_1fr] lg:gap-12 lg:pt-12 lg:pb-14`}>
         <div>
@@ -304,7 +315,7 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
           <a className={secondary} href="#registration" onClick={followAnchor}>Go to registration <Icon name="arrow" size={18} /></a>
         </div>
       </section>
-    </main>
+    </div>
 
     <footer className="border-t border-ink/20 bg-slate-100">
       <div className={`${shell} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5`}>
