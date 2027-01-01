@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ChevronDown, Menu, Moon, Sun, X } from "lucide-react";
 import {
   DropdownMenu,
@@ -65,6 +65,8 @@ const GET_APP: NavGroup = {
 
 type Props = {
   currentPage: string;
+  menuOpen: boolean;
+  onMenuOpenChange: (open: boolean) => void;
   dark: boolean;
   onToggleDark: () => void;
   onNavigate: (page: NavPage | "home", section?: string) => void;
@@ -85,12 +87,18 @@ function ItemText({ item }: { item: NavItem }) {
   );
 }
 
-export function SiteNav({ currentPage, dark, onToggleDark, onNavigate, logo }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
+export function SiteNav({ currentPage, menuOpen, onMenuOpenChange: setMenuOpen, dark, onToggleDark, onNavigate, logo }: Props) {
   const scrollingToSection = useRef(false);
   const activePage = currentPage === "careers" || currentPage === "job-detail" ? "crewbhook" : currentPage;
 
   useEffect(() => setMenuOpen(false), [currentPage]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [setMenuOpen]);
 
   const open = (item: NavItem) => {
     setMenuOpen(false);
@@ -182,7 +190,7 @@ export function SiteNav({ currentPage, dark, onToggleDark, onNavigate, logo }: P
         </div>
 
         <button
-          onClick={() => setMenuOpen((value) => !value)}
+          onClick={() => setMenuOpen(!menuOpen)}
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           className="text-slate-900 lg:hidden"
@@ -203,7 +211,7 @@ export function SiteNav({ currentPage, dark, onToggleDark, onNavigate, logo }: P
             <div key={group.label} className="mt-4">
               <p className="text-xs font-semibold uppercase tracking-widest text-teal-700">{group.heading || group.label}</p>
               {group.items.map((item) => (item.href ? (
-                <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="block py-2"><ItemText item={item} /></a>
+                <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)} className="block py-2"><ItemText item={item} /></a>
               ) : (
                 <button
                   key={item.label}

@@ -1556,6 +1556,7 @@ export default function App() {
     useState(false);
   const [contactSubmitted, setContactSubmitted] =
     useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [waitlistCount, setWaitlistCount] = useState(0);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(
     null,
@@ -1648,6 +1649,7 @@ export default function App() {
 
   const navigateTo = (page: Page, section?: string) => {
     sectionTarget.current = section ?? null;
+    setMobileMenuOpen(false);
     const nextUrl = pathForPage(page, section);
     const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
@@ -1681,6 +1683,7 @@ export default function App() {
   };
 
   const openJob = (id: string) => {
+    setMobileMenuOpen(false);
     const nextUrl = `/crewbhook/roles/${encodeURIComponent(id)}`;
     const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
@@ -1691,6 +1694,7 @@ export default function App() {
 
   const openPulse = (slug?: string) => {
     sectionTarget.current = null;
+    setMobileMenuOpen(false);
     const nextUrl = slug ? `/pulsebhook/${encodeURIComponent(slug)}` : "/pulsebhook";
     const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
@@ -2113,6 +2117,8 @@ export default function App() {
       <>
       <SiteNav
         currentPage={currentPage}
+        menuOpen={mobileMenuOpen}
+        onMenuOpenChange={setMobileMenuOpen}
         dark={dark}
         onToggleDark={() => setDark((on) => !on)}
         onNavigate={navigateTo}
