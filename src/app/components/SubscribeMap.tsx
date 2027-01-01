@@ -94,7 +94,7 @@ export function SubscribeMap({ selected, onSelect }: { selected: string; onSelec
                 tabIndex={0}
                 aria-label={name}
                 aria-pressed={active}
-                className="group cursor-pointer focus-visible:outline-none"
+                className="group cursor-pointer focus:outline-none"
                 onPointerEnter={(event) => { if (event.pointerType !== "touch") setHovered(code); }}
                 onPointerLeave={() => setHovered(null)}
                 onFocus={() => setFocused(code)}
