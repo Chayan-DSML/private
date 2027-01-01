@@ -117,12 +117,13 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
     <form className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2" onSubmit={lookup}>
       <Field label="Participant name (as registered) *" required><input className={inputStyle} required disabled={!open || matched} value={participantName} onChange={event => setParticipantName(event.currentTarget.value)} /></Field>
       <Field label="Registered email *" required><input className={inputStyle} type="email" required disabled={!open || matched} value={email} onChange={event => setEmail(event.currentTarget.value)} /></Field>
-      <Field label="Email code *" required><input className={inputStyle} inputMode="numeric" maxLength={6} pattern="[0-9]{6}" required disabled={!open || matched} value={emailCode} onChange={event => setEmailCode(event.currentTarget.value)} /></Field>
+      <Field label="Email code *" required><input className={inputStyle} inputMode="numeric" maxLength={6} pattern="[0-9]{6}" required disabled={!open || saved} value={emailCode} onChange={event => setEmailCode(event.currentTarget.value)} /></Field>
       {needBirth && <Field label="Participant date of birth *" required><input className={inputStyle} type="date" required disabled={!open || matched} value={dateOfBirth} onChange={event => setDateOfBirth(event.currentTarget.value)} /></Field>}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button type="button" className={action} disabled={!open || sending || matched || !email} onClick={sendCode}>{sending ? 'Sending…' : 'Send code'}</button>
+        <button type="button" className={action} disabled={!open || sending || saved || !email} onClick={sendCode}>{sending ? 'Sending…' : 'Send code'}</button>
         <button type="submit" className={action} disabled={!open || checking || matched}>{checking ? 'Checking…' : 'Continue'}</button>
       </div>
+      {matched && !saved && <p className="text-sm text-copy sm:col-span-2">If the code expires before you submit, request a new code and enter it here.</p>}
       {codeNote && <p className="text-sm font-bold sm:col-span-2" role="status">{codeNote}</p>}
     </form>
 

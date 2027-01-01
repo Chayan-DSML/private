@@ -110,7 +110,15 @@ async function ensureDoodleSubmissions(pool) {
   const [feeTables] = await pool.query("SHOW TABLES LIKE 'doodle_registration_fees'");
   if (feeTables.length) {
     await ensureColumn(pool, "doodle_registration_fees", "razorpay_refund_id", "VARCHAR(64) NULL");
+    await ensureUniqueIndex(pool, "doodle_registration_fees", "doodle_fee_payment", "razorpay_payment_id");
   }
+  await ensureUniqueIndex(pool, "doodle_registrations", "doodle_registration_payment", "razorpay_payment_id");
+}
+
+async function ensureUniqueIndex(pool, table, name, column) {
+  const [indexes] = await pool.query(`SHOW INDEX FROM ${table} WHERE Key_name = ?`, [name]);
+  if (indexes.length) return;
+  await pool.query(`ALTER TABLE ${table} ADD UNIQUE KEY ${name} (${column})`);
 }
 
 async function ensureWebsiteSubscriptions(pool) {

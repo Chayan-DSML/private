@@ -275,7 +275,10 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
         checkoutClosed = true
         feePaid = feePaid || captured.current
         if (!feePaid) {
-          setFeedback('The registration fee is required.')
+          const pending = readPending()
+          pendingPayload.current = pending?.payload ?? null
+          if (pending?.fee) setPaidFee(pending.fee)
+          setFeedback(pending ? 'The fee is paid. Submit the registration to finish.' : 'The registration fee is required.')
           return
         }
         pendingPayload.current = payload
@@ -301,6 +304,8 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
         sessionStorage.removeItem(pendingKey)
         pendingPayload.current = null
         setPaidFee(null)
+      } else if (!readPending()) {
+        pendingPayload.current = null
       }
       setFeedback(message)
     } finally {

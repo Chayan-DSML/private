@@ -971,7 +971,27 @@ export function createApp(pool, uploadDir) {
     }
   });
 
-  async function refundUnusedDoodleFee(feeId, paymentId) {
+  async function withDoodlePaymentLock(paymentId, work) {
+    const connection = await pool.getConnection();
+    const lockName = crypto.createHash("sha256").update(`doodle-pay:${paymentId}`).digest("hex");
+    try {
+      const [rows] = await connection.query("SELECT GET_LOCK(?, 15) AS locked", [lockName]);
+      if (Number(rows[0]?.locked) !== 1) {
+        const error = new Error("The registration fee could not be confirmed. Try again.");
+        error.status = 503;
+        throw error;
+      }
+      try {
+        return await work();
+      } finally {
+        await connection.query("SELECT RELEASE_LOCK(?)", [lockName]);
+      }
+    } finally {
+      connection.release();
+    }
+  }
+
+  async function refundUnusedDoodleFee(feeId, paymentId, orderId) {
     const connection = await pool.getConnection();
     let shouldRefund = false;
     try {
@@ -979,25 +999,34 @@ export function createApp(pool, uploadDir) {
       // Lock the fee first, matching registration confirm, so a second confirm waits
       // until the first one has either saved the payment or released the fee.
       const [fees] = await connection.query(
-        "SELECT status, razorpay_payment_id FROM doodle_registration_fees WHERE id = ? FOR UPDATE",
+        "SELECT status, razorpay_payment_id, razorpay_order_id FROM doodle_registration_fees WHERE id = ? FOR UPDATE",
         [feeId],
       );
       const fee = fees[0];
       const [saved] = await connection.query(
-        "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
+        "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1 FOR UPDATE",
         [paymentId],
       );
       if (saved[0]) {
         await connection.commit();
         return { savedId: saved[0].id };
       }
-      if (fee?.status === "used" && fee.razorpay_payment_id === paymentId) {
+      // A signed payment belongs to one order. Naming a different fee must not refund it.
+      if (!fee || fee.razorpay_order_id !== orderId) {
+        await connection.commit();
+        return { refunded: false, foreignPayment: true };
+      }
+      if (fee.status === "used" && fee.razorpay_payment_id === paymentId) {
         await connection.commit();
         return { refunded: false };
       }
-      if (fee?.status === "refunding" && fee.razorpay_payment_id === paymentId) {
+      if (fee.status === "refunded" && fee.razorpay_payment_id === paymentId) {
+        await connection.commit();
+        return { refunded: true };
+      }
+      if (fee.status === "refunding" && fee.razorpay_payment_id === paymentId) {
         shouldRefund = true;
-      } else if (fee?.status === "pending") {
+      } else if (fee.status === "pending") {
         await connection.query(
           "UPDATE doodle_registration_fees SET status = 'refunding', razorpay_payment_id = ? WHERE id = ? AND status = 'pending'",
           [paymentId, feeId],
@@ -1041,7 +1070,7 @@ export function createApp(pool, uploadDir) {
       const feeId = text(req.body?.feeId, 36);
       if (!entry.window.registrationOpen) {
         const pending = feeId
-          ? await query(pool, "SELECT id FROM doodle_registration_fees WHERE id = ? AND status IN ('pending', 'used') LIMIT 1", [feeId])
+          ? await query(pool, "SELECT id FROM doodle_registration_fees WHERE id = ? AND status IN ('pending', 'used', 'refunding', 'refunded') LIMIT 1", [feeId])
           : [];
         if (!pending[0]) {
           return res.status(403).json({ error: "doodleBhook registration and payment are open from the 1st to the 20th of each month." });
@@ -1053,85 +1082,93 @@ export function createApp(pool, uploadDir) {
       if (!feeId || !orderId || !paymentId || !signature || !verifyPaymentSignature(orderId, paymentId, signature)) {
         return res.status(400).json({ error: "The registration fee is required" });
       }
-      const paidAlready = await query(
-        pool,
-        "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
-        [paymentId],
-      );
-      if (paidAlready[0]) return res.json({ ok: true, id: paidAlready[0].id, alreadySaved: true });
-      const id = crypto.randomUUID();
-      const connection = await pool.getConnection();
-      try {
-        await connection.beginTransaction();
-        const [fees] = await connection.query(
-          `SELECT id, email, participant_key, competition_month, fee_class, currency, amount_minor,
-                  razorpay_order_id, status
-           FROM doodle_registration_fees WHERE id = ? FOR UPDATE`,
-          [feeId],
+      return await withDoodlePaymentLock(paymentId, async () => {
+        const paidAlready = await query(
+          pool,
+          "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
+          [paymentId],
         );
-        const fee = fees[0];
-        if (
-          !fee ||
-          fee.status !== "pending" ||
-          fee.email !== entry.email ||
-          fee.participant_key !== entry.participantKey ||
-          fee.competition_month !== entry.window.monthKey ||
-          fee.fee_class !== entry.fee.feeClass ||
-          fee.currency !== entry.fee.currency ||
-          Number(fee.amount_minor) !== entry.fee.amountMinor ||
-          fee.razorpay_order_id !== orderId
-        ) {
+        if (paidAlready[0]) return res.json({ ok: true, id: paidAlready[0].id, alreadySaved: true });
+        const id = crypto.randomUUID();
+        const connection = await pool.getConnection();
+        try {
+          await connection.beginTransaction();
+          const [fees] = await connection.query(
+            `SELECT id, email, participant_key, competition_month, fee_class, currency, amount_minor,
+                    razorpay_order_id, status
+             FROM doodle_registration_fees WHERE id = ? FOR UPDATE`,
+            [feeId],
+          );
+          const fee = fees[0];
+          if (
+            !fee ||
+            fee.status !== "pending" ||
+            fee.email !== entry.email ||
+            fee.participant_key !== entry.participantKey ||
+            fee.competition_month !== entry.window.monthKey ||
+            fee.fee_class !== entry.fee.feeClass ||
+            fee.currency !== entry.fee.currency ||
+            Number(fee.amount_minor) !== entry.fee.amountMinor ||
+            fee.razorpay_order_id !== orderId
+          ) {
+            await connection.rollback();
+            const outcome = await refundUnusedDoodleFee(feeId, paymentId, orderId);
+            if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
+            if (outcome.foreignPayment) {
+              return res.status(400).json({ error: "The registration fee did not match this form." });
+            }
+            return res.status(400).json({
+              error: outcome.refunded
+                ? "The registration fee did not match this form. The payment was refunded."
+                : "The registration fee did not match this form. The payment will be refunded.",
+            });
+          }
+          await connection.query(
+            `INSERT INTO doodle_registrations (
+               id, participant_name, date_of_birth, age, age_category, gender, nationality,
+               residence_country, residence_region, city, postal_code, school_name, grade,
+               school_city, school_board, art_academy, art_teacher, participation, guardian_name,
+               relationship, email, mobile, whatsapp, language, competition_month, theme,
+               fee_class, currency, amount_minor, razorpay_order_id, razorpay_payment_id,
+               status, participant_key, latitude, longitude
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?)`,
+            [
+              id, entry.participantName, entry.dateOfBirth, entry.age, entry.ageCategory, entry.gender,
+              entry.nationality, entry.residenceCountry, entry.residenceRegion, entry.city, entry.postalCode,
+              entry.schoolName, entry.grade, entry.schoolCity, entry.schoolBoard, entry.artAcademy,
+              entry.artTeacher, entry.participation, entry.guardianName, entry.relationship, entry.email,
+              entry.mobile, entry.whatsapp, entry.language, entry.window.monthKey, entry.window.theme,
+              entry.fee.feeClass, entry.fee.currency, entry.fee.amountMinor,
+              orderId, paymentId, entry.participantKey, place.latitude, place.longitude,
+            ],
+          );
+          await connection.query(
+            `UPDATE doodle_registration_fees
+             SET status = 'used', razorpay_payment_id = ?
+             WHERE id = ? AND status = 'pending'`,
+            [paymentId, feeId],
+          );
+          await connection.commit();
+        } catch (error) {
           await connection.rollback();
-          const outcome = await refundUnusedDoodleFee(feeId, paymentId);
-          if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
-          return res.status(400).json({
-            error: outcome.refunded
-              ? "The registration fee did not match this form. The payment was refunded."
-              : "The registration fee did not match this form. The payment will be refunded.",
-          });
+          if (error?.code === "ER_DUP_ENTRY") {
+            const outcome = await refundUnusedDoodleFee(feeId, paymentId, orderId);
+            if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
+            if (outcome.foreignPayment) {
+              return res.status(409).json({ error: "This participant is already registered for this month." });
+            }
+            return res.status(409).json({
+              error: outcome.refunded
+                ? "This participant is already registered for this month. The extra payment was refunded."
+                : "This participant is already registered for this month. The extra payment will be refunded.",
+            });
+          }
+          throw error;
+        } finally {
+          connection.release();
         }
-        await connection.query(
-          `INSERT INTO doodle_registrations (
-             id, participant_name, date_of_birth, age, age_category, gender, nationality,
-             residence_country, residence_region, city, postal_code, school_name, grade,
-             school_city, school_board, art_academy, art_teacher, participation, guardian_name,
-             relationship, email, mobile, whatsapp, language, competition_month, theme,
-             fee_class, currency, amount_minor, razorpay_order_id, razorpay_payment_id,
-             status, participant_key, latitude, longitude
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?)`,
-          [
-            id, entry.participantName, entry.dateOfBirth, entry.age, entry.ageCategory, entry.gender,
-            entry.nationality, entry.residenceCountry, entry.residenceRegion, entry.city, entry.postalCode,
-            entry.schoolName, entry.grade, entry.schoolCity, entry.schoolBoard, entry.artAcademy,
-            entry.artTeacher, entry.participation, entry.guardianName, entry.relationship, entry.email,
-            entry.mobile, entry.whatsapp, entry.language, entry.window.monthKey, entry.window.theme,
-            entry.fee.feeClass, entry.fee.currency, entry.fee.amountMinor,
-            orderId, paymentId, entry.participantKey, place.latitude, place.longitude,
-          ],
-        );
-        await connection.query(
-          `UPDATE doodle_registration_fees
-           SET status = 'used', razorpay_payment_id = ?
-           WHERE id = ? AND status = 'pending'`,
-          [paymentId, feeId],
-        );
-        await connection.commit();
-      } catch (error) {
-        await connection.rollback();
-        if (error?.code === "ER_DUP_ENTRY") {
-          const outcome = await refundUnusedDoodleFee(feeId, paymentId);
-          if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
-          return res.status(409).json({
-            error: outcome.refunded
-              ? "This participant is already registered for this month. The extra payment was refunded."
-              : "This participant is already registered for this month. The extra payment will be refunded.",
-          });
-        }
-        throw error;
-      } finally {
-        connection.release();
-      }
-      return res.status(201).json({ ok: true, id });
+        return res.status(201).json({ ok: true, id });
+      });
     } catch (error) {
       return next(error);
     }

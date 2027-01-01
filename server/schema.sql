@@ -198,6 +198,7 @@ CREATE TABLE IF NOT EXISTS doodle_registration_fees (
   latitude DECIMAL(9,6) NOT NULL,
   longitude DECIMAL(9,6) NOT NULL,
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY doodle_fee_payment (razorpay_payment_id),
   KEY doodle_fee_order (razorpay_order_id)
 );
 
@@ -251,5 +252,6 @@ CREATE TABLE IF NOT EXISTS doodle_registrations (
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   paid_participant VARCHAR(300) GENERATED ALWAYS AS (CASE WHEN status = 'paid' THEN CONCAT(competition_month, '|', participant_key) ELSE NULL END) STORED,
   UNIQUE KEY doodle_paid_participant (paid_participant),
+  UNIQUE KEY doodle_registration_payment (razorpay_payment_id),
   KEY doodle_registration_email (email)
 );
