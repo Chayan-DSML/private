@@ -972,15 +972,63 @@ export function createApp(pool, uploadDir) {
   });
 
   async function refundUnusedDoodleFee(feeId, paymentId) {
+    const connection = await pool.getConnection();
+    let shouldRefund = false;
+    try {
+      await connection.beginTransaction();
+      // Lock the fee first, matching registration confirm, so a second confirm waits
+      // until the first one has either saved the payment or released the fee.
+      const [fees] = await connection.query(
+        "SELECT status, razorpay_payment_id FROM doodle_registration_fees WHERE id = ? FOR UPDATE",
+        [feeId],
+      );
+      const fee = fees[0];
+      const [saved] = await connection.query(
+        "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
+        [paymentId],
+      );
+      if (saved[0]) {
+        await connection.commit();
+        return { savedId: saved[0].id };
+      }
+      if (fee?.status === "used" && fee.razorpay_payment_id === paymentId) {
+        await connection.commit();
+        return { refunded: false };
+      }
+      if (fee?.status === "refunding" && fee.razorpay_payment_id === paymentId) {
+        shouldRefund = true;
+      } else if (fee?.status === "pending") {
+        await connection.query(
+          "UPDATE doodle_registration_fees SET status = 'refunding', razorpay_payment_id = ? WHERE id = ? AND status = 'pending'",
+          [paymentId, feeId],
+        );
+        shouldRefund = true;
+      }
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+    if (!shouldRefund) return { refunded: false };
     const refund = await refundRazorpayPayment(paymentId, "doodleBhook registration could not be saved");
-    if (!refund?.refundId) return false;
+    if (!refund?.refundId) return { refunded: false };
     await query(
       pool,
       `UPDATE doodle_registration_fees
-       SET status = 'refunded', razorpay_payment_id = ?, razorpay_refund_id = ?
-       WHERE id = ? AND status = 'pending'`,
-      [paymentId, refund.refundId, feeId],
+       SET status = 'refunded', razorpay_refund_id = ?
+       WHERE id = ? AND status = 'refunding' AND razorpay_payment_id = ?`,
+      [refund.refundId, feeId, paymentId],
     );
+    return { refunded: true };
+  }
+
+  async function requireDoodleEmailCode(email, code, res) {
+    if (!/^[0-9]{6}$/.test(code) || !(await checkEmailCode(pool, email, code, { table: "doodle_email_codes" }))) {
+      res.status(403).json({ error: "The email code is wrong or has expired. Request a new code." });
+      return false;
+    }
     return true;
   }
 
@@ -1026,9 +1074,10 @@ export function createApp(pool, uploadDir) {
           fee.razorpay_order_id !== orderId
         ) {
           await connection.rollback();
-          const refunded = await refundUnusedDoodleFee(feeId, paymentId);
+          const outcome = await refundUnusedDoodleFee(feeId, paymentId);
+          if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
           return res.status(400).json({
-            error: refunded
+            error: outcome.refunded
               ? "The registration fee did not match this form. The payment was refunded."
               : "The registration fee did not match this form. The payment will be refunded.",
           });
@@ -1062,9 +1111,10 @@ export function createApp(pool, uploadDir) {
       } catch (error) {
         await connection.rollback();
         if (error?.code === "ER_DUP_ENTRY") {
-          const refunded = await refundUnusedDoodleFee(feeId, paymentId);
+          const outcome = await refundUnusedDoodleFee(feeId, paymentId);
+          if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
           return res.status(409).json({
-            error: refunded
+            error: outcome.refunded
               ? "This participant is already registered for this month. The extra payment was refunded."
               : "This participant is already registered for this month. The extra payment will be refunded.",
           });
@@ -1097,6 +1147,7 @@ export function createApp(pool, uploadDir) {
       if (!lookup.window.open) {
         return res.status(403).json({ error: "The submission portal is open from the 1st to the 20th of each month." });
       }
+      if (!(await requireDoodleEmailCode(lookup.email, String(req.body?.emailCode ?? "").trim(), res))) return;
       const rows = await findPaidRegistration(lookup.participantName, lookup.email, lookup.window.monthKey);
       if (!rows.length) {
         return res.status(404).json({ error: "No paid registration matches that participant name and email for this month." });
@@ -1135,6 +1186,10 @@ export function createApp(pool, uploadDir) {
           return res.status(entry.error?.includes("1st to the 20th") ? 403 : 400).json({
             error: entry.error || "Upload the artwork image",
           });
+        }
+        if (!(await requireDoodleEmailCode(entry.email, String(req.body?.emailCode ?? "").trim(), res))) {
+          await removeUploads();
+          return;
         }
         const rows = await findPaidRegistration(entry.participantName, entry.email, entry.window.monthKey);
         if (rows.length !== 1) {

@@ -30,6 +30,9 @@ function ImageInput({ label, name, required }: { label: string; name: string; re
 export function DoodleSubmission({ open, competitionMonth, theme }: { open: boolean; competitionMonth: string; theme: string }) {
   const [participantName, setParticipantName] = useState('')
   const [email, setEmail] = useState('')
+  const [emailCode, setEmailCode] = useState('')
+  const [codeNote, setCodeNote] = useState('')
+  const [sending, setSending] = useState(false)
   const [matched, setMatched] = useState(false)
   const [selectedMaterials, setSelectedMaterials] = useState<string[]>([])
   const [words, setWords] = useState(0)
@@ -42,12 +45,26 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
   const today = new Date()
   const dateMax = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
 
+  async function sendCode() {
+    setCodeNote('')
+    setFeedback('')
+    setSending(true)
+    try {
+      await postJson('/api/doodle-email-code', { email })
+      setCodeNote('A 6-digit code was sent to that email.')
+    } catch (error) {
+      setCodeNote(error instanceof Error ? error.message : 'The code could not be sent.')
+    } finally {
+      setSending(false)
+    }
+  }
+
   async function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFeedback('')
     setChecking(true)
     try {
-      const result = await postJson('/api/doodle-submission-lookup', { participantName, email })
+      const result = await postJson('/api/doodle-submission-lookup', { participantName, email, emailCode })
       setMatched(true)
       setFeedback(`Registration found for ${result.participantName}.`)
     } catch (error) {
@@ -71,6 +88,7 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
     const data = new FormData(form)
     data.set('participantName', participantName)
     data.set('email', email)
+    data.set('emailCode', emailCode)
     data.set('materials', selectedMaterials.join(','))
     setSubmitting(true)
     try {
@@ -87,16 +105,22 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
   return <div className="bg-brand-wash px-5 pt-2 pb-8 sm:px-9">
     <p className="text-sm font-bold tracking-[.12em] text-brand uppercase">Submission portal</p>
     <h2 id="submission-title" className="mt-3 font-display text-[clamp(1.7rem,2.4vw,2.35rem)] leading-tight font-extrabold tracking-[-.04em]">Submit artwork</h2>
-    <p className="mt-4 max-w-2xl text-base leading-relaxed text-copy">Enter the participant name as registered and the registered email. Artwork information and files are accepted from the 1st to the 20th of each month.</p>
+    <p className="mt-4 max-w-2xl text-base leading-relaxed text-copy">Enter the participant name as registered and the registered email, then the code sent to that email. A code from registration still works if it has not expired. Artwork information and files are accepted from the 1st to the 20th of each month.</p>
     {!open && <p role="status" className="mt-4 text-sm font-bold">The submission portal is closed. It opens again on the 1st.</p>}
 
     <form className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2" onSubmit={lookup}>
       <Field label="Participant name (as registered) *" required><input className={inputStyle} required disabled={!open || matched} value={participantName} onChange={event => setParticipantName(event.currentTarget.value)} /></Field>
       <Field label="Registered email *" required><input className={inputStyle} type="email" required disabled={!open || matched} value={email} onChange={event => setEmail(event.currentTarget.value)} /></Field>
-      <div className="sm:col-span-2"><button type="submit" className={action} disabled={!open || checking || matched}>{checking ? 'Checking…' : 'Continue'}</button></div>
+      <Field label="Email code *" required><input className={inputStyle} inputMode="numeric" maxLength={6} pattern="[0-9]{6}" required disabled={!open || matched} value={emailCode} onChange={event => setEmailCode(event.currentTarget.value)} /></Field>
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <button type="button" className={action} disabled={!open || sending || matched || !email} onClick={sendCode}>{sending ? 'Sending…' : 'Send code'}</button>
+        <button type="submit" className={action} disabled={!open || checking || matched}>{checking ? 'Checking…' : 'Continue'}</button>
+      </div>
+      {codeNote && <p className="text-sm font-bold sm:col-span-2" role="status">{codeNote}</p>}
     </form>
 
     {matched && <form className="mt-6 space-y-5" onSubmit={submit}>
+      {feedback && !saved && <p role="status" className="rounded-lg border border-ink/30 bg-paper p-3 text-sm font-bold">{feedback}</p>}
       <fieldset className="min-w-0 rounded-xl border border-ink/30 bg-paper p-4 sm:p-6">
         <legend className="px-2 text-lg font-bold">Artwork information</legend>
         <p className="mb-4 text-sm leading-relaxed text-copy">Parents may help with the written fields. The child must create the artwork independently.</p>
@@ -132,7 +156,7 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
         </div>
       </fieldset>
 
-      {feedback && <p role="status" className="rounded-lg border border-ink/30 bg-paper p-3 text-sm font-bold">{feedback}</p>}
+      {saved && feedback && <p role="status" className="rounded-lg border border-ink/30 bg-paper p-3 text-sm font-bold">{feedback}</p>}
       <button type="submit" className={action} disabled={!open || submitting || saved}>{submitting ? 'Submitting…' : 'Submit artwork'}</button>
     </form>}
     {!matched && feedback && <p role="status" className="mt-4 max-w-3xl rounded-lg border border-ink/30 bg-paper p-3 text-sm font-bold">{feedback}</p>}
