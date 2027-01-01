@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createCheckoutSession } from '../../../shared/checkoutSession.js'
-import { doodleFee } from '../../../shared/doodleCompetition.js'
+import { doodleAge, doodleFee } from '../../../shared/doodleCompetition.js'
 import { postJson } from '../api'
 
-const inputStyle = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm font-medium text-ink'
+const inputStyle = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm font-medium text-ink disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500'
 const action = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-ink bg-brand-bright px-4 py-2 text-sm font-bold text-ink hover:bg-brand-soft disabled:opacity-60'
 const countries = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ')
 const labels = new Intl.DisplayNames(['en'], { type: 'region' })
@@ -22,12 +22,12 @@ function Field({ label, required, children }: { label: string; required?: boolea
   return <label className="grid min-w-0 content-start gap-1.5 text-sm font-semibold">{label}{!required && <span className="sr-only"> (optional)</span>}{children}</label>
 }
 
-function Input({ label, name, required, type = 'text', placeholder }: { label: string; name: string; required?: boolean; type?: string; placeholder?: string }) {
-  return <Field label={label} required={required}><input className={inputStyle} name={name} type={type} required={required} placeholder={placeholder} /></Field>
+function Input({ label, name, required, type = 'text', placeholder, disabled }: { label: string; name: string; required?: boolean; type?: string; placeholder?: string; disabled?: boolean }) {
+  return <Field label={label} required={required}><input className={inputStyle} name={name} type={type} required={required} placeholder={placeholder} disabled={disabled} /></Field>
 }
 
-function Select({ label, name, options, required }: { label: string; name: string; options: string[]; required?: boolean }) {
-  return <Field label={label} required={required}><select name={name} className={inputStyle} defaultValue="" required={required}><option value="">Select an option</option>{options.map(option => <option key={option}>{option}</option>)}</select></Field>
+function Select({ label, name, options, required, disabled }: { label: string; name: string; options: string[]; required?: boolean; disabled?: boolean }) {
+  return <Field label={label} required={required}><select name={name} className={inputStyle} defaultValue="" required={required} disabled={disabled}><option value="">Select an option</option>{options.map(option => <option key={option}>{option}</option>)}</select></Field>
 }
 
 function Section({ letter, title, caption, children }: { letter: string; title: string; caption?: string; children: ReactNode }) {
@@ -36,13 +36,6 @@ function Section({ letter, title, caption, children }: { letter: string; title: 
     {caption && <p className="mb-4 text-sm leading-relaxed text-copy">{caption}</p>}
     <div className="grid gap-4 sm:grid-cols-2">{children}</div>
   </fieldset>
-}
-
-function ageFor(birth: string, today: Date) {
-  if (!birth) return null
-  const [year, month, day] = birth.split('-').map(Number)
-  const beforeBirthday = today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)
-  return today.getFullYear() - year - Number(beforeBirthday)
 }
 
 function loadRazorpay() {
@@ -181,9 +174,9 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
       if (typeof body?.registrationOpen === 'boolean') setOpen(body.registrationOpen)
     }).catch(() => {})
   }, [])
-  const today = new Date()
-  const dateMax = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-  const age = ageFor(dob, today)
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  const age = doodleAge(dob)
+  const eligible = age !== null && age >= 5 && age <= 12
   const category = age === null ? 'Calculated from date of birth' : age >= 5 && age <= 8 ? 'Junior Artists (5–8)' : age >= 9 && age <= 12 ? 'Young Artists (9–12)' : 'Not eligible'
   const fee = doodleFee(nationality, feeClass)?.label ?? 'Select nationality or fee category'
 
@@ -207,6 +200,10 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
     const form = event.currentTarget
     setFeedback('')
     if (submitting || saved) return
+    if (!eligible) {
+      setFeedback('The participant must be 5–12 years old.')
+      return
+    }
     if (!form.reportValidity()) return
     const data = new FormData(form)
     const participantName = String(data.get('participantName') || '')
@@ -326,57 +323,58 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
       <form className="min-w-0 space-y-5" autoComplete="off" onSubmit={submit}>
         <p className="text-sm font-semibold">Fields marked * are required.</p>
         <Section letter="A" title="Participant information">
-          <Input label="Participant’s full name *" name="participantName" required />
-          <Field label="Date of birth *" required><input className={inputStyle} name="dateOfBirth" type="date" required max={dateMax} value={dob} onChange={event => {
+          <Input label="Participant’s full name *" name="participantName" required disabled={!eligible} />
+          <Field label="Date of birth *" required><input className={inputStyle} name="dateOfBirth" type="date" required max={today} value={dob} onChange={event => {
             const next = event.currentTarget.value
-            const years = ageFor(next, today)
+            const years = doodleAge(next)
             event.currentTarget.setCustomValidity(years !== null && (years < 5 || years > 12) ? 'The participant must be 5–12 years old.' : '')
             setDob(next)
           }} /></Field>
           <Field label="Age" required><input className={inputStyle} readOnly value={age === null ? '' : String(age)} placeholder="Calculated automatically" /></Field>
           <Field label="Age category" required><input className={inputStyle} readOnly value={category} /></Field>
-          <Select label="Gender" name="gender" options={['Girl', 'Boy', 'Another identity', 'Prefer not to say']} />
-          <Field label="Nationality"><select name="nationality" className={inputStyle} value={nationality} onChange={e => setNationality(e.target.value)}><option value="">Select nationality (optional)</option>{regions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></Field>
-          <Field label="Country of residence *" required><select name="residenceCountry" className={inputStyle} required value={residence} onChange={e => { setResidence(e.target.value); setState('') }}><option value="">Select country</option>{regions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></Field>
-          <Field label="State / Province *" required><select name="residenceRegion" className={inputStyle} required disabled={!residence} value={state} onChange={e => setState(e.target.value)}><option value="">{residence ? 'Select a region' : 'Choose a country first'}</option>{(provinces[residence] ?? []).map(item => <option key={item}>{item}</option>)}<option value="other">Other / not listed</option><option value="none">Not applicable</option></select></Field>
-          {state === 'other' && <Input label="Enter state / province *" name="otherRegion" required />}
-          <Input label="City / Town *" name="city" required />
-          <Input label="PIN / Postal code" name="postalCode" />
+          {!eligible && <p role="status" className="text-sm font-bold sm:col-span-2">{age === null ? 'Enter the date of birth. The rest of the form opens when the participant is 5–12 years old.' : 'This participant is not eligible. The rest of the form stays closed until the age is 5–12.'}</p>}
+          <Select label="Gender" name="gender" disabled={!eligible} options={['Girl', 'Boy', 'Another identity', 'Prefer not to say']} />
+          <Field label="Nationality"><select name="nationality" className={inputStyle} disabled={!eligible} value={nationality} onChange={e => setNationality(e.target.value)}><option value="">Select nationality (optional)</option>{regions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></Field>
+          <Field label="Country of residence *" required><select name="residenceCountry" className={inputStyle} required disabled={!eligible} value={residence} onChange={e => { setResidence(e.target.value); setState('') }}><option value="">Select country</option>{regions.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></Field>
+          <Field label="State / Province *" required><select name="residenceRegion" className={inputStyle} required disabled={!eligible || !residence} value={state} onChange={e => setState(e.target.value)}><option value="">{residence ? 'Select a region' : 'Choose a country first'}</option>{(provinces[residence] ?? []).map(item => <option key={item}>{item}</option>)}<option value="other">Other / not listed</option><option value="none">Not applicable</option></select></Field>
+          {state === 'other' && <Input label="Enter state / province *" name="otherRegion" required disabled={!eligible} />}
+          <Input label="City / Town *" name="city" required disabled={!eligible} />
+          <Input label="PIN / Postal code" name="postalCode" disabled={!eligible} />
         </Section>
 
         <Section letter="B" title="Educational information">
-          <Input label="School name" name="schoolName" />
-          <Select label="Class / Grade" name="grade" options={['Kindergarten', ...Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`), 'Other']} />
-          <Input label="School city" name="schoolCity" />
-          <Select label="School board" name="schoolBoard" options={['CBSE', 'CISCE (ICSE)', 'State board', 'IB', 'Cambridge', 'Other']} />
-          <Input label="Art academy / Drawing school" name="artAcademy" />
-          <Input label="Art teacher’s name" name="artTeacher" />
-          <Select label="Participation through *" name="participation" required options={['School', 'Art academy', 'Independent']} />
+          <Input label="School name" name="schoolName" disabled={!eligible} />
+          <Select label="Class / Grade" name="grade" disabled={!eligible} options={['Kindergarten', ...Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`), 'Other']} />
+          <Input label="School city" name="schoolCity" disabled={!eligible} />
+          <Select label="School board" name="schoolBoard" disabled={!eligible} options={['CBSE', 'CISCE (ICSE)', 'State board', 'IB', 'Cambridge', 'Other']} />
+          <Input label="Art academy / Drawing school" name="artAcademy" disabled={!eligible} />
+          <Input label="Art teacher’s name" name="artTeacher" disabled={!eligible} />
+          <Select label="Participation through *" name="participation" required disabled={!eligible} options={['School', 'Art academy', 'Independent']} />
         </Section>
 
         <Section letter="C" title="Parent / guardian information">
-          <Input label="Parent / guardian’s full name *" name="guardianName" required />
-          <Select label="Relationship with participant *" name="relationship" required options={['Parent', 'Legal guardian']} />
-          <Field label="Email address *" required><input ref={emailInput} className={inputStyle} name="email" type="email" required value={email} onChange={event => { setEmail(event.currentTarget.value); setCodeSent(false) }} /></Field>
-          <Field label="Mobile number with country code *" required><input name="mobile" className={inputStyle} type="tel" required pattern="[+][0-9]{1,3} [0-9]{5,14}" placeholder="+91 0000000000" title="Use +country code, a space, then the number without spaces." /></Field>
-          <Input label="WhatsApp number (include country code)" name="whatsapp" type="tel" />
-          <Select label="Preferred communication language" name="language" options={['English', 'Hindi', 'Bengali', 'French', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Punjabi', 'Spanish', 'Tamil', 'Telugu', 'Urdu', 'Other']} />
+          <Input label="Parent / guardian’s full name *" name="guardianName" required disabled={!eligible} />
+          <Select label="Relationship with participant *" name="relationship" required disabled={!eligible} options={['Parent', 'Legal guardian']} />
+          <Field label="Email address *" required><input ref={emailInput} className={inputStyle} name="email" type="email" required disabled={!eligible} value={email} onChange={event => { setEmail(event.currentTarget.value); setCodeSent(false) }} /></Field>
+          <Field label="Mobile number with country code *" required><input name="mobile" className={inputStyle} type="tel" required disabled={!eligible} pattern="[+][0-9]{1,3} [0-9]{5,14}" placeholder="+91 0000000000" title="Use +country code, a space, then the number without spaces." /></Field>
+          <Input label="WhatsApp number (include country code)" name="whatsapp" type="tel" disabled={!eligible} />
+          <Select label="Preferred communication language" name="language" disabled={!eligible} options={['English', 'Hindi', 'Bengali', 'French', 'Gujarati', 'Kannada', 'Malayalam', 'Marathi', 'Punjabi', 'Spanish', 'Tamil', 'Telugu', 'Urdu', 'Other']} />
           <div className="grid gap-3 rounded-lg border border-ink/30 bg-brand-wash p-3 sm:col-span-2 sm:grid-cols-2">
             <div>
               <p className="text-sm font-bold">Email verification</p>
               <p className="mt-1 text-sm leading-relaxed">We email a 6-digit code to the parent or guardian. Enter it before payment.</p>
-              <button type="button" className={`${action} mt-2`} disabled={sending || !open} onClick={sendCode}>{sending ? 'Sending…' : codeSent ? 'Send code again' : 'Send code'}</button>
+              <button type="button" className={`${action} mt-2`} disabled={sending || !open || !eligible} onClick={sendCode}>{sending ? 'Sending…' : codeSent ? 'Send code again' : 'Send code'}</button>
               {codeNote && <p className="mt-2 text-sm font-bold" role="status">{codeNote}</p>}
             </div>
-            <Field label="Email code *" required><input name="emailCode" className={inputStyle} inputMode="numeric" maxLength={6} pattern="[0-9]{6}" title="Enter the 6-digit code sent to the email address." required /></Field>
+            <Field label="Email code *" required><input name="emailCode" className={inputStyle} inputMode="numeric" maxLength={6} pattern="[0-9]{6}" title="Enter the 6-digit code sent to the email address." required disabled={!eligible} /></Field>
           </div>
         </Section>
 
         <Section letter="D" title="Entry and fee review" caption="Only one registration per participant per competition period. The fee is charged when you register. Artwork is sent later from the submission portal.">
-          {!nationality && <Field label="Fee category *" required><select name="feeCategory" className={inputStyle} value={feeClass} required onChange={e => setFeeClass(e.target.value)}><option value="">Choose fee category</option><option value="indian">Indian national</option><option value="foreign">Foreign national</option></select></Field>}
+          {!nationality && <Field label="Fee category *" required><select name="feeCategory" className={inputStyle} value={feeClass} required disabled={!eligible} onChange={e => setFeeClass(e.target.value)}><option value="">Choose fee category</option><option value="indian">Indian national</option><option value="foreign">Foreign national</option></select></Field>}
           <div className="self-end rounded-lg border border-ink/30 bg-brand-soft px-3 py-2 text-sm"><span className="block font-semibold">Registration fee</span><strong aria-live="polite">{fee}</strong></div>
-          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2"><input name="guardianConfirm" type="checkbox" required className="size-4 shrink-0 accent-brand" />I’m the parent or legal guardian, and this is the participant’s only registration for this period. *</label>
-          <div className="sm:col-span-2"><button type="submit" className={action} disabled={submitting || !open || saved}>{submitting ? 'Registering…' : 'Pay and register'}</button></div>
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2"><input name="guardianConfirm" type="checkbox" required disabled={!eligible} className="size-4 shrink-0 accent-brand" />I’m the parent or legal guardian, and this is the participant’s only registration for this period. *</label>
+          <div className="sm:col-span-2"><button type="submit" className={action} disabled={submitting || !open || saved || !eligible}>{submitting ? 'Registering…' : 'Pay and register'}</button></div>
           {feedback && <p ref={confirmation} role="status" className="rounded-lg border border-ink/30 bg-brand-wash p-3 text-sm font-bold sm:col-span-2">{feedback}</p>}
         </Section>
       </form>
