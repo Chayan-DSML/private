@@ -94,18 +94,12 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
 
   return <div className="bg-brand-wash pt-2 pb-8">
     <div className="mx-auto grid max-w-[1376px] gap-8 px-5 sm:px-9 lg:grid-cols-[minmax(240px,.65fr)_minmax(0,1.6fr)] lg:gap-12 lg:px-14">
-      <div className="self-start lg:sticky lg:top-20">
+      <div className="min-w-0 self-start lg:sticky lg:top-20">
         <p className="text-sm font-bold tracking-[.12em] text-brand uppercase">Parent / guardian registration</p>
-        <h2 id="registration-title" className="mt-3 font-display text-[clamp(2.4rem,4.5vw,4.3rem)] leading-none font-extrabold tracking-[-.07em]">Registration form</h2>
+        <h2 id="registration-title" className="mt-3 font-display text-[clamp(1.7rem,2.4vw,2.35rem)] leading-tight font-extrabold tracking-[-.04em]">Registration form</h2>
         <p className="mt-4 text-base leading-relaxed text-copy">One hand-drawn artwork per child each month. A parent or legal guardian must complete registration and payment when entries open.</p>
-        <dl className="mt-6 rounded-xl border border-ink bg-brand-soft p-4 text-sm">
-          <dt className="font-bold">Fee per registration</dt>
-          <dd className="mt-2">Indian nationals: <strong>₹5</strong></dd>
-          <dd className="mt-1">Foreign nationals: <strong>US$2.00</strong></dd>
-        </dl>
-        <p id="registration-preview" className="mt-4 rounded-xl border border-ink/30 bg-paper p-4 text-sm leading-relaxed"><strong>Frontend preview.</strong> Use sample details only. No registration, personal data, or files are saved or sent. No real verification codes or payments are processed.</p>
       </div>
-      <form className="min-w-0 space-y-5" autoComplete="off" aria-describedby="registration-preview" onSubmit={review} onChange={() => setReady(false)}>
+      <form className="min-w-0 space-y-5" autoComplete="off" onSubmit={review} onChange={() => setReady(false)}>
         <p className="text-sm font-semibold">Fields marked * are required.</p>
         <Section letter="A" title="Participant information">
           <Input label="Participant’s full name *" required />
