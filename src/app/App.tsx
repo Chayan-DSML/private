@@ -5670,7 +5670,7 @@ export default function App() {
       {/* Cookie Consent Banner */}
       {!cookieDismissed && !referralGateOpen && (
         <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-slate-200 bg-white px-6 py-4 shadow-lg md:bottom-6 md:left-6 md:right-auto md:max-w-md md:rounded-2xl md:border md:shadow-xl">
-          <p className="mb-3 text-sm text-slate-600">We use only strictly necessary cookies to keep the site working. We do not use analytics, advertising or tracking cookies.</p>
+          <p className="mb-3 text-sm text-slate-600">We use strictly necessary cookies to keep the site working. We also use Google Analytics, loaded through Google Tag Manager, to measure how the site is used.</p>
           <div className="flex items-center gap-3">
             <button onClick={() => setCookieDismissed(true)} className="rounded-xl bg-slate-900 px-5 py-2 text-sm font-bold text-white transition hover:bg-slate-700">
               Got it
