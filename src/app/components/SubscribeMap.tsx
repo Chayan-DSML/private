@@ -83,7 +83,6 @@ export function SubscribeMap({ selected, onSelect }: { selected: string; onSelec
           viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
           role="group"
           aria-label="TourBhook markets"
-          aria-describedby="market-map-description"
           className="relative block w-full"
         >
           {targets.map(({ code, name, x, y, hitArea }, index) => {
@@ -149,13 +148,6 @@ export function SubscribeMap({ selected, onSelect }: { selected: string; onSelec
           Map outlines unavailable. You can still use the dots or the country dropdown to see prices.
         </p>
       )}
-      <figcaption className="mx-auto flex max-w-[1032px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 pt-2 text-sm text-slate-600 sm:px-0">
-        <span className="inline-flex items-center gap-2">
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-teal-700" />
-          Markets with published pricing
-        </span>
-        <span id="market-map-description">Select a dot to see prices</span>
-      </figcaption>
     </figure>
   );
 }
