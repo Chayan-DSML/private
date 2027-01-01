@@ -88,9 +88,9 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
     setReady(true)
   }
 
-  return <section id="registration" className="scroll-mt-5 border-b border-ink/20 bg-brand-wash py-14 lg:py-19" aria-labelledby="registration-title">
+  return <div className="bg-brand-wash pt-2 pb-8">
     <div className="mx-auto grid max-w-[1376px] gap-8 px-5 sm:px-9 lg:grid-cols-[minmax(240px,.65fr)_minmax(0,1.6fr)] lg:gap-12 lg:px-14">
-      <div className="self-start lg:sticky lg:top-6">
+      <div className="self-start lg:sticky lg:top-20">
         <p className="text-sm font-bold tracking-[.12em] text-brand uppercase">Parent / guardian registration</p>
         <h2 id="registration-title" className="mt-3 font-display text-[clamp(2.4rem,4.5vw,4.3rem)] leading-none font-extrabold tracking-[-.07em]">Registration form</h2>
         <p className="mt-4 text-base leading-relaxed text-copy">One hand-drawn artwork per child each month. A parent or legal guardian must complete registration and payment when entries open.</p>
@@ -187,5 +187,5 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
         </Section>
       </form>
     </div>
-  </section>
+  </div>
 }

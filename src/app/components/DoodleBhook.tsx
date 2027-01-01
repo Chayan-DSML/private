@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import winnersKit from "../../assets/doodlebhook-winners-kit.webp";
 import { DoodleRegistration } from "./DoodleRegistration";
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -32,8 +33,6 @@ const timeline = [
   ['28', 'Winner announced', 'We share the winning artwork and credit its creator.'],
   ['Next month', 'Feature & dispatch', 'The artwork goes live in the app and the kit is sent.'],
 ]
-const rewards = ['TourBhook cap', 'TourBhook mug', 'TourBhook T-shirt']
-const links = [['How it works', '#how-it-works'], ['2027 Themes', '#themes'], ['Rewards', '#rewards'], ['Gallery', '#gallery']]
 const samples = [
   { title: 'The Long Way Home', subject: 'Travel', colors: ['#c5f6fc', '#4adff3', '#005c70'], story: 'A winding road connects the remembered shapes of mountains, bright skies, and the places we call home.' },
   { title: 'City of Lanterns', subject: 'Festivals', colors: ['#dbeafe', '#fbbf78', '#1e293b'], story: 'Lanterns float above a city at dusk, turning an everyday skyline into a gathering place.' },
@@ -161,7 +160,8 @@ const heading = 'font-display text-[clamp(2.6rem,5vw,4.6rem)] leading-[.98] font
 const eyebrow = 'inline-flex items-center gap-2 text-sm font-bold tracking-[.12em] uppercase'
 
 export function DoodleBhook({ onHome }: { onHome: () => void }) {
-  const [menu, setMenu] = useState(false)
+  const [registerOpen, setRegisterOpen] = useState(false)
+  const registerDialog = useRef<HTMLDialogElement>(null)
   const [month, setMonth] = useState(current)
   const [modal, setModal] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -178,9 +178,22 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
     return () => window.removeEventListener("popstate", showHash);
   }, []);
 
+  function openRegister() {
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setRegisterOpen(true)
+  }
+
+  useEffect(() => {
+    if (registerOpen && !registerDialog.current?.open) registerDialog.current?.showModal()
+  }, [registerOpen])
+
+  function closeRegister() {
+    setRegisterOpen(false)
+    if (returnFocus.current?.getClientRects().length) returnFocus.current.focus()
+  }
+
   function openModal(value: number) {
     returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    setMenu(false)
     setModal(value)
   }
 
@@ -191,29 +204,10 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
   function endModal() {
     setModal(null)
     if (returnFocus.current?.getClientRects().length) returnFocus.current.focus()
-    else document.getElementById('menu-toggle')?.focus()
   }
 
   return <div id="top" className="doodle-page bg-paper font-sans text-ink">
     <a href="#main" onClick={followAnchor} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-4">Skip to content</a>
-    <header className="border-b border-ink/15">
-      <div className={`${shell} flex min-h-[76px] items-center justify-between gap-4`}>
-        <div className="flex items-center gap-4">
-          <Brand />
-          <button type="button" onClick={onHome} className="hidden min-h-11 items-center border-l border-ink/20 pl-4 text-sm font-bold hover:text-brand xl:flex">by TourBhook</button>
-        </div>
-        <nav aria-label="Main navigation" className="hidden items-center gap-6 lg:flex xl:gap-8">
-          {links.map(([label, href]) => <a key={href} href={href} onClick={followAnchor} className="inline-flex min-h-11 items-center text-sm font-bold hover:text-brand">{label}</a>)}
-        </nav>
-        <a href="#registration" onClick={followAnchor} className={`${primary} max-lg:hidden min-h-11`}>Register now <Icon name="diagonal" size={17} /></a>
-        <button id="menu-toggle" aria-label={menu ? 'Close navigation' : 'Open navigation'} aria-expanded={menu} aria-controls="mobile-navigation" onClick={() => setMenu(!menu)} className="grid size-11 place-items-center rounded-lg border border-ink lg:hidden"><Icon name={menu ? 'close' : 'menu'} /></button>
-      </div>
-      <nav id="mobile-navigation" aria-label="Mobile navigation" hidden={!menu} className={`${shell} border-t border-ink/15 pb-5 lg:hidden`}>
-        {links.map(([label, href]) => <a key={href} href={href} onClick={(event) => { followAnchor(event); setMenu(false); }} className="flex min-h-11 items-center border-b border-ink/15 text-sm font-bold">{label}</a>)}
-        <a href="#registration" onClick={(event) => { followAnchor(event); setMenu(false); }} className={`${primary} mt-4`}>Register now <Icon name="diagonal" size={17} /></a>
-      </nav>
-    </header>
-
     <div id="main" tabIndex={-1}>
       <section className="bg-linear-to-br from-slate-900 via-slate-800 to-[#004454]">
         <div className={`${shell} grid items-center gap-9 pt-10 pb-12 md:grid-cols-[.92fr_1fr] lg:gap-12 lg:pt-12 lg:pb-14`}>
@@ -222,7 +216,7 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
           <h1 className="mt-6 font-display text-[clamp(2.5rem,5.55vw,5.4rem)] leading-[.96] font-extrabold tracking-[-.075em] text-white">Your Creativity.<br /><span className="relative inline-block text-brand-soft">Our Identity.<svg className="absolute -bottom-[9%] left-[2%] h-[14%] w-[96%]" viewBox="0 0 410 19" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C111 2 264-3 406 8M81 17c120-8 211-10 278-5" stroke="var(--color-brand-bright)" strokeWidth="3.5" strokeLinecap="round" fill="none" /></svg></span></h1>
           <p className="mt-7 max-w-[490px] text-base leading-[1.65] text-slate-300 lg:text-lg">DoodleBhook invites artists ages 5–12 to reimagine the TourBhook logo by hand, using their imagination, travel experiences, and what they’ve learned about different cultures.</p>
           <div className="mt-7 flex flex-wrap gap-3.5">
-            <a className={`${primary} focus-visible:outline-white`} href="#registration" onClick={followAnchor}>Register now <Icon name="diagonal" size={18} /></a>
+            <button type="button" className={`${primary} focus-visible:outline-white`} onClick={openRegister}>Register now <Icon name="diagonal" size={18} /></button>
             <a className={`${secondary} focus-visible:outline-white`} href="#how-it-works" onClick={followAnchor}>How it works <Icon name="arrow" size={18} /></a>
           </div>
           <p className="mt-5 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-slate-300"><span className="size-2.5 rounded-full border border-ink bg-brand-bright" /> ₹5 Indian nationals <span aria-hidden="true">·</span> US$2.00 foreign nationals</p>
@@ -255,7 +249,7 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
             <h3 className="mt-2 font-display text-[clamp(1.9rem,4vw,3.35rem)] leading-none font-bold tracking-[-.055em]">{themes[month]}</h3>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-copy">{descriptions[month]}</p>
           </div>
-          <a className={primary} href="#registration" onClick={followAnchor}>Register now <Icon name="arrow" size={18} /></a>
+          <button type="button" className={primary} onClick={openRegister}>Register now <Icon name="arrow" size={18} /></button>
         </article>
       </section>
 
@@ -274,7 +268,6 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
         </div>
       </section>
 
-      <DoodleRegistration competitionMonth={`${months[current]} 2027`} theme={themes[current]} />
 
       <section id="rewards" className={`${shell} scroll-mt-5 py-14 lg:py-19`}>
         <div className="grid gap-7 rounded-2xl border border-ink bg-linear-to-br from-slate-900 to-[#004454] p-6 text-white shadow-[4px_4px_0_var(--color-ink)] md:grid-cols-[1fr_.9fr] lg:p-11">
@@ -283,9 +276,7 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
             <h2 className={`${heading} mt-3`}>The winner’s kit.</h2>
             <p className="mt-4 max-w-md text-base leading-relaxed">Take home exclusive TourBhook merch. Winning artwork will be featured on the TourBhook platform, subject to publication permissions.</p>
           </div>
-          <ul className="divide-y divide-ink/20 rounded-xl border border-ink bg-brand-bright px-4 text-ink sm:px-6">
-            {rewards.map(reward => <li key={reward} className="flex min-h-11 items-center gap-3 py-2.5 text-sm font-bold"><span className="shrink-0"><Icon name="check" size={18} /></span>{reward}</li>)}
-          </ul>
+          <img src={winnersKit} width={1024} height={576} loading="lazy" alt="The winner’s kit: a white TourBhook cap, T-shirt, and mug" className="h-auto w-full self-center rounded-xl border border-ink" />
         </div>
       </section>
 
@@ -312,7 +303,7 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
             <h2 className="font-display text-3xl leading-tight font-bold tracking-[-.045em] sm:text-4xl">Before you enter</h2>
             <p className="mt-2 max-w-2xl text-base text-copy">Keep the original drawing until results are announced. TourBhook will publish its artwork ownership and publication permissions before live entries open.</p>
           </div>
-          <a className={secondary} href="#registration" onClick={followAnchor}>Go to registration <Icon name="arrow" size={18} /></a>
+          <button type="button" className={secondary} onClick={openRegister}>Go to registration <Icon name="arrow" size={18} /></button>
         </div>
       </section>
     </div>
@@ -324,6 +315,15 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
         <button type="button" onClick={onHome} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand hover:underline">Visit TourBhook <Icon name="diagonal" size={17} /></button>
       </div>
     </footer>
+
+    <dialog ref={registerDialog} onClose={closeRegister} aria-labelledby="registration-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-6xl overflow-auto rounded-2xl border border-ink bg-brand-wash p-0 text-ink shadow-[5px_5px_0_var(--color-ink)] backdrop:bg-[#0f172aaa]">
+      {registerOpen ? <>
+        <div className="sticky top-0 z-10 flex justify-end bg-brand-wash/95 px-4 pt-4 sm:px-6">
+          <button type="button" aria-label="Close registration" autoFocus onClick={() => registerDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
+        </div>
+        <DoodleRegistration competitionMonth={`${months[current]} 2027`} theme={themes[current]} />
+      </> : null}
+    </dialog>
 
     <dialog ref={dialog} onClose={endModal} aria-labelledby="dialog-title" className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-2xl border border-ink bg-paper p-5 text-ink shadow-[5px_5px_0_var(--color-ink)] sm:p-7">
       <div className="flex items-center justify-between gap-3">
