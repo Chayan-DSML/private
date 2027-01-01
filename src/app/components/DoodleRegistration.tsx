@@ -127,7 +127,7 @@ function readPending(): PendingRegistration | null {
   }
 }
 
-export function DoodleRegistration({ onCheckout }: { onCheckout?: (active: boolean) => void }) {
+export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: (active: boolean) => void; onRegistered?: () => void }) {
   const [dob, setDob] = useState('')
   const [nationality, setNationality] = useState('')
   const [feeClass, setFeeClass] = useState('')
@@ -164,9 +164,16 @@ export function DoodleRegistration({ onCheckout }: { onCheckout?: (active: boole
       pendingPayload.current = null
       setPaidFee(null)
       setSaved(true)
+      onRegistered?.()
       setFeedback('Registration received. The fee is paid. Submit the artwork from the submission portal between the 1st and the 20th.')
     }).catch(error => {
-      setFeedback(error instanceof Error ? error.message : 'Could not finish the registration')
+      const message = error instanceof Error ? error.message : 'Could not finish the registration'
+      if (message.includes('was refunded')) {
+        sessionStorage.removeItem(pendingKey)
+        pendingPayload.current = null
+        setPaidFee(null)
+      }
+      setFeedback(message)
     })
   }, [])
   useEffect(() => {
@@ -255,9 +262,11 @@ export function DoodleRegistration({ onCheckout }: { onCheckout?: (active: boole
         let checkoutClosed = false
         onCheckout?.(true)
         try {
+          pendingPayload.current = payload
           feePaid = await payFee(order, guardianName, address, (paid) => {
             captured.current = paid
             setPaidFee(paid)
+            sessionStorage.setItem(pendingKey, JSON.stringify({ fee: paid, payload }))
             if (checkoutClosed) setFeedback('The fee is paid. Submit the registration to finish.')
           })
         } finally {
@@ -284,10 +293,11 @@ export function DoodleRegistration({ onCheckout }: { onCheckout?: (active: boole
       pendingPayload.current = null
       setPaidFee(null)
       setSaved(true)
+      onRegistered?.()
       setFeedback('Registration received. The fee is paid. Submit the artwork from the submission portal between the 1st and the 20th.')
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not send the registration'
-      if (message.includes('refunded')) {
+      if (message.includes('was refunded')) {
         sessionStorage.removeItem(pendingKey)
         pendingPayload.current = null
         setPaidFee(null)
@@ -303,8 +313,8 @@ export function DoodleRegistration({ onCheckout }: { onCheckout?: (active: boole
       <div className="min-w-0 self-start lg:sticky lg:top-20">
         <p className="text-sm font-bold tracking-[.12em] text-brand uppercase">Parent / guardian registration</p>
         <h2 id="registration-title" className="mt-3 font-display text-[clamp(1.7rem,2.4vw,2.35rem)] leading-tight font-extrabold tracking-[-.04em]">Registration form</h2>
-        <p className="mt-4 text-base leading-relaxed text-copy">One hand-drawn artwork per child each month. A parent or legal guardian must complete registration and payment here. Artwork is submitted separately, from the 1st to the 20th.</p>
-        {!open && <p role="status" className="mt-4 text-sm font-bold">doodleBhook registration is open during 2027.</p>}
+        <p className="mt-4 text-base leading-relaxed text-copy">One hand-drawn artwork per child each month. A parent or legal guardian must complete registration and payment here, from the 1st to the 20th. Artwork is submitted separately in that same window.</p>
+        {!open && <p role="status" className="mt-4 text-sm font-bold">doodleBhook registration and payment are open from the 1st to the 20th of each month.</p>}
       </div>
       <form className="min-w-0 space-y-5" autoComplete="off" onSubmit={submit}>
         <p className="text-sm font-semibold">Fields marked * are required.</p>

@@ -896,7 +896,7 @@ export function createApp(pool, uploadDir) {
         return res.status(400).json({ error: "Enter a valid email" });
       }
       if (!doodleWindow().registrationOpen) {
-        return res.status(403).json({ error: "doodleBhook registration is open during 2027." });
+        return res.status(403).json({ error: "doodleBhook registration and payment are open from the 1st to the 20th of each month." });
       }
       const result = await sendEmailCode(pool, email, {
         table: "doodle_email_codes",
@@ -1039,6 +1039,14 @@ export function createApp(pool, uploadDir) {
       const place = requireLocation(req.body, res);
       if (!place) return;
       const feeId = text(req.body?.feeId, 36);
+      if (!entry.window.registrationOpen) {
+        const pending = feeId
+          ? await query(pool, "SELECT id FROM doodle_registration_fees WHERE id = ? AND status IN ('pending', 'used') LIMIT 1", [feeId])
+          : [];
+        if (!pending[0]) {
+          return res.status(403).json({ error: "doodleBhook registration and payment are open from the 1st to the 20th of each month." });
+        }
+      }
       const orderId = text(req.body?.razorpayOrderId, 64);
       const paymentId = text(req.body?.razorpayPaymentId, 64);
       const signature = text(req.body?.razorpaySignature, 128);
@@ -1129,15 +1137,24 @@ export function createApp(pool, uploadDir) {
     }
   });
 
-  async function findPaidRegistration(participantName, email, monthKey) {
+  async function findPaidRegistration(participantName, email, monthKey, dateOfBirth) {
     return query(
       pool,
       `SELECT id, participant_name, email, competition_month, theme, submitted_at
        FROM doodle_registrations
        WHERE competition_month = ? AND status = 'paid' AND email = ?
-         AND LOWER(participant_name) = LOWER(?)`,
-      [monthKey, email, participantName],
+         AND LOWER(participant_name) = LOWER(?)
+         AND (? IS NULL OR date_of_birth = ?)`,
+      [monthKey, email, participantName, dateOfBirth, dateOfBirth],
     );
+  }
+
+  function registrationMatchError(rows, dateOfBirth) {
+    if (rows.length > 1 && !dateOfBirth) {
+      return "More than one registration matches that name and email. Enter the participant date of birth.";
+    }
+    if (rows.length > 1) return "More than one registration matches that name, email, and date of birth.";
+    return "No paid registration matches that participant name and email for this month.";
   }
 
   app.post("/api/doodle-submission-lookup", publicWrite, async (req, res, next) => {
@@ -1148,12 +1165,9 @@ export function createApp(pool, uploadDir) {
         return res.status(403).json({ error: "The submission portal is open from the 1st to the 20th of each month." });
       }
       if (!(await requireDoodleEmailCode(lookup.email, String(req.body?.emailCode ?? "").trim(), res))) return;
-      const rows = await findPaidRegistration(lookup.participantName, lookup.email, lookup.window.monthKey);
-      if (!rows.length) {
-        return res.status(404).json({ error: "No paid registration matches that participant name and email for this month." });
-      }
-      if (rows.length > 1) {
-        return res.status(409).json({ error: "More than one registration matches that name and email." });
+      const rows = await findPaidRegistration(lookup.participantName, lookup.email, lookup.window.monthKey, lookup.dateOfBirth);
+      if (rows.length !== 1) {
+        return res.status(rows.length ? 409 : 404).json({ error: registrationMatchError(rows, lookup.dateOfBirth) });
       }
       if (rows[0].submitted_at) {
         return res.status(409).json({ error: "Artwork for this registration has already been submitted." });
@@ -1191,14 +1205,10 @@ export function createApp(pool, uploadDir) {
           await removeUploads();
           return;
         }
-        const rows = await findPaidRegistration(entry.participantName, entry.email, entry.window.monthKey);
+        const rows = await findPaidRegistration(entry.participantName, entry.email, entry.window.monthKey, entry.dateOfBirth);
         if (rows.length !== 1) {
           await removeUploads();
-          return res.status(rows.length ? 409 : 404).json({
-            error: rows.length
-              ? "More than one registration matches that name and email."
-              : "No paid registration matches that participant name and email for this month.",
-          });
+          return res.status(rows.length ? 409 : 404).json({ error: registrationMatchError(rows, entry.dateOfBirth) });
         }
         if (rows[0].submitted_at) {
           await removeUploads();

@@ -868,6 +868,16 @@ function doodlePng() {
   );
 }
 
+test("doodle registration and the submission portal share the 1st to 20th window", async () => {
+  const { doodleWindow } = await import("../../shared/doodleCompetition.js");
+  const openDay = doodleWindow(new Date("2027-01-20T12:00:00+05:30"));
+  const closedDay = doodleWindow(new Date("2027-01-21T12:00:00+05:30"));
+  assert.equal(openDay.open, true);
+  assert.equal(openDay.registrationOpen, true);
+  assert.equal(closedDay.open, false);
+  assert.equal(closedDay.registrationOpen, false);
+});
+
 test("doodle registration needs the emailed code and a paid fee", async () => {
   const { doodleWindow } = await import("../../shared/doodleCompetition.js");
   const window = doodleWindow();

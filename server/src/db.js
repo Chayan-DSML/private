@@ -102,6 +102,11 @@ async function ensureDoodleSubmissions(pool) {
        MODIFY artwork_stored_name VARCHAR(255) NULL`,
   );
   await ensureColumn(pool, "doodle_registrations", "submitted_at", "TIMESTAMP(3) NULL");
+  await pool.query(
+    `UPDATE doodle_registrations
+     SET submitted_at = created_at
+     WHERE submitted_at IS NULL AND artwork_stored_name IS NOT NULL`,
+  );
   const [feeTables] = await pool.query("SHOW TABLES LIKE 'doodle_registration_fees'");
   if (feeTables.length) {
     await ensureColumn(pool, "doodle_registration_fees", "razorpay_refund_id", "VARCHAR(64) NULL");

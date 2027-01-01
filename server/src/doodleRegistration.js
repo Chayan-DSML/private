@@ -28,14 +28,16 @@ function words(value) {
   return String(value ?? "").trim().split(/\s+/).filter(Boolean).length;
 }
 
-export function readDoodleOrder(body) {
+export function readDoodleOrder(body, { requireOpen = true } = {}) {
   const email = text(body?.email, 320)?.toLowerCase();
   const participantName = text(body?.participantName, 200);
   const dateOfBirth = text(body?.dateOfBirth, 10);
   const nationality = text(body?.nationality, 2)?.toUpperCase() || "";
   const feeCategory = text(body?.feeCategory, 16) || "";
   const window = doodleWindow();
-  if (!window.registrationOpen) return { error: "doodleBhook registration is open during 2027." };
+  if (requireOpen && !window.registrationOpen) {
+    return { error: "doodleBhook registration and payment are open from the 1st to the 20th of each month." };
+  }
   if (!email || !EMAIL.test(email)) return { error: "Enter a valid email" };
   if (!participantName || !dateOfBirth || !DATE.test(dateOfBirth)) {
     return { error: "Participant name and date of birth are required" };
@@ -56,7 +58,8 @@ export function readDoodleOrder(body) {
 }
 
 export function readDoodleRegistration(body) {
-  const order = readDoodleOrder(body);
+  // A fee paid on the 20th can still be saved if the confirmation arrives later.
+  const order = readDoodleOrder(body, { requireOpen: false });
   if (order.error) return order;
   const residenceCountry = text(body?.residenceCountry, 2)?.toUpperCase();
   const regionChoice = text(body?.residenceRegion, 120);
@@ -111,10 +114,14 @@ export function readDoodleRegistration(body) {
 export function readDoodleLookup(body) {
   const participantName = text(body?.participantName, 200);
   const email = text(body?.email, 320)?.toLowerCase();
+  const dateOfBirth = text(body?.dateOfBirth, 10);
   if (!participantName || !email || !EMAIL.test(email)) {
     return { error: "Enter the participant name as registered and the registered email." };
   }
-  return { participantName, email, window: doodleWindow() };
+  if (dateOfBirth && !DATE.test(dateOfBirth)) {
+    return { error: "Enter the participant date of birth." };
+  }
+  return { participantName, email, dateOfBirth: dateOfBirth || null, window: doodleWindow() };
 }
 
 export function readDoodleSubmission(body) {

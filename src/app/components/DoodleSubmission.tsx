@@ -30,6 +30,8 @@ function ImageInput({ label, name, required }: { label: string; name: string; re
 export function DoodleSubmission({ open, competitionMonth, theme }: { open: boolean; competitionMonth: string; theme: string }) {
   const [participantName, setParticipantName] = useState('')
   const [email, setEmail] = useState('')
+  const [dateOfBirth, setDateOfBirth] = useState('')
+  const [needBirth, setNeedBirth] = useState(false)
   const [emailCode, setEmailCode] = useState('')
   const [codeNote, setCodeNote] = useState('')
   const [sending, setSending] = useState(false)
@@ -64,12 +66,15 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
     setFeedback('')
     setChecking(true)
     try {
-      const result = await postJson('/api/doodle-submission-lookup', { participantName, email, emailCode })
+      const result = await postJson('/api/doodle-submission-lookup', { participantName, email, emailCode, dateOfBirth })
       setMatched(true)
+      setNeedBirth(false)
       setFeedback(`Registration found for ${result.participantName}.`)
     } catch (error) {
+      const message = error instanceof Error ? error.message : 'Could not find that registration'
       setMatched(false)
-      setFeedback(error instanceof Error ? error.message : 'Could not find that registration')
+      if (message.includes('date of birth')) setNeedBirth(true)
+      setFeedback(message)
     } finally {
       setChecking(false)
     }
@@ -89,6 +94,7 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
     data.set('participantName', participantName)
     data.set('email', email)
     data.set('emailCode', emailCode)
+    if (dateOfBirth) data.set('dateOfBirth', dateOfBirth)
     data.set('materials', selectedMaterials.join(','))
     setSubmitting(true)
     try {
@@ -112,6 +118,7 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
       <Field label="Participant name (as registered) *" required><input className={inputStyle} required disabled={!open || matched} value={participantName} onChange={event => setParticipantName(event.currentTarget.value)} /></Field>
       <Field label="Registered email *" required><input className={inputStyle} type="email" required disabled={!open || matched} value={email} onChange={event => setEmail(event.currentTarget.value)} /></Field>
       <Field label="Email code *" required><input className={inputStyle} inputMode="numeric" maxLength={6} pattern="[0-9]{6}" required disabled={!open || matched} value={emailCode} onChange={event => setEmailCode(event.currentTarget.value)} /></Field>
+      {needBirth && <Field label="Participant date of birth *" required><input className={inputStyle} type="date" required disabled={!open || matched} value={dateOfBirth} onChange={event => setDateOfBirth(event.currentTarget.value)} /></Field>}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button type="button" className={action} disabled={!open || sending || matched || !email} onClick={sendCode}>{sending ? 'Sending…' : 'Send code'}</button>
         <button type="submit" className={action} disabled={!open || checking || matched}>{checking ? 'Checking…' : 'Continue'}</button>

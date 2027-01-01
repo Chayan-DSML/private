@@ -148,6 +148,8 @@ const eyebrow = 'inline-flex items-center gap-2 text-sm font-bold tracking-[.12e
 
 export function DoodleBhook() {
   const [registerOpen, setRegisterOpen] = useState(false)
+  const [registerForm, setRegisterForm] = useState(0)
+  const registered = useRef(false)
   const registerDialog = useRef<HTMLDialogElement>(null)
   const [submitOpen, setSubmitOpen] = useState(false)
   const submitDialog = useRef<HTMLDialogElement>(null)
@@ -197,6 +199,10 @@ export function DoodleBhook() {
   function closeRegister() {
     if (checkoutOpen.current) return
     setRegisterOpen(false)
+    if (registered.current) {
+      registered.current = false
+      setRegisterForm(value => value + 1)
+    }
     if (returnFocus.current?.getClientRects().length) returnFocus.current.focus()
   }
 
@@ -315,7 +321,7 @@ export function DoodleBhook() {
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div>
             <h2 className="font-display text-3xl leading-tight font-bold tracking-[-.045em] sm:text-4xl">Before you enter</h2>
-            <p className="mt-2 max-w-2xl text-base text-copy">Keep the original drawing until results are announced. Register and pay first. The submission portal accepts artwork from the 1st to the 20th of each month.</p>
+            <p className="mt-2 max-w-2xl text-base text-copy">Keep the original drawing until results are announced. Register, pay, and submit artwork from the 1st to the 20th of each month.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={secondary} onClick={openRegister}>Go to registration <Icon name="arrow" size={18} /></button>
@@ -330,7 +336,7 @@ export function DoodleBhook() {
         <button type="button" aria-label="Close registration" onClick={() => registerDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
       </div>
       <div className="[&_:is(input,select,textarea,button,fieldset)]:scroll-mt-20">
-        <DoodleRegistration onCheckout={setCheckout} />
+        <DoodleRegistration key={registerForm} onCheckout={setCheckout} onRegistered={() => { registered.current = true }} />
       </div>
     </dialog>
 
