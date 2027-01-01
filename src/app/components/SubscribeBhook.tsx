@@ -1,29 +1,12 @@
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { createCheckoutSession } from "../../../shared/checkoutSession.js";
+import { DIAL_CODES, PRICE_COUNTRIES, offerForCountry } from "../../../shared/subscriptionCatalog.js";
 import { postJson } from "../api";
+import { SubscribeMap } from "./SubscribeMap";
 
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.tourbhookmobile";
-
-type PlanQuote = {
-  plan: "monthly" | "annual" | "lifetime";
-  label: string;
-  quota: string;
-  currency: string;
-  baseLabel: string;
-  gstLabel: string;
-  platformLabel: string;
-  totalLabel: string;
-  rangeHighLabel: string | null;
-};
-
-type Offer = {
-  country: string;
-  countryName: string;
-  fallback: boolean;
-  plans: PlanQuote[];
-  dialCodes: [string, string][];
-};
-
+const PLAN_IDS = ["monthly", "annual", "lifetime"] as const;
 const fieldClass = "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-teal-500";
 
 function loadRazorpay() {
@@ -52,76 +35,43 @@ function deviceLocation() {
   });
 }
 
-const COUNTRIES = [
-  ["IN", "India"], ["US", "United States"], ["EU", "Europe / Eurozone"], ["SG", "Singapore"],
-  ["BN", "Brunei"], ["AE", "United Arab Emirates"], ["MY", "Malaysia"], ["TH", "Thailand"],
-  ["ID", "Indonesia"], ["PH", "Philippines"], ["VN", "Vietnam"], ["KH", "Cambodia"],
-  ["LA", "Laos"], ["MM", "Myanmar"], ["TL", "Timor-Leste"], ["CA", "Canada"],
-  ["ZA", "South Africa"], ["MU", "Mauritius"], ["MV", "Maldives"], ["EG", "Egypt"],
-  ["LK", "Sri Lanka"], ["NP", "Nepal"], ["BT", "Bhutan"],
-] as const;
-
 export function SubscribeBhook() {
   const [country, setCountry] = useState("IN");
-  const [offer, setOffer] = useState<Offer | null>(null);
-  const [plan, setPlan] = useState<"monthly" | "annual" | "lifetime">("annual");
+  const [fallback, setFallback] = useState(false);
+  const [planIndex, setPlanIndex] = useState(1);
   const [dialCode, setDialCode] = useState("+91");
   const [feedback, setFeedback] = useState("");
   const [pending, setPending] = useState(false);
   const [paid, setPaid] = useState<{ email: string; temporaryPassword: string; emailed: boolean } | null>(null);
   const [passwordNote, setPasswordNote] = useState("");
   const countryPicked = useRef(false);
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const offer = offerForCountry(country);
+  const selected = offer.plans[planIndex]!;
 
-  useEffect(() => {
-    let ignore = false;
-    setOffer(null);
-    fetch(`/api/subscription-offer?country=${encodeURIComponent(country)}`)
-      .then(async (response) => {
-        const data = await response.json().catch(() => null);
-        if (!response.ok || data?.country !== country || !Array.isArray(data?.plans)) {
-          throw new Error("Could not load subscription prices.");
-        }
-        return data as Offer;
-      })
-      .then((data) => {
-        if (!ignore) setOffer(data);
-      })
-      .catch(() => {
-        if (!ignore) {
-          setOffer(null);
-          setFeedback("Could not load subscription prices.");
-        }
-      });
-    return () => {
-      ignore = true;
-    };
-  }, [country]);
+  const pickCountry = (code: string) => {
+    countryPicked.current = true;
+    setFallback(false);
+    setCountry(code);
+  };
 
   useEffect(() => {
     let ignore = false;
     fetch("/api/subscription-offer")
       .then(async (response) => {
         const data = await response.json().catch(() => null);
-        if (!response.ok || !data?.country) return null;
-        return data;
-      })
-      .then((data) => {
-        if (ignore || !data || countryPicked.current) return;
+        if (ignore || !response.ok || !data?.country || countryPicked.current) return;
         setCountry(data.country);
-        const match = (data.dialCodes as [string, string][] | undefined)?.find(([code]) => code === data.detectedCountry || code === data.country);
-        if (match) setDialCode(match[1]);
+        setFallback(Boolean(data.fallback));
+        const dial = DIAL_CODES.find(([code]) => code === data.detectedCountry)
+          || DIAL_CODES.find(([code]) => code === data.country);
+        if (dial) setDialCode(dial[1]!);
       })
       .catch(() => {});
     return () => {
       ignore = true;
     };
   }, []);
-
-  const offerMatches = Boolean(offer && offer.country === country);
-  const selected = useMemo(
-    () => (offerMatches ? offer?.plans.find((item) => item.plan === plan) || null : null),
-    [offer, offerMatches, plan],
-  );
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -130,9 +80,6 @@ export function SubscribeBhook() {
     setFeedback("");
     setPending(true);
     try {
-      if (!offer || offer.country !== country || !selected) {
-        throw new Error("Wait for the prices for the selected country.");
-      }
       const phone = String(data.get("phone") || "").replace(/\D+/g, "");
       const place = await deviceLocation();
       const order = await postJson("/api/subscription-orders", {
@@ -140,7 +87,7 @@ export function SubscribeBhook() {
         email: String(data.get("email") || ""),
         phone,
         dialCode,
-        plan,
+        plan: selected.plan,
         country: offer.country,
         latitude: place.latitude,
         longitude: place.longitude,
@@ -235,80 +182,99 @@ export function SubscribeBhook() {
   };
 
   return (
-    <div className="bg-white">
-      <section className="mx-auto max-w-6xl px-6 py-16">
+    <div className="bg-white text-slate-900">
+      <div className="mx-auto max-w-[1080px] px-5 pt-12 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-widest text-teal-700">subscribeBhook</p>
-        <h1 className="mt-3 text-4xl font-bold text-slate-900">Subscribe to TourBhook</h1>
-        <p className="mt-4 max-w-3xl text-slate-600">
+      </div>
+      <SubscribeMap selected={country} onSelect={pickCountry} />
+      <section className="mx-auto max-w-[1080px] px-5 pb-14 sm:px-6 sm:pb-16">
+        <h1 className="text-[clamp(1.9rem,5vw,2.25rem)] font-bold leading-tight text-slate-900">Subscribe to TourBhook</h1>
+        <p className="mt-4 max-w-3xl text-base leading-6 text-slate-600">
           Pay the Voyager subscription on this page. Prices follow the country you are viewing from, and they update if you change the country. The plan price is exclusive of 18% GST and a 0.1% platform fee. Both are added before payment.
         </p>
 
         <div className="mt-8 max-w-sm">
           <label htmlFor="price-country" className="text-sm font-semibold text-slate-900">Country for prices</label>
-          <select
-            id="price-country"
-            className={`${fieldClass} mt-2`}
-            value={country}
-            onChange={(event) => {
-              countryPicked.current = true;
-              setCountry(event.target.value);
-            }}
-          >
-            {COUNTRIES.map(([code, name]) => (
-              <option key={code} value={code}>{name}</option>
-            ))}
-          </select>
-          {offer?.fallback ? (
+          <div className="relative mt-2">
+            <select
+              id="price-country"
+              value={country}
+              onChange={(event) => pickCountry(event.target.value)}
+              className="block min-h-11 w-full appearance-none rounded-[14px] border border-slate-200 bg-white py-2 pl-5 pr-9 text-sm font-medium"
+            >
+              {PRICE_COUNTRIES.map(({ code, name }) => (
+                <option key={code} value={code}>{name}</option>
+              ))}
+            </select>
+            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2" />
+          </div>
+          {fallback ? (
             <p className="mt-2 text-sm text-slate-500">This country is not in the price book, so United States prices are shown.</p>
           ) : null}
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Subscription plans">
-          {(["monthly", "annual", "lifetime"] as const).map((id) => (
+        <div role="tablist" aria-label="Subscription plans" className="mt-8 flex flex-wrap gap-2">
+          {PLAN_IDS.map((id, index) => (
             <button
               key={id}
+              ref={(node) => { tabs.current[index] = node; }}
+              id={`plan-tab-${id}`}
               type="button"
               role="tab"
-              aria-selected={plan === id}
-              onClick={() => setPlan(id)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold ${plan === id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}
+              tabIndex={planIndex === index ? 0 : -1}
+              aria-controls="plan-prices"
+              aria-selected={planIndex === index}
+              onClick={() => setPlanIndex(index)}
+              onKeyDown={(event) => {
+                const next = event.key === "ArrowRight" ? (index + 1) % PLAN_IDS.length
+                  : event.key === "ArrowLeft" ? (index + PLAN_IDS.length - 1) % PLAN_IDS.length
+                  : event.key === "Home" ? 0
+                  : event.key === "End" ? PLAN_IDS.length - 1
+                  : null;
+                if (next === null) return;
+                event.preventDefault();
+                setPlanIndex(next);
+                tabs.current[next]?.focus();
+              }}
+              className={`min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold ${planIndex === index ? "bg-slate-900 text-white dark:bg-teal-600" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
             >
-              {id === "monthly" ? "Monthly" : id === "annual" ? "Annual" : "Lifetime"}
+              {offer.plans[index]!.label}
             </button>
           ))}
         </div>
 
-        {!selected ? (
-          <p className="mt-6 text-sm text-slate-500">Updating prices for the selected country.</p>
-        ) : null}
-
-        {selected ? (
-          <div className="mt-6 max-w-xl rounded-3xl border border-slate-200 p-6">
-            <h2 className="text-2xl font-bold text-slate-900">{selected.label}</h2>
-            <p className="mt-2 text-slate-600">{selected.quota}</p>
-            <dl className="mt-4 space-y-2 text-sm text-slate-700">
-              <div className="flex justify-between gap-4"><dt>Plan price</dt><dd>{selected.baseLabel}{selected.rangeHighLabel ? ` – ${selected.rangeHighLabel}` : ""}</dd></div>
-              <div className="flex justify-between gap-4"><dt>GST 18%</dt><dd>{selected.gstLabel}</dd></div>
-              <div className="flex justify-between gap-4"><dt>Platform fee 0.1%</dt><dd>{selected.platformLabel}</dd></div>
-              <div className="flex justify-between gap-4 font-semibold text-slate-900"><dt>Total</dt><dd>{selected.totalLabel}</dd></div>
-            </dl>
-            {selected.rangeHighLabel ? (
-              <p className="mt-3 text-sm text-slate-500">The subscription book lists a lifetime range for this country. Checkout uses the lower amount.</p>
-            ) : null}
-          </div>
-        ) : null}
+        <div id="plan-prices" role="tabpanel" aria-labelledby={`plan-tab-${selected.plan}`} className="mt-6 max-w-xl rounded-3xl border border-slate-200 p-5 sm:p-6">
+          <h2 className="text-2xl font-bold text-slate-900">{selected.label}</h2>
+          <p className="mt-2 text-slate-600">{selected.quota}</p>
+          <dl aria-live="polite" className="mt-4 space-y-2 text-sm text-slate-700">
+            {[
+              ["Plan price", selected.rangeHighLabel ? `${selected.baseLabel} – ${selected.rangeHighLabel}` : selected.baseLabel],
+              ["GST 18%", selected.gstLabel],
+              ["Platform fee 0.1%", selected.platformLabel],
+              ["Total", selected.totalLabel],
+            ].map(([label, value]) => (
+              <div key={label} className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] gap-3 ${label === "Total" ? "font-semibold text-slate-900" : ""}`}>
+                <dt>{label}</dt>
+                <dd className="text-right tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {selected.rangeHighLabel ? (
+            <p className="mt-3 text-sm text-slate-600">The subscription book lists a lifetime range for this country. Checkout uses the lower amount.</p>
+          ) : null}
+        </div>
       </section>
 
-      <section className="bg-slate-50 px-6 py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2">
+      <section className="bg-slate-50">
+        <div className="mx-auto grid max-w-[1080px] gap-8 px-5 py-12 sm:px-6 lg:grid-cols-2 lg:gap-10 lg:py-16">
           <div>
-            <h2 className="text-3xl font-bold text-slate-900">Pay for the subscription</h2>
-            <p className="mt-4 text-slate-600">
+            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Pay for the subscription</h2>
+            <p className="mt-4 max-w-xl text-slate-600">
               Enter your name, email, phone number, and country code. After Razorpay confirms the payment, this page shows the app download link, sign-in steps, and a temporary password.
             </p>
           </div>
           {paid ? (
-            <div className="rounded-3xl border border-slate-200 bg-white p-6">
+            <div className="self-start rounded-3xl border border-slate-200 bg-white p-6">
               <h3 className="text-xl font-bold text-slate-900">Payment confirmed</h3>
               <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-slate-700">
                 <li>
@@ -325,7 +291,13 @@ export function SubscribeBhook() {
               </p>
             </div>
           ) : (
-            <form onSubmit={submit} className="grid gap-4 rounded-3xl border border-slate-200 bg-white p-6">
+            <form onSubmit={submit} className="grid gap-4 self-start rounded-3xl border border-slate-200 bg-white p-6">
+              <div>
+                <p className="font-semibold text-slate-900">{selected.label} · {offer.countryName}</p>
+                <p className="mt-2 text-sm text-slate-600">
+                  Total: <strong className="text-slate-900">{selected.totalLabel}</strong>, including GST and the platform fee.
+                </p>
+              </div>
               <label className="grid gap-2 text-sm font-semibold text-slate-900">
                 Full name
                 <input name="name" required maxLength={200} className={fieldClass} />
@@ -338,7 +310,7 @@ export function SubscribeBhook() {
                 <label className="grid gap-2 text-sm font-semibold text-slate-900">
                   Country code
                   <select className={fieldClass} value={dialCode} onChange={(event) => setDialCode(event.target.value)}>
-                    {(offer?.dialCodes || [["IN", "+91"]]).map(([code, dial]) => (
+                    {DIAL_CODES.map(([code, dial]) => (
                       <option key={`${code}-${dial}`} value={dial}>{dial}</option>
                     ))}
                   </select>
@@ -348,8 +320,8 @@ export function SubscribeBhook() {
                   <input name="phone" inputMode="numeric" required className={fieldClass} />
                 </label>
               </div>
-              <button type="submit" disabled={pending || !selected} className="rounded-full bg-teal-600 px-6 py-3 font-semibold text-white disabled:opacity-60">
-                {pending ? "Please wait" : `Pay ${selected?.totalLabel || ""}`}
+              <button type="submit" disabled={pending} className="min-h-11 w-full cursor-pointer rounded-full bg-black px-6 py-3 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60 dark:bg-teal-600!">
+                {pending ? "Please wait" : `Pay ${selected.totalLabel}`}
               </button>
               {feedback ? <p className="text-sm text-slate-700" role="status">{feedback}</p> : null}
             </form>
@@ -357,14 +329,14 @@ export function SubscribeBhook() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-3xl font-bold text-slate-900">Change password</h2>
+      <section className="mx-auto max-w-[1080px] px-5 py-12 sm:px-6 lg:py-16">
+        <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Change password</h2>
         <p className="mt-3 max-w-2xl text-slate-600">After you sign in with the temporary password, you can set a new password here.</p>
         <form onSubmit={changePassword} className="mt-6 grid max-w-xl gap-4">
           <input name="accountEmail" type="email" required placeholder="Email" className={fieldClass} />
           <input name="currentPassword" type="password" required placeholder="Current password" className={fieldClass} />
           <input name="newPassword" type="password" required minLength={8} placeholder="New password" className={fieldClass} />
-          <button type="submit" className="rounded-full bg-slate-900 px-6 py-3 font-semibold text-white">Update password</button>
+          <button type="submit" className="min-h-11 cursor-pointer rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white dark:bg-teal-600">Update password</button>
           {passwordNote ? <p className="text-sm text-slate-700" role="status">{passwordNote}</p> : null}
         </form>
       </section>
