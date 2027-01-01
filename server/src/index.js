@@ -1300,7 +1300,7 @@ export function createApp(pool, uploadDir) {
     res.type("text/plain; charset=utf-8");
     return res.sendFile(file);
   });
-  app.get(["/about", "/about/", "/partner", "/partner/", "/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/", "/subscribebhook", "/subscribebhook/", "/crewbhook", "/crewbhook/", "/crewbhook/careers", "/crewbhook/careers/"], sendAppHtml);
+  app.get(["/about", "/about/", "/partner", "/partner/", "/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/", "/subscribebhook", "/subscribebhook/", "/doodlebhook", "/doodlebhook/", "/crewbhook", "/crewbhook/", "/crewbhook/careers", "/crewbhook/careers/"], sendAppHtml);
   app.get("/crewbhook/roles/:role", sendAppHtml);
 
   if (fs.existsSync(path.join(distDir, "index.html"))) {

@@ -39,6 +39,7 @@ import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
 import { UdaanBhook } from "./components/UdaanBhook";
 import { SubscribeBhook } from "./components/SubscribeBhook";
 import { SiteNav } from "./components/SiteNav";
+import { DoodleBhook } from "./components/DoodleBhook";
 type Page =
   | "home"
   | "about"
@@ -54,7 +55,8 @@ type Page =
   | "seed"
   | "miles"
   | "udaan"
-  | "subscribe";
+  | "subscribe"
+  | "doodle";
 
 const OFFICE_MAILTO = "mailto:info@tourbhook.com";
 
@@ -1093,6 +1095,7 @@ const PATH_PAGES: Partial<Record<Page, string>> = {
   miles: "/milesbhook",
   udaan: "/udaanbhook",
   subscribe: "/subscribebhook",
+  doodle: "/doodlebhook",
   crewbhook: "/crewbhook",
   careers: "/crewbhook/careers",
   partner: "/partner",
@@ -1510,6 +1513,7 @@ function pageDescription(page: Page, article?: PulseArticle) {
     miles: "Referral coins for TourBhook: 10 coins for a monthly app subscription and 100 coins for a yearly one.",
     udaan: "Show your audience how you use TourBhook to plan a trip. Share your referral code and compete for your tier’s reward.",
     subscribe: "Pay for a TourBhook Voyager subscription. Prices follow the country you are viewing from.",
+    doodle: "doodleBhook is TourBhook’s monthly drawing competition for artists aged 5 to 12.",
     crewbhook: "crewBhook is the careers page for Pramahar Technologies, the team behind TourBhook.",
     careers: "Open roles at Pramahar Technologies, including crewBhook internships.",
     "job-detail": "Read an open role at Pramahar Technologies and apply on crewBhook.",
@@ -1793,6 +1797,7 @@ export default function App() {
       miles: "milesBhook | TourBhook by PRAMAHAR",
       udaan: "udaanBhook | TourBhook by PRAMAHAR",
       subscribe: "subscribeBhook | TourBhook by PRAMAHAR",
+      doodle: "doodleBhook | TourBhook by PRAMAHAR",
       crewbhook: "crewBhook | TourBhook by PRAMAHAR",
       careers: "Open roles | crewBhook",
       "job-detail": "Open role | crewBhook",
@@ -5450,7 +5455,9 @@ export default function App() {
 
         {currentPage === "subscribe" && <SubscribeBhook />}
 
-        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan","subscribe"].includes(currentPage) && (
+        {currentPage === "doodle" && <DoodleBhook onHome={() => navigateTo("home")} />}
+
+        {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan","subscribe","doodle"].includes(currentPage) && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center animate-in fade-in duration-500">
             <div className="mb-6 text-7xl">🗺️</div>
             <h1 className="mb-3 text-4xl font-bold text-slate-900">Page not found</h1>
@@ -5517,6 +5524,7 @@ export default function App() {
                     ["miles", "milesBhook"],
                     ["udaan", "udaanBhook"],
                     ["subscribe", "subscribeBhook"],
+                    ["doodle", "doodleBhook"],
                     ["crewbhook", "crewBhook"],
                     ["about", "About Us"],
                     ["partner", "Partner with Us"],

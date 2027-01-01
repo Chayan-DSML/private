@@ -155,3 +155,33 @@
 .dark textarea::placeholder {
   color: #8b93a3;
 }
+
+/* The doodleBhook page keeps its own light design in dark mode. */
+.dark .doodle-page {
+  color-scheme: light;
+}
+
+.dark .doodle-page .bg-white {
+  background-color: #fff !important;
+}
+
+.dark .doodle-page .bg-slate-100 {
+  background-color: #f1f5f9 !important;
+}
+
+.dark .doodle-page .text-slate-300 {
+  color: #cbd5e1;
+}
+
+.dark .doodle-page input,
+.dark .doodle-page textarea,
+.dark .doodle-page select {
+  background-color: #fff;
+  color: #0f172a;
+  border-color: #64748b;
+}
+
+.dark .doodle-page input::placeholder,
+.dark .doodle-page textarea::placeholder {
+  color: #94a3b8;
+}

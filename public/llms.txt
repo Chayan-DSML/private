@@ -15,6 +15,7 @@ The website publishes the product, a FAQ, company stories, a public seed, referr
 - [milesBhook](https://www.tourbhook.com/milesbhook): Referral coins for subscriptions bought in the mobile app
 - [udaanBhook](https://www.tourbhook.com/udaanbhook): TourBhook’s 21-day creator challenge. Creators share a referral code and compete for a tier reward.
 - [subscribeBhook](https://www.tourbhook.com/subscribebhook): Pay for a Voyager monthly, annual, or lifetime subscription. Prices follow the visitor’s country.
+- [doodleBhook](https://www.tourbhook.com/doodlebhook): TourBhook’s monthly drawing competition for artists aged 5 to 12.
 - [crewBhook](https://www.tourbhook.com/crewbhook): Careers at Pramahar Technologies, including how the team hires.
 - [Open roles](https://www.tourbhook.com/crewbhook/careers): Current crewBhook openings and application pages.
 - [Privacy policy](https://www.tourbhook.com/privacy-policy): Data the app and the website collect, including location, seedBhook, crewBhook, partner applications and the CEO’s office

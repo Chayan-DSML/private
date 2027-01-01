@@ -5,6 +5,14 @@
 
 @theme {
   --font-sans: "Montserrat", sans-serif;
+  --font-display: "Montserrat", sans-serif;
+  --color-paper: #f8fafc;
+  --color-ink: #0f172a;
+  --color-brand: #007892;
+  --color-brand-wash: #e8fbfe;
+  --color-brand-bright: #00d2eb;
+  --color-brand-soft: #7ae7f5;
+  --color-copy: #475569;
   --animate-market-pulse: market-pulse 2.05s ease-out 2;
 
   @keyframes market-pulse {
