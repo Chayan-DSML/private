@@ -906,50 +906,56 @@ test("doodle registration needs the emailed code and a paid fee", async () => {
     assert.equal(order.body.currency, "INR");
     assert.equal(order.body.amountMinor, 500);
 
-    const unpaid = new FormData();
-    unpaid.set("email", email);
-    unpaid.set("participantName", participant);
-    unpaid.set("dateOfBirth", "2018-06-01");
-    unpaid.set("nationality", "IN");
-    unpaid.set("residenceCountry", "IN");
-    unpaid.set("residenceRegion", "Karnataka");
-    unpaid.set("city", "Bengaluru");
-    unpaid.set("participation", "Independent");
-    unpaid.set("guardianName", "Parent");
-    unpaid.set("relationship", "Parent");
-    unpaid.set("mobile", "+91 9876543210");
-    unpaid.set("artworkTitle", "River");
-    unpaid.set("paperSize", "A4");
-    unpaid.set("materials", "Crayons");
-    unpaid.set("guardianConfirm", "yes");
-    unpaid.set("latitude", "12.97");
-    unpaid.set("longitude", "77.59");
-    unpaid.set("artwork", new Blob([doodlePng()], { type: "image/png" }), "river.png");
-    const unpaidResponse = await fetch(`${base}/api/doodle-registrations`, { method: "POST", body: unpaid });
-    assert.equal(unpaidResponse.status, 400);
+    const registration = {
+      email, participantName: participant, dateOfBirth: "2018-06-01", nationality: "IN",
+      residenceCountry: "IN", residenceRegion: "Karnataka", city: "Bengaluru",
+      participation: "Independent", guardianName: "Parent", relationship: "Parent",
+      mobile: "+91 9876543210", guardianConfirm: "yes", latitude: 12.97, longitude: 77.59,
+    };
+    assert.equal((await postSubscription("/api/doodle-registrations", registration, "10.2.0.2")).status, 400);
 
     await withRazorpayKeys(async () => {
       const paymentId = `pay_${email.slice(7, 15)}`;
-      const paid = new FormData();
-      for (const [key, value] of unpaid.entries()) {
-        if (key !== "artwork") paid.set(key, value);
-      }
-      paid.set("artwork", new Blob([doodlePng()], { type: "image/png" }), "river.png");
-      paid.set("feeId", order.body.feeId);
-      paid.set("razorpayOrderId", order.body.orderId);
-      paid.set("razorpayPaymentId", paymentId);
-      paid.set("razorpaySignature", doodleSignature(order.body.orderId, paymentId));
-      const saved = await fetch(`${base}/api/doodle-registrations`, {
-        method: "POST",
-        headers: { "X-Forwarded-For": "10.2.0.2" },
-        body: paid,
-      });
+      const saved = await postSubscription("/api/doodle-registrations", {
+        ...registration,
+        feeId: order.body.feeId,
+        razorpayOrderId: order.body.orderId,
+        razorpayPaymentId: paymentId,
+        razorpaySignature: doodleSignature(order.body.orderId, paymentId),
+      }, "10.2.0.2");
       assert.equal(saved.status, 201);
       const again = await postSubscription("/api/doodle-orders", {
         email, emailCode: code, participantName: participant, dateOfBirth: "2018-06-01",
         nationality: "IN", latitude: 12.97, longitude: 77.59,
       }, "10.2.0.3");
       assert.equal(again.status, 409);
+
+      const missing = await postSubscription("/api/doodle-submission-lookup", {
+        participantName: participant, email: `other-${email}`,
+      }, "10.2.0.4");
+      assert.equal(missing.status, 404);
+      const found = await postSubscription("/api/doodle-submission-lookup", {
+        participantName: participant, email,
+      }, "10.2.0.4");
+      assert.equal(found.status, 200);
+
+      const artwork = new FormData();
+      artwork.set("participantName", participant);
+      artwork.set("email", email);
+      artwork.set("artworkTitle", "River");
+      artwork.set("paperSize", "A4");
+      artwork.set("materials", "Crayons");
+      artwork.set("artwork", new Blob([doodlePng()], { type: "image/png" }), "river.png");
+      const submitted = await fetch(`${base}/api/doodle-submissions`, {
+        method: "POST",
+        headers: { "X-Forwarded-For": "10.2.0.5" },
+        body: artwork,
+      });
+      assert.equal(submitted.status, 201);
+      const twice = await postSubscription("/api/doodle-submission-lookup", {
+        participantName: participant, email,
+      }, "10.2.0.6");
+      assert.equal(twice.status, 409);
     });
   });
   await started.pool.query("DELETE FROM doodle_registrations WHERE email = ?", [email]);

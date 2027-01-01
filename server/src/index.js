@@ -23,7 +23,7 @@ import {
 } from "./razorpay.js";
 import { refundDuplicate, scheduleDuplicateRefunds } from "./subscriptionRefunds.js";
 import { checkEmailCode, sendEmailCode } from "./subscriptionEmailCode.js";
-import { readDoodleOrder, readDoodleRegistration, sendDoodleCodeMail } from "./doodleRegistration.js";
+import { readDoodleLookup, readDoodleOrder, readDoodleRegistration, readDoodleSubmission, sendDoodleCodeMail } from "./doodleRegistration.js";
 import { doodleWindow } from "../../shared/doodleCompetition.js";
 import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptionCatalog.js";
 import {
@@ -882,6 +882,7 @@ export function createApp(pool, uploadDir) {
     const window = doodleWindow();
     res.json({
       open: window.open,
+      registrationOpen: window.registrationOpen,
       competitionMonth: window.competitionMonth,
       theme: window.theme,
     });
@@ -893,8 +894,8 @@ export function createApp(pool, uploadDir) {
       if (!email || !EMAIL.test(email)) {
         return res.status(400).json({ error: "Enter a valid email" });
       }
-      if (!doodleWindow().open) {
-        return res.status(403).json({ error: "Entries for this month are open from the 1st to the 20th." });
+      if (!doodleWindow().registrationOpen) {
+        return res.status(403).json({ error: "doodleBhook registration is open during 2027." });
       }
       const result = await sendEmailCode(pool, email, {
         table: "doodle_email_codes",
@@ -931,7 +932,7 @@ export function createApp(pool, uploadDir) {
         [entry.window.monthKey, entry.participantKey],
       );
       if (existing[0]) {
-        return res.status(409).json({ error: "This participant already has an entry for this month." });
+        return res.status(409).json({ error: "This participant is already registered for this month. Open the submission portal to send the artwork." });
       }
       const id = crypto.randomUUID();
       let order;
@@ -969,8 +970,132 @@ export function createApp(pool, uploadDir) {
     }
   });
 
+  app.post("/api/doodle-registrations", publicWrite, async (req, res, next) => {
+    try {
+      const entry = readDoodleRegistration(req.body);
+      if (entry.error) return res.status(400).json({ error: entry.error });
+      const place = requireLocation(req.body, res);
+      if (!place) return;
+      const feeId = text(req.body?.feeId, 36);
+      const orderId = text(req.body?.razorpayOrderId, 64);
+      const paymentId = text(req.body?.razorpayPaymentId, 64);
+      const signature = text(req.body?.razorpaySignature, 128);
+      if (!feeId || !orderId || !paymentId || !signature || !verifyPaymentSignature(orderId, paymentId, signature)) {
+        return res.status(400).json({ error: "The registration fee is required" });
+      }
+      const paidAlready = await query(
+        pool,
+        "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
+        [paymentId],
+      );
+      if (paidAlready[0]) return res.json({ ok: true, id: paidAlready[0].id, alreadySaved: true });
+      const id = crypto.randomUUID();
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        const [fees] = await connection.query(
+          `SELECT id, email, participant_key, competition_month, fee_class, currency, amount_minor,
+                  razorpay_order_id, status
+           FROM doodle_registration_fees WHERE id = ? FOR UPDATE`,
+          [feeId],
+        );
+        const fee = fees[0];
+        if (
+          !fee ||
+          fee.status !== "pending" ||
+          fee.email !== entry.email ||
+          fee.participant_key !== entry.participantKey ||
+          fee.competition_month !== entry.window.monthKey ||
+          fee.fee_class !== entry.fee.feeClass ||
+          fee.currency !== entry.fee.currency ||
+          Number(fee.amount_minor) !== entry.fee.amountMinor ||
+          fee.razorpay_order_id !== orderId
+        ) {
+          await connection.rollback();
+          return res.status(400).json({ error: "The registration fee is required" });
+        }
+        await connection.query(
+          `INSERT INTO doodle_registrations (
+             id, participant_name, date_of_birth, age, age_category, gender, nationality,
+             residence_country, residence_region, city, postal_code, school_name, grade,
+             school_city, school_board, art_academy, art_teacher, participation, guardian_name,
+             relationship, email, mobile, whatsapp, language, competition_month, theme,
+             fee_class, currency, amount_minor, razorpay_order_id, razorpay_payment_id,
+             status, participant_key, latitude, longitude
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?)`,
+          [
+            id, entry.participantName, entry.dateOfBirth, entry.age, entry.ageCategory, entry.gender,
+            entry.nationality, entry.residenceCountry, entry.residenceRegion, entry.city, entry.postalCode,
+            entry.schoolName, entry.grade, entry.schoolCity, entry.schoolBoard, entry.artAcademy,
+            entry.artTeacher, entry.participation, entry.guardianName, entry.relationship, entry.email,
+            entry.mobile, entry.whatsapp, entry.language, entry.window.monthKey, entry.window.theme,
+            entry.fee.feeClass, entry.fee.currency, entry.fee.amountMinor,
+            orderId, paymentId, entry.participantKey, place.latitude, place.longitude,
+          ],
+        );
+        await connection.query(
+          `UPDATE doodle_registration_fees
+           SET status = 'used', razorpay_payment_id = ?
+           WHERE id = ? AND status = 'pending'`,
+          [paymentId, feeId],
+        );
+        await connection.commit();
+      } catch (error) {
+        await connection.rollback();
+        if (error?.code === "ER_DUP_ENTRY") {
+          return res.status(409).json({ error: "This participant is already registered for this month. Open the submission portal to send the artwork." });
+        }
+        throw error;
+      } finally {
+        connection.release();
+      }
+      return res.status(201).json({ ok: true, id });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  async function findPaidRegistration(participantName, email, monthKey) {
+    return query(
+      pool,
+      `SELECT id, participant_name, email, competition_month, theme, submitted_at
+       FROM doodle_registrations
+       WHERE competition_month = ? AND status = 'paid' AND email = ?
+         AND LOWER(participant_name) = LOWER(?)`,
+      [monthKey, email, participantName],
+    );
+  }
+
+  app.post("/api/doodle-submission-lookup", publicWrite, async (req, res, next) => {
+    try {
+      const lookup = readDoodleLookup(req.body);
+      if (lookup.error) return res.status(400).json({ error: lookup.error });
+      if (!lookup.window.open) {
+        return res.status(403).json({ error: "The submission portal is open from the 1st to the 20th of each month." });
+      }
+      const rows = await findPaidRegistration(lookup.participantName, lookup.email, lookup.window.monthKey);
+      if (!rows.length) {
+        return res.status(404).json({ error: "No paid registration matches that participant name and email for this month." });
+      }
+      if (rows.length > 1) {
+        return res.status(409).json({ error: "More than one registration matches that name and email." });
+      }
+      if (rows[0].submitted_at) {
+        return res.status(409).json({ error: "Artwork for this registration has already been submitted." });
+      }
+      return res.json({
+        ok: true,
+        participantName: rows[0].participant_name,
+        competitionMonth: lookup.window.competitionMonth,
+        theme: lookup.window.theme,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   app.post(
-    "/api/doodle-registrations",
+    "/api/doodle-submissions",
     publicWrite,
     doodleUpload.fields([{ name: "artwork", maxCount: 1 }, { name: "progress", maxCount: 1 }]),
     async (req, res, next) => {
@@ -979,36 +1104,29 @@ export function createApp(pool, uploadDir) {
         await Promise.all(files.map((file) => (file.path ? fs.promises.unlink(file.path).catch(() => {}) : null)));
       };
       try {
-        const entry = readDoodleRegistration(req.body);
+        const entry = readDoodleSubmission(req.body);
         const artwork = req.files?.artwork?.[0];
         if (entry.error || !artwork) {
           await removeUploads();
-          return res.status(400).json({ error: entry.error || "Upload the artwork image" });
+          return res.status(entry.error?.includes("1st to the 20th") ? 403 : 400).json({
+            error: entry.error || "Upload the artwork image",
+          });
         }
-        const place = requireLocation(req.body, res);
-        if (!place) {
+        const rows = await findPaidRegistration(entry.participantName, entry.email, entry.window.monthKey);
+        if (rows.length !== 1) {
           await removeUploads();
-          return;
+          return res.status(rows.length ? 409 : 404).json({
+            error: rows.length
+              ? "More than one registration matches that name and email."
+              : "No paid registration matches that participant name and email for this month.",
+          });
         }
-        const feeId = text(req.body?.feeId, 36);
-        const orderId = text(req.body?.razorpayOrderId, 64);
-        const paymentId = text(req.body?.razorpayPaymentId, 64);
-        const signature = text(req.body?.razorpaySignature, 128);
-        if (!feeId || !orderId || !paymentId || !signature || !verifyPaymentSignature(orderId, paymentId, signature)) {
+        if (rows[0].submitted_at) {
           await removeUploads();
-          return res.status(400).json({ error: "The registration fee is required" });
-        }
-        const paidAlready = await query(
-          pool,
-          "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
-          [paymentId],
-        );
-        if (paidAlready[0]) {
-          await removeUploads();
-          return res.json({ ok: true, id: paidAlready[0].id, alreadySaved: true });
+          return res.status(409).json({ error: "Artwork for this registration has already been submitted." });
         }
         const progress = req.files?.progress?.[0];
-        const saveImage = async (file, prefix) => {
+        const saveImage = async (file) => {
           const ext = path.extname(file.originalname).toLowerCase();
           const storedName = resumeBucket ? `doodle/${crypto.randomUUID()}${ext}` : file.filename;
           if (resumeBucket) {
@@ -1017,86 +1135,32 @@ export function createApp(pool, uploadDir) {
           return {
             filename: path.basename(file.originalname).replace(/[\r\n"]/g, ""),
             storedName,
-            prefix,
           };
         };
-        const artworkFile = await saveImage(artwork, "artwork");
-        const progressFile = progress ? await saveImage(progress, "progress") : null;
-        const id = crypto.randomUUID();
-        const connection = await pool.getConnection();
-        try {
-          await connection.beginTransaction();
-          const [fees] = await connection.query(
-            `SELECT id, email, participant_key, competition_month, fee_class, currency, amount_minor,
-                    razorpay_order_id, status
-             FROM doodle_registration_fees WHERE id = ? FOR UPDATE`,
-            [feeId],
-          );
-          const fee = fees[0];
-          if (
-            !fee ||
-            fee.status !== "pending" ||
-            fee.email !== entry.email ||
-            fee.participant_key !== entry.participantKey ||
-            fee.competition_month !== entry.window.monthKey ||
-            fee.fee_class !== entry.fee.feeClass ||
-            fee.currency !== entry.fee.currency ||
-            Number(fee.amount_minor) !== entry.fee.amountMinor ||
-            fee.razorpay_order_id !== orderId
-          ) {
-            await connection.rollback();
-            await removeUploads();
-            if (resumeBucket) {
-              await deleteResume(resumeBucket, artworkFile.storedName);
-              if (progressFile) await deleteResume(resumeBucket, progressFile.storedName);
-            }
-            return res.status(400).json({ error: "The registration fee is required" });
-          }
-          await connection.query(
-            `INSERT INTO doodle_registrations (
-               id, participant_name, date_of_birth, age, age_category, gender, nationality,
-               residence_country, residence_region, city, postal_code, school_name, grade,
-               school_city, school_board, art_academy, art_teacher, participation, guardian_name,
-               relationship, email, mobile, whatsapp, language, competition_month, theme,
-               artwork_title, paper_size, inspiration, story, completed_on, materials,
-               artwork_filename, artwork_stored_name, progress_filename, progress_stored_name,
-               fee_class, currency, amount_minor, razorpay_order_id, razorpay_payment_id,
-               status, participant_key, latitude, longitude
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?)`,
-            [
-              id, entry.participantName, entry.dateOfBirth, entry.age, entry.ageCategory, entry.gender,
-              entry.nationality, entry.residenceCountry, entry.residenceRegion, entry.city, entry.postalCode,
-              entry.schoolName, entry.grade, entry.schoolCity, entry.schoolBoard, entry.artAcademy,
-              entry.artTeacher, entry.participation, entry.guardianName, entry.relationship, entry.email,
-              entry.mobile, entry.whatsapp, entry.language, entry.window.monthKey, entry.window.theme,
-              entry.artworkTitle, entry.paperSize, entry.inspiration, entry.story, entry.completedOn,
-              entry.materials, artworkFile.filename, artworkFile.storedName, progressFile?.filename || null,
-              progressFile?.storedName || null, entry.fee.feeClass, entry.fee.currency, entry.fee.amountMinor,
-              orderId, paymentId, entry.participantKey, place.latitude, place.longitude,
-            ],
-          );
-          await connection.query(
-            `UPDATE doodle_registration_fees
-             SET status = 'used', razorpay_payment_id = ?
-             WHERE id = ? AND status = 'pending'`,
-            [paymentId, feeId],
-          );
-          await connection.commit();
-        } catch (error) {
-          await connection.rollback();
+        const artworkFile = await saveImage(artwork);
+        const progressFile = progress ? await saveImage(progress) : null;
+        const updated = await query(
+          pool,
+          `UPDATE doodle_registrations
+           SET artwork_title = ?, paper_size = ?, inspiration = ?, story = ?, completed_on = ?,
+               materials = ?, artwork_filename = ?, artwork_stored_name = ?,
+               progress_filename = ?, progress_stored_name = ?, submitted_at = CURRENT_TIMESTAMP(3)
+           WHERE id = ? AND submitted_at IS NULL`,
+          [
+            entry.artworkTitle, entry.paperSize, entry.inspiration, entry.story, entry.completedOn,
+            entry.materials, artworkFile.filename, artworkFile.storedName,
+            progressFile?.filename || null, progressFile?.storedName || null, rows[0].id,
+          ],
+        );
+        if (!updated.affectedRows) {
           await removeUploads();
           if (resumeBucket) {
             await deleteResume(resumeBucket, artworkFile.storedName);
             if (progressFile) await deleteResume(resumeBucket, progressFile.storedName);
           }
-          if (error?.code === "ER_DUP_ENTRY") {
-            return res.status(409).json({ error: "This participant already has an entry for this month." });
-          }
-          throw error;
-        } finally {
-          connection.release();
+          return res.status(409).json({ error: "Artwork for this registration has already been submitted." });
         }
-        return res.status(201).json({ ok: true, id });
+        return res.status(201).json({ ok: true, id: rows[0].id });
       } catch (error) {
         await removeUploads();
         return next(error);

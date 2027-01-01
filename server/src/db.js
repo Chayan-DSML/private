@@ -87,6 +87,21 @@ export async function migrate(pool) {
   await ensureWebsiteSubscriptions(pool);
   await ensurePulseReads(pool);
   await ensureFeatureVotes(pool);
+  await ensureDoodleSubmissions(pool);
+}
+
+async function ensureDoodleSubmissions(pool) {
+  const [tables] = await pool.query("SHOW TABLES LIKE 'doodle_registrations'");
+  if (!tables.length) return;
+  await pool.query(
+    `ALTER TABLE doodle_registrations
+       MODIFY artwork_title VARCHAR(200) NULL,
+       MODIFY paper_size VARCHAR(20) NULL,
+       MODIFY materials VARCHAR(255) NULL,
+       MODIFY artwork_filename VARCHAR(255) NULL,
+       MODIFY artwork_stored_name VARCHAR(255) NULL`,
+  );
+  await ensureColumn(pool, "doodle_registrations", "submitted_at", "TIMESTAMP(3) NULL");
 }
 
 async function ensureWebsiteSubscriptions(pool) {

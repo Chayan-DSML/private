@@ -31,6 +31,7 @@ export function doodleWindow(now = new Date()) {
   const index = month - 1;
   return {
     open: year === 2027 && day >= 1 && day <= 20,
+    registrationOpen: year === 2027,
     year,
     month,
     day,

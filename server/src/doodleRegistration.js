@@ -35,7 +35,7 @@ export function readDoodleOrder(body) {
   const nationality = text(body?.nationality, 2)?.toUpperCase() || "";
   const feeCategory = text(body?.feeCategory, 16) || "";
   const window = doodleWindow();
-  if (!window.open) return { error: "Entries for this month are open from the 1st to the 20th." };
+  if (!window.registrationOpen) return { error: "doodleBhook registration is open during 2027." };
   if (!email || !EMAIL.test(email)) return { error: "Enter a valid email" };
   if (!participantName || !dateOfBirth || !DATE.test(dateOfBirth)) {
     return { error: "Participant name and date of birth are required" };
@@ -66,18 +66,9 @@ export function readDoodleRegistration(body) {
   const guardianName = text(body?.guardianName, 200);
   const relationship = text(body?.relationship, 40);
   const mobile = text(body?.mobile, 40);
-  const artworkTitle = text(body?.artworkTitle, 200);
-  const paperSize = text(body?.paperSize, 20);
-  const materials = String(body?.materials ?? "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-  const inspiration = optional(body?.inspiration, 2000);
-  const story = optional(body?.story, 4000);
   if (
     !residenceCountry || !COUNTRY.test(residenceCountry) || !regionChoice || !city
     || !participation || !guardianName || !relationship || !mobile || !MOBILE.test(mobile)
-    || !artworkTitle || !paperSize
   ) {
     return { error: "Complete the required registration fields" };
   }
@@ -87,19 +78,10 @@ export function readDoodleRegistration(body) {
   if (!["Parent", "Legal guardian"].includes(relationship)) {
     return { error: "Choose the relationship with the participant" };
   }
-  if (!["A4", "A3", "Other"].includes(paperSize)) return { error: "Choose the paper size" };
   if (regionChoice === "other" && !otherRegion) return { error: "Enter the state or province" };
-  if (!materials.length || materials.some((item) => !DOODLE_MATERIALS.includes(item))) {
-    return { error: "Choose at least one art material" };
-  }
-  if (inspiration === undefined || story === undefined || words(body?.inspiration) > 150) {
-    return { error: "Shorten the artwork notes" };
-  }
   if (String(body?.guardianConfirm ?? "") !== "yes") {
     return { error: "Confirm that you are the parent or legal guardian" };
   }
-  const completedOn = optional(body?.completedOn, 10);
-  if (completedOn && !DATE.test(completedOn)) return { error: "Enter a valid artwork completion date" };
   const age = doodleAge(order.dateOfBirth);
   return {
     ...order,
@@ -123,6 +105,44 @@ export function readDoodleRegistration(body) {
     mobile,
     whatsapp: optional(body?.whatsapp, 40) || null,
     language: optional(body?.language, 40) || null,
+  };
+}
+
+export function readDoodleLookup(body) {
+  const participantName = text(body?.participantName, 200);
+  const email = text(body?.email, 320)?.toLowerCase();
+  if (!participantName || !email || !EMAIL.test(email)) {
+    return { error: "Enter the participant name as registered and the registered email." };
+  }
+  return { participantName, email, window: doodleWindow() };
+}
+
+export function readDoodleSubmission(body) {
+  const lookup = readDoodleLookup(body);
+  if (lookup.error) return lookup;
+  const window = lookup.window;
+  if (!window.open) return { error: "The submission portal is open from the 1st to the 20th of each month." };
+  const artworkTitle = text(body?.artworkTitle, 200);
+  const paperSize = text(body?.paperSize, 20);
+  const materials = String(body?.materials ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const inspiration = optional(body?.inspiration, 2000);
+  const story = optional(body?.story, 4000);
+  if (!artworkTitle || !paperSize) return { error: "Complete the required artwork fields" };
+  if (!["A4", "A3", "Other"].includes(paperSize)) return { error: "Choose the paper size" };
+  if (!materials.length || materials.some((item) => !DOODLE_MATERIALS.includes(item))) {
+    return { error: "Choose at least one art material" };
+  }
+  if (inspiration === undefined || story === undefined || words(body?.inspiration) > 150) {
+    return { error: "Shorten the artwork notes" };
+  }
+  const completedOn = optional(body?.completedOn, 10);
+  if (completedOn && !DATE.test(completedOn)) return { error: "Enter a valid artwork completion date" };
+  return {
+    ...lookup,
+    window,
     artworkTitle,
     paperSize,
     inspiration: inspiration || null,

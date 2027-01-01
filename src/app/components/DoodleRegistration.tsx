@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createCheckoutSession } from '../../../shared/checkoutSession.js'
-import { DOODLE_MATERIALS, doodleFee } from '../../../shared/doodleCompetition.js'
-import { postForm, postJson } from '../api'
+import { doodleFee } from '../../../shared/doodleCompetition.js'
+import { postJson } from '../api'
 
 const inputStyle = 'min-h-11 w-full min-w-0 rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm font-medium text-ink'
 const action = 'inline-flex min-h-11 items-center justify-center rounded-lg border border-ink bg-brand-bright px-4 py-2 text-sm font-bold text-ink hover:bg-brand-soft disabled:opacity-60'
@@ -43,24 +43,6 @@ function ageFor(birth: string, today: Date) {
   const [year, month, day] = birth.split('-').map(Number)
   const beforeBirthday = today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)
   return today.getFullYear() - year - Number(beforeBirthday)
-}
-
-function ImageInput({ label, name, required }: { label: string; name: string; required?: boolean }) {
-  const [message, setMessage] = useState('')
-  return <div className="min-w-0">
-    <Field label={label} required={required}>
-      <input name={name} type="file" required={required} accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby={required ? 'artwork-file-hint' : 'progress-file-hint'} className={`${inputStyle} file:mr-2 file:rounded file:bg-brand-wash file:px-2 file:py-1 file:font-semibold`}
-        onChange={event => {
-          const file = event.currentTarget.files?.[0]
-          const error = !file ? '' : !/\.(jpe?g|png)$/i.test(file.name) || (file.type && !['image/jpeg', 'image/png'].includes(file.type))
-            ? 'Choose a JPG, JPEG, or PNG image.' : file.size > 20_000_000 ? 'Choose an image no larger than 20 MB.' : ''
-          event.currentTarget.setCustomValidity(error)
-          setMessage(error)
-        }} />
-    </Field>
-    <p id={required ? 'artwork-file-hint' : 'progress-file-hint'} className="mt-1.5 text-sm text-copy">JPG, JPEG, or PNG · 20 MB maximum</p>
-    {message && <p role="alert" className="mt-1 text-sm font-bold text-red-800">{message}</p>}
-  </div>
 }
 
 function loadRazorpay() {
@@ -132,14 +114,12 @@ function payFee(order: { keyId: string; amountMinor: number; currency: string; o
   })
 }
 
-export function DoodleRegistration({ competitionMonth, theme }: { competitionMonth: string; theme: string }) {
+export function DoodleRegistration() {
   const [dob, setDob] = useState('')
   const [nationality, setNationality] = useState('')
   const [feeClass, setFeeClass] = useState('')
   const [residence, setResidence] = useState('')
   const [state, setState] = useState('')
-  const [selectedMaterials, setSelectedMaterials] = useState<string[]>([])
-  const [words, setWords] = useState(0)
   const [email, setEmail] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [codeNote, setCodeNote] = useState('')
@@ -149,8 +129,6 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
   const [saved, setSaved] = useState(false)
   const [open, setOpen] = useState(true)
   const [paidFee, setPaidFee] = useState<PaidFee | null>(null)
-  const [attempted, setAttempted] = useState(false)
-  const firstMaterial = useRef<HTMLInputElement>(null)
   const confirmation = useRef<HTMLParagraphElement>(null)
   const emailInput = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -158,7 +136,7 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
   }, [saved])
   useEffect(() => {
     fetch('/api/doodle-window').then(response => response.json()).then(body => {
-      if (typeof body?.open === 'boolean') setOpen(body.open)
+      if (typeof body?.registrationOpen === 'boolean') setOpen(body.registrationOpen)
     }).catch(() => {})
   }, [])
   const today = new Date()
@@ -185,12 +163,7 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    setAttempted(true)
     setFeedback('')
-    if (!selectedMaterials.length) {
-      firstMaterial.current?.focus()
-      return
-    }
     if (!form.reportValidity()) return
     const data = new FormData(form)
     const participantName = String(data.get('participantName') || '')
@@ -231,23 +204,41 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
         setPaidFee(feePaid)
         setSubmitting(true)
       }
-      data.set('materials', selectedMaterials.join(','))
-      data.set('nationality', nationality)
-      data.set('feeCategory', feeClass)
-      data.set('dateOfBirth', dob)
-      data.set('residenceCountry', residence)
-      data.set('residenceRegion', state)
-      data.set('guardianConfirm', data.get('guardianConfirm') ? 'yes' : '')
-      data.set('latitude', String(place.latitude))
-      data.set('longitude', String(place.longitude))
-      data.set('feeId', feePaid.feeId)
-      data.set('razorpayOrderId', feePaid.orderId)
-      data.set('razorpayPaymentId', feePaid.paymentId)
-      data.set('razorpaySignature', feePaid.signature)
-      await postForm('/api/doodle-registrations', data)
+      await postJson('/api/doodle-registrations', {
+        participantName,
+        dateOfBirth: dob,
+        nationality,
+        feeCategory: feeClass,
+        gender: String(data.get('gender') || ''),
+        residenceCountry: residence,
+        residenceRegion: state,
+        otherRegion: String(data.get('otherRegion') || ''),
+        city: String(data.get('city') || ''),
+        postalCode: String(data.get('postalCode') || ''),
+        schoolName: String(data.get('schoolName') || ''),
+        grade: String(data.get('grade') || ''),
+        schoolCity: String(data.get('schoolCity') || ''),
+        schoolBoard: String(data.get('schoolBoard') || ''),
+        artAcademy: String(data.get('artAcademy') || ''),
+        artTeacher: String(data.get('artTeacher') || ''),
+        participation: String(data.get('participation') || ''),
+        guardianName,
+        relationship: String(data.get('relationship') || ''),
+        email: address,
+        mobile: String(data.get('mobile') || ''),
+        whatsapp: String(data.get('whatsapp') || ''),
+        language: String(data.get('language') || ''),
+        guardianConfirm: data.get('guardianConfirm') ? 'yes' : '',
+        latitude: place.latitude,
+        longitude: place.longitude,
+        feeId: feePaid.feeId,
+        razorpayOrderId: feePaid.orderId,
+        razorpayPaymentId: feePaid.paymentId,
+        razorpaySignature: feePaid.signature,
+      })
       setPaidFee(null)
       setSaved(true)
-      setFeedback('Registration received. The fee is paid.')
+      setFeedback('Registration received. The fee is paid. Submit the artwork from the submission portal between the 1st and the 20th.')
     } catch (error) {
       setFeedback(error instanceof Error ? error.message : 'Could not send the registration')
     } finally {
@@ -260,8 +251,8 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
       <div className="min-w-0 self-start lg:sticky lg:top-20">
         <p className="text-sm font-bold tracking-[.12em] text-brand uppercase">Parent / guardian registration</p>
         <h2 id="registration-title" className="mt-3 font-display text-[clamp(1.7rem,2.4vw,2.35rem)] leading-tight font-extrabold tracking-[-.04em]">Registration form</h2>
-        <p className="mt-4 text-base leading-relaxed text-copy">One hand-drawn artwork per child each month. A parent or legal guardian must complete registration and payment.</p>
-        {!open && <p role="status" className="mt-4 text-sm font-bold">Entries for this month are open from the 1st to the 20th.</p>}
+        <p className="mt-4 text-base leading-relaxed text-copy">One hand-drawn artwork per child each month. A parent or legal guardian must complete registration and payment here. Artwork is submitted separately, from the 1st to the 20th.</p>
+        {!open && <p role="status" className="mt-4 text-sm font-bold">doodleBhook registration is open during 2027.</p>}
       </div>
       <form className="min-w-0 space-y-5" autoComplete="off" onSubmit={submit}>
         <p className="text-sm font-semibold">Fields marked * are required.</p>
@@ -312,38 +303,10 @@ export function DoodleRegistration({ competitionMonth, theme }: { competitionMon
           </div>
         </Section>
 
-        <Section letter="D" title="Artwork information" caption="Parents may help with the written fields. The child must create the artwork independently.">
-          <Field label="Competition month (assigned)" required><input className={inputStyle} readOnly value={competitionMonth} /></Field>
-          <Field label="Competition theme (assigned)" required><textarea className={`${inputStyle} resize-none`} rows={2} readOnly value={theme} /></Field>
-          <Input label="Artwork title *" name="artworkTitle" required />
-          <Select label="Paper size *" name="paperSize" required options={['A4', 'A3', 'Other']} />
-          <div className="sm:col-span-2">
-            <Field label="Inspiration behind the artwork"><textarea name="inspiration" className={inputStyle} rows={3} aria-describedby="word-limit" onChange={event => {
-              const count = event.currentTarget.value.trim().split(/\s+/).filter(Boolean).length
-              setWords(count)
-              event.currentTarget.setCustomValidity(count > 150 ? 'Use no more than 150 words.' : '')
-            }} /></Field>
-            <p id="word-limit" className={`mt-1 text-sm ${words > 150 ? 'font-bold text-red-800' : 'text-copy'}`}>{words} / 150 words</p>
-          </div>
-          <div className="sm:col-span-2"><Field label="Story behind the artwork"><textarea name="story" className={inputStyle} rows={3} /></Field></div>
-          <Field label="Artwork completion date"><input name="completedOn" className={inputStyle} type="date" max={dateMax} /></Field>
-          <fieldset className="min-w-0 sm:col-span-2">
-            <legend className="text-sm font-bold">Art materials used * <span className="font-medium">(choose at least one)</span></legend>
-            <div className="mt-2 flex flex-wrap gap-2">{DOODLE_MATERIALS.map((material, index) => <label className="inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-500 bg-white px-2 text-sm font-semibold" key={material}><input type="checkbox" className="size-4 accent-brand" ref={index === 0 ? firstMaterial : undefined} checked={selectedMaterials.includes(material)} onChange={e => setSelectedMaterials(previous => e.target.checked ? [...previous, material] : previous.filter(item => item !== material))} />{material}</label>)}</div>
-            {attempted && !selectedMaterials.length && <p role="alert" className="mt-2 text-sm font-bold text-red-800">Choose at least one art material.</p>}
-            <p className="mt-2 text-sm leading-relaxed text-copy">No drawing tablets, computer-generated illustrations, digital tracing, AI generation or enhancement, or tools such as Photoshop, Illustrator, Canva, and Procreate.</p>
-          </fieldset>
-        </Section>
-
-        <Section letter="E" title="Artwork files" caption="Use a clear, well-lit photo or scan of the drawing on landscape paper (A4 or A3 recommended). No watermarks or digital enhancement; basic cropping and rotation are allowed. Keep the original until results are announced.">
-          <ImageInput label="Artwork image *" name="artwork" required />
-          <ImageInput label="Work-in-progress photograph" name="progress" />
-        </Section>
-
-        <Section letter="F" title="Entry and fee review" caption="Only one entry per participant per competition period. The fee is charged when you register.">
+        <Section letter="D" title="Entry and fee review" caption="Only one registration per participant per competition period. The fee is charged when you register. Artwork is sent later from the submission portal.">
           {!nationality && <Field label="Fee category *" required><select name="feeCategory" className={inputStyle} value={feeClass} required onChange={e => setFeeClass(e.target.value)}><option value="">Choose fee category</option><option value="indian">Indian national</option><option value="foreign">Foreign national</option></select></Field>}
           <div className="self-end rounded-lg border border-ink/30 bg-brand-soft px-3 py-2 text-sm"><span className="block font-semibold">Registration fee</span><strong aria-live="polite">{fee}</strong></div>
-          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2"><input name="guardianConfirm" type="checkbox" required className="size-4 shrink-0 accent-brand" />I’m the parent or legal guardian. The child created this hand-drawn artwork independently, and this is their only entry for this period. *</label>
+          <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2"><input name="guardianConfirm" type="checkbox" required className="size-4 shrink-0 accent-brand" />I’m the parent or legal guardian, and this is the participant’s only registration for this period. *</label>
           <div className="sm:col-span-2"><button type="submit" className={action} disabled={submitting || !open || saved}>{submitting ? 'Registering…' : 'Pay and register'}</button></div>
           {feedback && <p ref={confirmation} role="status" className="rounded-lg border border-ink/30 bg-brand-wash p-3 text-sm font-bold sm:col-span-2">{feedback}</p>}
         </Section>

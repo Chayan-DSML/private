@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import winnersKit from "../../assets/doodlebhook-winners-kit.webp";
 import { DoodleRegistration } from "./DoodleRegistration";
+import { DoodleSubmission } from "./DoodleSubmission";
 import { DOODLE_MONTHS as months, DOODLE_THEMES as themes, doodleWindow } from "../../../shared/doodleCompetition.js";
 
 const descriptions = [
@@ -148,6 +149,9 @@ const eyebrow = 'inline-flex items-center gap-2 text-sm font-bold tracking-[.12e
 export function DoodleBhook() {
   const [registerOpen, setRegisterOpen] = useState(false)
   const registerDialog = useRef<HTMLDialogElement>(null)
+  const [submitOpen, setSubmitOpen] = useState(false)
+  const submitDialog = useRef<HTMLDialogElement>(null)
+  const [portalOpen, setPortalOpen] = useState(() => doodleWindow().open)
   const [month, setMonth] = useState(current)
   const [modal, setModal] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -169,12 +173,33 @@ export function DoodleBhook() {
     setRegisterOpen(true)
   }
 
+  function openSubmit() {
+    if (!portalOpen) return
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    setSubmitOpen(true)
+  }
+
   useEffect(() => {
     if (registerOpen && !registerDialog.current?.open) registerDialog.current?.showModal()
   }, [registerOpen])
 
+  useEffect(() => {
+    if (submitOpen && !submitDialog.current?.open) submitDialog.current?.showModal()
+  }, [submitOpen])
+
+  useEffect(() => {
+    fetch("/api/doodle-window").then(response => response.json()).then(body => {
+      if (typeof body?.open === "boolean") setPortalOpen(body.open)
+    }).catch(() => {})
+  }, [])
+
   function closeRegister() {
     setRegisterOpen(false)
+    if (returnFocus.current?.getClientRects().length) returnFocus.current.focus()
+  }
+
+  function closeSubmit() {
+    setSubmitOpen(false)
     if (returnFocus.current?.getClientRects().length) returnFocus.current.focus()
   }
 
@@ -227,7 +252,10 @@ export function DoodleBhook() {
             <h3 className="mt-2 font-display text-[clamp(1.9rem,4vw,3.35rem)] leading-none font-bold tracking-[-.055em]">{themes[month]}</h3>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-copy">{descriptions[month]}</p>
           </div>
-          <button type="button" className={primary} onClick={openRegister}>Register now <Icon name="arrow" size={18} /></button>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className={primary} onClick={openRegister}>Register now <Icon name="arrow" size={18} /></button>
+            <button type="button" className={secondary} disabled={!portalOpen} onClick={openSubmit}>{portalOpen ? "Submission portal" : "Submission portal closed"} <Icon name="arrow" size={18} /></button>
+          </div>
         </article>
       </section>
 
@@ -279,9 +307,12 @@ export function DoodleBhook() {
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div>
             <h2 className="font-display text-3xl leading-tight font-bold tracking-[-.045em] sm:text-4xl">Before you enter</h2>
-            <p className="mt-2 max-w-2xl text-base text-copy">Keep the original drawing until results are announced. Entries are open from the 1st to the 20th of each month.</p>
+            <p className="mt-2 max-w-2xl text-base text-copy">Keep the original drawing until results are announced. Register and pay first. The submission portal accepts artwork from the 1st to the 20th of each month.</p>
           </div>
-          <button type="button" className={secondary} onClick={openRegister}>Go to registration <Icon name="arrow" size={18} /></button>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className={secondary} onClick={openRegister}>Go to registration <Icon name="arrow" size={18} /></button>
+            <button type="button" className={primary} disabled={!portalOpen} onClick={openSubmit}>{portalOpen ? "Submission portal" : "Submission portal closed"} <Icon name="arrow" size={18} /></button>
+          </div>
         </div>
       </section>
     </div>
@@ -292,8 +323,17 @@ export function DoodleBhook() {
           <button type="button" aria-label="Close registration" autoFocus onClick={() => registerDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
         </div>
         <div className="[&_:is(input,select,textarea,button,fieldset)]:scroll-mt-20">
-          <DoodleRegistration competitionMonth={`${months[current]} 2027`} theme={themes[current]} />
+          <DoodleRegistration />
         </div>
+      </> : null}
+    </dialog>
+
+    <dialog ref={submitDialog} onClose={closeSubmit} aria-labelledby="submission-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-5xl scroll-pt-20 overflow-auto rounded-2xl border border-ink bg-brand-wash p-0 text-ink shadow-[5px_5px_0_var(--color-ink)] backdrop:bg-[#0f172aaa]">
+      {submitOpen ? <>
+        <div className="sticky top-0 z-10 flex justify-end bg-brand-wash/95 px-4 pt-4 sm:px-6">
+          <button type="button" aria-label="Close submission portal" autoFocus onClick={() => submitDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
+        </div>
+        <DoodleSubmission open={portalOpen} competitionMonth={`${months[current]} 2027`} theme={themes[current]} />
       </> : null}
     </dialog>
 
