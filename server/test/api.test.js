@@ -857,6 +857,106 @@ test("paid email migration keeps the earlier paid subscription", async () => {
   await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
 });
 
+function doodleSignature(orderId, paymentId) {
+  return crypto.createHmac("sha256", "test-secret").update(`${orderId}|${paymentId}`).digest("hex");
+}
+
+function doodlePng() {
+  return Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+}
+
+test("doodle registration needs the emailed code and a paid fee", async () => {
+  const email = `doodle-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const participant = `Asha ${crypto.randomUUID().slice(0, 6)}`;
+  await withSmtp(async (sent) => {
+    const missing = await postSubscription("/api/doodle-orders", {
+      email, emailCode: "123456", participantName: participant, dateOfBirth: "2018-06-01",
+      nationality: "IN", latitude: 12.97, longitude: 77.59,
+    }, "10.2.0.1");
+    assert.equal(missing.status, 403);
+
+    assert.equal((await postSubscription("/api/doodle-email-code", { email }, "10.2.0.1")).status, 200);
+    const code = mailedCode(sent[0]);
+    assert.match(sent[0], /doodleBhook email code/);
+    const wrong = await postSubscription("/api/doodle-orders", {
+      email, emailCode: "123456" === code ? "000000" : "123456", participantName: participant,
+      dateOfBirth: "2018-06-01", nationality: "IN", latitude: 12.97, longitude: 77.59,
+    }, "10.2.0.1");
+    assert.equal(wrong.status, 403);
+
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options) => (String(url).startsWith("https://api.razorpay.com/")
+      ? new Response(JSON.stringify({ id: `order_${email.slice(7, 15)}`, amount: 500 }))
+      : realFetch(url, options));
+    let order;
+    try {
+      await withRazorpayKeys(async () => {
+        order = await postSubscription("/api/doodle-orders", {
+          email, emailCode: code, participantName: participant, dateOfBirth: "2018-06-01",
+          nationality: "IN", latitude: 12.97, longitude: 77.59,
+        }, "10.2.0.1");
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    assert.equal(order.status, 201);
+    assert.equal(order.body.currency, "INR");
+    assert.equal(order.body.amountMinor, 500);
+
+    const unpaid = new FormData();
+    unpaid.set("email", email);
+    unpaid.set("participantName", participant);
+    unpaid.set("dateOfBirth", "2018-06-01");
+    unpaid.set("nationality", "IN");
+    unpaid.set("residenceCountry", "IN");
+    unpaid.set("residenceRegion", "Karnataka");
+    unpaid.set("city", "Bengaluru");
+    unpaid.set("participation", "Independent");
+    unpaid.set("guardianName", "Parent");
+    unpaid.set("relationship", "Parent");
+    unpaid.set("mobile", "+91 9876543210");
+    unpaid.set("artworkTitle", "River");
+    unpaid.set("paperSize", "A4");
+    unpaid.set("materials", "Crayons");
+    unpaid.set("guardianConfirm", "yes");
+    unpaid.set("latitude", "12.97");
+    unpaid.set("longitude", "77.59");
+    unpaid.set("artwork", new Blob([doodlePng()], { type: "image/png" }), "river.png");
+    const unpaidResponse = await fetch(`${base}/api/doodle-registrations`, { method: "POST", body: unpaid });
+    assert.equal(unpaidResponse.status, 400);
+
+    await withRazorpayKeys(async () => {
+      const paymentId = `pay_${email.slice(7, 15)}`;
+      const paid = new FormData();
+      for (const [key, value] of unpaid.entries()) {
+        if (key !== "artwork") paid.set(key, value);
+      }
+      paid.set("artwork", new Blob([doodlePng()], { type: "image/png" }), "river.png");
+      paid.set("feeId", order.body.feeId);
+      paid.set("razorpayOrderId", order.body.orderId);
+      paid.set("razorpayPaymentId", paymentId);
+      paid.set("razorpaySignature", doodleSignature(order.body.orderId, paymentId));
+      const saved = await fetch(`${base}/api/doodle-registrations`, {
+        method: "POST",
+        headers: { "X-Forwarded-For": "10.2.0.2" },
+        body: paid,
+      });
+      assert.equal(saved.status, 201);
+      const again = await postSubscription("/api/doodle-orders", {
+        email, emailCode: code, participantName: participant, dateOfBirth: "2018-06-01",
+        nationality: "IN", latitude: 12.97, longitude: 77.59,
+      }, "10.2.0.3");
+      assert.equal(again.status, 409);
+    });
+  });
+  await started.pool.query("DELETE FROM doodle_registrations WHERE email = ?", [email]);
+  await started.pool.query("DELETE FROM doodle_registration_fees WHERE email = ?", [email]);
+  await started.pool.query("DELETE FROM doodle_email_codes WHERE email = ?", [email]);
+});
+
 test("invalid public payloads are rejected", async () => {
   const response = await fetch(`${base}/api/waitlist`, {
     method: "POST",

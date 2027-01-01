@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import winnersKit from "../../assets/doodlebhook-winners-kit.webp";
 import { DoodleRegistration } from "./DoodleRegistration";
+import { DOODLE_MONTHS as months, DOODLE_THEMES as themes, doodleWindow } from "../../../shared/doodleCompetition.js";
 
-const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const themes = [
-  'A World Waiting to Be Explored', 'For the Love of Travel', 'Colours Across Cultures',
-  'Our Planet, Our Responsibility', 'Beyond the Horizon', 'Oceans Without Borders',
-  'Adventures Untold', 'Celebrating Cultural Heritage', 'The World Through Your Eyes',
-  'Festivals Without Borders', 'A World Full of Light', 'A Journey to Remember',
-]
 const descriptions = [
   'From the corners of your hometown to the farthest places you can imagine, show us what a world waiting to be explored looks like to you.',
   'Illustrate the places, people, and little moments that made you fall in love with travel.',
@@ -23,8 +17,7 @@ const descriptions = [
   'Show how light transforms a place, marks a celebration, or brings people together.',
   'Capture a journey that has stayed with you, long after you came home.',
 ]
-const now = new Date()
-const current = now.getFullYear() === 2027 ? now.getMonth() : 0
+const current = Math.max(0, doodleWindow().month - 1)
 const timeline = [
   ['01', 'Theme announced', 'A new prompt drops on the 1st.'],
   ['01–20', 'Submissions open', 'Send your original artwork through TourBhook.'],
@@ -286,7 +279,7 @@ export function DoodleBhook() {
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div>
             <h2 className="font-display text-3xl leading-tight font-bold tracking-[-.045em] sm:text-4xl">Before you enter</h2>
-            <p className="mt-2 max-w-2xl text-base text-copy">Keep the original drawing until results are announced. TourBhook will publish its artwork ownership and publication permissions before live entries open.</p>
+            <p className="mt-2 max-w-2xl text-base text-copy">Keep the original drawing until results are announced. Entries are open from the 1st to the 20th of each month.</p>
           </div>
           <button type="button" className={secondary} onClick={openRegister}>Go to registration <Icon name="arrow" size={18} /></button>
         </div>

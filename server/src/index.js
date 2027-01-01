@@ -23,6 +23,8 @@ import {
 } from "./razorpay.js";
 import { refundDuplicate, scheduleDuplicateRefunds } from "./subscriptionRefunds.js";
 import { checkEmailCode, sendEmailCode } from "./subscriptionEmailCode.js";
+import { readDoodleOrder, readDoodleRegistration, sendDoodleCodeMail } from "./doodleRegistration.js";
+import { doodleWindow } from "../../shared/doodleCompetition.js";
 import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptionCatalog.js";
 import {
   countryFromRequest,
@@ -210,6 +212,32 @@ export function createApp(pool, uploadDir) {
       const allowed = Object.prototype.hasOwnProperty.call(INSIGHT_TYPES, ext);
       callback(
         allowed ? null : new Error("Insights must be a PNG, JPG, or PDF"),
+        allowed,
+      );
+    },
+  });
+
+  const DOODLE_TYPES = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+  };
+  const doodleUpload = multer({
+    storage: resumeBucket
+      ? multer.memoryStorage()
+      : multer.diskStorage({
+          destination: uploadDir,
+          filename: (_req, file, callback) => {
+            const ext = path.extname(file.originalname).toLowerCase();
+            callback(null, `${crypto.randomUUID()}${ext}`);
+          },
+        }),
+    limits: { fileSize: 20 * 1024 * 1024 },
+    fileFilter: (_req, file, callback) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const allowed = Object.prototype.hasOwnProperty.call(DOODLE_TYPES, ext);
+      callback(
+        allowed ? null : new Error("Artwork must be a JPG, JPEG, or PNG"),
         allowed,
       );
     },
@@ -850,6 +878,232 @@ export function createApp(pool, uploadDir) {
     }
   });
 
+  app.get("/api/doodle-window", (_req, res) => {
+    const window = doodleWindow();
+    res.json({
+      open: window.open,
+      competitionMonth: window.competitionMonth,
+      theme: window.theme,
+    });
+  });
+
+  app.post("/api/doodle-email-code", publicWrite, async (req, res, next) => {
+    try {
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      if (!email || !EMAIL.test(email)) {
+        return res.status(400).json({ error: "Enter a valid email" });
+      }
+      if (!doodleWindow().open) {
+        return res.status(403).json({ error: "Entries for this month are open from the 1st to the 20th." });
+      }
+      const result = await sendEmailCode(pool, email, {
+        table: "doodle_email_codes",
+        sendMail: sendDoodleCodeMail,
+      });
+      if (result === "unavailable") {
+        return res.status(503).json({ error: "We cannot email a code right now, so registration is paused. Please try again later." });
+      }
+      if (result === "wait") {
+        return res.status(429).json({ error: "A code was sent to this email recently. Wait a minute, or an hour if you have asked several times." });
+      }
+      if (result === "failed") {
+        return res.status(502).json({ error: "The code could not be sent. Check the email address and try again." });
+      }
+      return res.json({ ok: true });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post("/api/doodle-orders", publicWrite, async (req, res, next) => {
+    try {
+      const entry = readDoodleOrder(req.body);
+      if (entry.error) return res.status(400).json({ error: entry.error });
+      const location = requireLocation(req.body, res);
+      if (!location) return;
+      const emailCode = String(req.body?.emailCode ?? "").trim();
+      if (!/^[0-9]{6}$/.test(emailCode) || !(await checkEmailCode(pool, entry.email, emailCode, { table: "doodle_email_codes" }))) {
+        return res.status(403).json({ error: "The email code is wrong or has expired. Request a new code." });
+      }
+      const existing = await query(
+        pool,
+        "SELECT id FROM doodle_registrations WHERE competition_month = ? AND participant_key = ? AND status = 'paid' LIMIT 1",
+        [entry.window.monthKey, entry.participantKey],
+      );
+      if (existing[0]) {
+        return res.status(409).json({ error: "This participant already has an entry for this month." });
+      }
+      const id = crypto.randomUUID();
+      let order;
+      try {
+        order = await createRazorpayOrder({
+          amountMinor: entry.fee.amountMinor,
+          currency: entry.fee.currency,
+          receipt: id,
+        });
+      } catch (error) {
+        return res.status(error.status || 502).json({ error: error.message });
+      }
+      await query(
+        pool,
+        `INSERT INTO doodle_registration_fees
+           (id, email, participant_key, competition_month, fee_class, currency, amount_minor,
+            razorpay_order_id, status, latitude, longitude)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+        [
+          id, entry.email, entry.participantKey, entry.window.monthKey, entry.fee.feeClass,
+          entry.fee.currency, entry.fee.amountMinor, order.orderId, location.latitude, location.longitude,
+        ],
+      );
+      return res.status(201).json({
+        ok: true,
+        feeId: id,
+        orderId: order.orderId,
+        amountMinor: order.amountPaise,
+        currency: entry.fee.currency,
+        keyId: order.keyId,
+        label: entry.fee.label,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post(
+    "/api/doodle-registrations",
+    publicWrite,
+    doodleUpload.fields([{ name: "artwork", maxCount: 1 }, { name: "progress", maxCount: 1 }]),
+    async (req, res, next) => {
+      const files = [...(req.files?.artwork || []), ...(req.files?.progress || [])];
+      const removeUploads = async () => {
+        await Promise.all(files.map((file) => (file.path ? fs.promises.unlink(file.path).catch(() => {}) : null)));
+      };
+      try {
+        const entry = readDoodleRegistration(req.body);
+        const artwork = req.files?.artwork?.[0];
+        if (entry.error || !artwork) {
+          await removeUploads();
+          return res.status(400).json({ error: entry.error || "Upload the artwork image" });
+        }
+        const place = requireLocation(req.body, res);
+        if (!place) {
+          await removeUploads();
+          return;
+        }
+        const feeId = text(req.body?.feeId, 36);
+        const orderId = text(req.body?.razorpayOrderId, 64);
+        const paymentId = text(req.body?.razorpayPaymentId, 64);
+        const signature = text(req.body?.razorpaySignature, 128);
+        if (!feeId || !orderId || !paymentId || !signature || !verifyPaymentSignature(orderId, paymentId, signature)) {
+          await removeUploads();
+          return res.status(400).json({ error: "The registration fee is required" });
+        }
+        const paidAlready = await query(
+          pool,
+          "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
+          [paymentId],
+        );
+        if (paidAlready[0]) {
+          await removeUploads();
+          return res.json({ ok: true, id: paidAlready[0].id, alreadySaved: true });
+        }
+        const progress = req.files?.progress?.[0];
+        const saveImage = async (file, prefix) => {
+          const ext = path.extname(file.originalname).toLowerCase();
+          const storedName = resumeBucket ? `doodle/${crypto.randomUUID()}${ext}` : file.filename;
+          if (resumeBucket) {
+            await saveResume(resumeBucket, storedName, file.buffer, DOODLE_TYPES[ext]);
+          }
+          return {
+            filename: path.basename(file.originalname).replace(/[\r\n"]/g, ""),
+            storedName,
+            prefix,
+          };
+        };
+        const artworkFile = await saveImage(artwork, "artwork");
+        const progressFile = progress ? await saveImage(progress, "progress") : null;
+        const id = crypto.randomUUID();
+        const connection = await pool.getConnection();
+        try {
+          await connection.beginTransaction();
+          const [fees] = await connection.query(
+            `SELECT id, email, participant_key, competition_month, fee_class, currency, amount_minor,
+                    razorpay_order_id, status
+             FROM doodle_registration_fees WHERE id = ? FOR UPDATE`,
+            [feeId],
+          );
+          const fee = fees[0];
+          if (
+            !fee ||
+            fee.status !== "pending" ||
+            fee.email !== entry.email ||
+            fee.participant_key !== entry.participantKey ||
+            fee.competition_month !== entry.window.monthKey ||
+            fee.fee_class !== entry.fee.feeClass ||
+            fee.currency !== entry.fee.currency ||
+            Number(fee.amount_minor) !== entry.fee.amountMinor ||
+            fee.razorpay_order_id !== orderId
+          ) {
+            await connection.rollback();
+            await removeUploads();
+            if (resumeBucket) {
+              await deleteResume(resumeBucket, artworkFile.storedName);
+              if (progressFile) await deleteResume(resumeBucket, progressFile.storedName);
+            }
+            return res.status(400).json({ error: "The registration fee is required" });
+          }
+          await connection.query(
+            `INSERT INTO doodle_registrations (
+               id, participant_name, date_of_birth, age, age_category, gender, nationality,
+               residence_country, residence_region, city, postal_code, school_name, grade,
+               school_city, school_board, art_academy, art_teacher, participation, guardian_name,
+               relationship, email, mobile, whatsapp, language, competition_month, theme,
+               artwork_title, paper_size, inspiration, story, completed_on, materials,
+               artwork_filename, artwork_stored_name, progress_filename, progress_stored_name,
+               fee_class, currency, amount_minor, razorpay_order_id, razorpay_payment_id,
+               status, participant_key, latitude, longitude
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'paid', ?, ?, ?)`,
+            [
+              id, entry.participantName, entry.dateOfBirth, entry.age, entry.ageCategory, entry.gender,
+              entry.nationality, entry.residenceCountry, entry.residenceRegion, entry.city, entry.postalCode,
+              entry.schoolName, entry.grade, entry.schoolCity, entry.schoolBoard, entry.artAcademy,
+              entry.artTeacher, entry.participation, entry.guardianName, entry.relationship, entry.email,
+              entry.mobile, entry.whatsapp, entry.language, entry.window.monthKey, entry.window.theme,
+              entry.artworkTitle, entry.paperSize, entry.inspiration, entry.story, entry.completedOn,
+              entry.materials, artworkFile.filename, artworkFile.storedName, progressFile?.filename || null,
+              progressFile?.storedName || null, entry.fee.feeClass, entry.fee.currency, entry.fee.amountMinor,
+              orderId, paymentId, entry.participantKey, place.latitude, place.longitude,
+            ],
+          );
+          await connection.query(
+            `UPDATE doodle_registration_fees
+             SET status = 'used', razorpay_payment_id = ?
+             WHERE id = ? AND status = 'pending'`,
+            [paymentId, feeId],
+          );
+          await connection.commit();
+        } catch (error) {
+          await connection.rollback();
+          await removeUploads();
+          if (resumeBucket) {
+            await deleteResume(resumeBucket, artworkFile.storedName);
+            if (progressFile) await deleteResume(resumeBucket, progressFile.storedName);
+          }
+          if (error?.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({ error: "This participant already has an entry for this month." });
+          }
+          throw error;
+        } finally {
+          connection.release();
+        }
+        return res.status(201).json({ ok: true, id });
+      } catch (error) {
+        await removeUploads();
+        return next(error);
+      }
+    },
+  );
+
   app.post("/api/subscription-email-code", publicWrite, async (req, res, next) => {
     try {
       const email = text(req.body?.email, 320)?.toLowerCase();
@@ -1242,6 +1496,48 @@ export function createApp(pool, uploadDir) {
     }
   });
 
+  app.get("/api/admin/doodle-registrations", requireAdmin, async (_req, res, next) => {
+    try {
+      const items = await query(
+        pool,
+        `SELECT id, participant_name, date_of_birth, age_category, email, guardian_name,
+                competition_month, theme, artwork_title, fee_class, currency, amount_minor,
+                razorpay_payment_id, artwork_filename, progress_filename, created_at
+         FROM doodle_registrations ORDER BY created_at DESC`,
+      );
+      res.json({ items });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/doodle-registrations/:id/:kind", requireAdmin, async (req, res, next) => {
+    try {
+      const kind = req.params.kind === "progress" ? "progress" : req.params.kind === "artwork" ? "artwork" : "";
+      if (!kind) return res.status(404).json({ error: "File not found" });
+      const rows = await query(
+        pool,
+        `SELECT ${kind}_filename AS filename, ${kind}_stored_name AS stored_name
+         FROM doodle_registrations WHERE id = ?`,
+        [req.params.id],
+      );
+      const row = rows[0];
+      if (!row?.stored_name) return res.status(404).json({ error: "File not found" });
+      if (isCloudResume(row.stored_name)) {
+        const stream = await openResume(resumeBucket, row.stored_name);
+        if (!stream) return res.status(404).json({ error: "File not found" });
+        res.setHeader("Content-Disposition", attachmentDisposition(row.filename));
+        stream.on("error", next);
+        return stream.pipe(res);
+      }
+      const filePath = path.join(uploadDir, path.basename(row.stored_name));
+      if (!fs.existsSync(filePath)) return res.status(404).json({ error: "File not found" });
+      return res.download(filePath, path.basename(row.filename).replace(/[\r\n"]/g, ""));
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   const distDir = process.env.STATIC_DIR
     ? path.resolve(process.env.STATIC_DIR)
     : path.resolve(serverRoot, "../dist");
@@ -1313,13 +1609,14 @@ export function createApp(pool, uploadDir) {
 
   app.use((error, _req, res, _next) => {
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
-      const label = error.field === "instagramInsights" ? "Insights" : "Resume";
-      return res.status(400).json({ error: `${label} must be 5MB or smaller` });
+      const label = error.field === "instagramInsights" ? "Insights" : error.field === "artwork" || error.field === "progress" ? "Artwork" : "Resume";
+      const limit = label === "Artwork" ? "20MB" : "5MB";
+      return res.status(400).json({ error: `${label} must be ${limit} or smaller` });
     }
     if (error?.type === "entity.parse.failed") {
       return res.status(400).json({ error: "Invalid JSON" });
     }
-    if (error instanceof Error && /^(Resume|Insights) must be/.test(error.message)) {
+    if (error instanceof Error && /^(Resume|Insights|Artwork) must be/.test(error.message)) {
       return res.status(400).json({ error: error.message });
     }
     console.error(error);
