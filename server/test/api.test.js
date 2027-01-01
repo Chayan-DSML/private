@@ -592,6 +592,7 @@ test("an email code locks after five wrong guesses and expires", async () => {
     await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
     assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.3")).status, 200);
     code = mailedCode(sent[1]);
+    assert.notEqual((await orderRequest(email, code, "10.1.0.3")).status, 403);
     await started.pool.query("UPDATE subscription_email_codes SET expires_at = CURRENT_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE email = ?", [email]);
     assert.equal((await orderRequest(email, code, "10.1.0.3")).status, 403);
 
@@ -626,34 +627,33 @@ test("a failed resend keeps the delivered code and does not use up the hourly li
   await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
 });
 
-test("a send that outlasts the cooldown cannot replace a newer code", async () => {
-  const email = `slow-${crypto.randomUUID().slice(0, 8)}@example.com`;
-  const stored = async () => {
-    const [rows] = await started.pool.query(
-      "SELECT code_hash, sends FROM subscription_email_codes WHERE email = ?",
-      [email],
-    );
-    return rows[0];
-  };
-  let arrived;
-  let release;
-  const firstArrived = new Promise((resolve) => { arrived = resolve; });
-  const held = new Promise((resolve) => { release = resolve; });
-  await withSmtp(async () => {
-    const slow = postSubscription("/api/subscription-email-code", { email }, "10.1.0.7");
-    await firstArrived;
-    await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
-    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.8")).status, 200);
-    const newer = await stored();
-    release();
-    assert.equal((await slow).status, 429);
-    assert.deepEqual(await stored(), newer);
-  }, (index) => {
-    if (index !== 0) return undefined;
-    arrived();
-    return held;
-  });
-  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+test("a slow send stays valid whether a later resend succeeds or fails", async () => {
+  for (const [laterFails, ip] of [[false, "10.1.0.7"], [true, "10.1.0.8"]]) {
+    const email = `slow-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    let arrived;
+    let release;
+    const firstArrived = new Promise((resolve) => { arrived = resolve; });
+    const held = new Promise((resolve) => { release = resolve; });
+    await withSmtp(async (sent) => {
+      const slow = postSubscription("/api/subscription-email-code", { email }, ip);
+      await firstArrived;
+      await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
+      const port = process.env.SMTP_PORT;
+      if (laterFails) process.env.SMTP_PORT = "1";
+      const later = await postSubscription("/api/subscription-email-code", { email }, ip);
+      assert.equal(later.status, laterFails ? 502 : 200);
+      process.env.SMTP_PORT = port;
+      release();
+      assert.equal((await slow).status, 200);
+      if (!laterFails) assert.equal(mailedCode(sent[1]), mailedCode(sent[0]));
+      assert.notEqual((await orderRequest(email, mailedCode(sent[0]), ip)).status, 403);
+    }, (index) => {
+      if (index !== 0) return undefined;
+      arrived();
+      return held;
+    });
+    await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+  }
 });
 
 test("no code can be requested when email sending is not set up", async () => {
