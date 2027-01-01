@@ -2,8 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import logoLight from "../imports/logo-light.png";
 import logoDark from "../imports/logo-dark.png";
 import {
-  Menu,
-  Moon,
   Sparkles,
   Zap,
   MessageSquare,
@@ -25,7 +23,6 @@ import {
   Users,
   ArrowRight,
   Upload,
-  Sun,
   Building2,
   Copy,
   Check,
@@ -41,6 +38,7 @@ import { SeedGrowth } from "./components/SeedGrowth";
 import { PulseEditorial, RoundedVideoBox } from "./components/PulseEditorial";
 import { UdaanBhook } from "./components/UdaanBhook";
 import { SubscribeBhook } from "./components/SubscribeBhook";
+import { SiteNav } from "./components/SiteNav";
 type Page =
   | "home"
   | "about"
@@ -1558,7 +1556,6 @@ export default function App() {
     useState(false);
   const [contactSubmitted, setContactSubmitted] =
     useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [waitlistCount, setWaitlistCount] = useState(0);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(
     null,
@@ -1651,7 +1648,6 @@ export default function App() {
 
   const navigateTo = (page: Page, section?: string) => {
     sectionTarget.current = section ?? null;
-    setMobileMenuOpen(false);
     const nextUrl = pathForPage(page, section);
     const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
@@ -1685,7 +1681,6 @@ export default function App() {
   };
 
   const openJob = (id: string) => {
-    setMobileMenuOpen(false);
     const nextUrl = `/crewbhook/roles/${encodeURIComponent(id)}`;
     const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
@@ -1696,7 +1691,6 @@ export default function App() {
 
   const openPulse = (slug?: string) => {
     sectionTarget.current = null;
-    setMobileMenuOpen(false);
     const nextUrl = slug ? `/pulsebhook/${encodeURIComponent(slug)}` : "/pulsebhook";
     const here = `${window.location.pathname}${window.location.search}${window.location.hash}`;
     if (here !== nextUrl) window.history.pushState({}, "", nextUrl);
@@ -2117,169 +2111,13 @@ export default function App() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-gray-50 to-white">
       <>
-      {/* Navigation */}
-      <nav className="sticky top-0 z-40 w-full border-b border-slate-100/50 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-8">
-          <button
-            onClick={() => navigateTo("home")}
-            className="group flex shrink-0 items-center gap-3 transition-opacity hover:opacity-90"
-          >
-            <img
-              src={dark ? logoDark : logoLight}
-              alt="TourBhook"
-              className="h-12 w-auto shrink-0"
-            />
-            <div className="flex shrink-0 flex-col">
-              <span className="whitespace-nowrap text-2xl font-bold tracking-tight text-slate-900 text-left">
-                Tour<span className="bg-gradient-to-r from-teal-600 to-teal-500 bg-clip-text text-transparent">Bhook</span>
-              </span>
-              <span className="whitespace-nowrap text-[10px] text-slate-500 -mt-1">
-                A Pramahar Technologies Product
-              </span>
-            </div>
-          </button>
-
-          <div className="hidden items-center gap-x-3 whitespace-nowrap text-sm font-medium text-slate-500 xl:flex">
-            <button
-              onClick={() => navigateTo("about")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "about" ? "font-semibold text-slate-900" : ""}`}
-            >
-              About us
-            </button>
-            <button
-              onClick={() => navigateTo("pulse")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "pulse" ? "font-semibold text-slate-900" : ""}`}
-            >
-              pulseBhook
-            </button>
-            <button
-              onClick={() => navigateTo("seed")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "seed" ? "font-semibold text-slate-900" : ""}`}
-            >
-              seedBhook
-            </button>
-            <button
-              onClick={() => navigateTo("miles")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "miles" ? "font-semibold text-slate-900" : ""}`}
-            >
-              milesBhook
-            </button>
-            <button
-              onClick={() => navigateTo("udaan")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "udaan" ? "font-semibold text-slate-900" : ""}`}
-            >
-              udaanBhook
-            </button>
-            <button
-              onClick={() => navigateTo("subscribe")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "subscribe" ? "font-semibold text-slate-900" : ""}`}
-            >
-              subscribeBhook
-            </button>
-            <button
-              onClick={() => navigateTo("crewbhook")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "crewbhook" || currentPage === "careers" || currentPage === "job-detail" ? "font-semibold text-slate-900" : ""}`}
-            >
-              crewBhook
-            </button>
-            <button
-              onClick={() => navigateTo("partner")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "partner" ? "font-semibold text-slate-900" : ""}`}
-            >
-              Partner
-            </button>
-            <button
-              onClick={() => navigateTo("ceo")}
-              className={`transition-colors hover:text-slate-900 ${currentPage === "ceo" ? "font-semibold text-slate-900" : ""}`}
-            >
-              CEO's Office
-            </button>
-            <button
-              type="button"
-              aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-              onClick={() => setDark((on) => !on)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:border-teal-500 hover:text-teal-600"
-            >
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-          </div>
-
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-slate-900 xl:hidden"
-          >
-            <Menu className="h-6 w-6" />
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="border-t border-slate-100 bg-white px-4 py-6 shadow-lg xl:hidden">
-            <div className="flex flex-col space-y-4">
-              <button
-                onClick={() => navigateTo("about")}
-                className={`text-left font-medium ${currentPage === "about" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                About us
-              </button>
-              <button
-                onClick={() => navigateTo("pulse")}
-                className={`text-left font-medium ${currentPage === "pulse" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                pulseBhook
-              </button>
-              <button
-                onClick={() => navigateTo("seed")}
-                className={`text-left font-medium ${currentPage === "seed" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                seedBhook
-              </button>
-              <button
-                onClick={() => navigateTo("miles")}
-                className={`text-left font-medium ${currentPage === "miles" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                milesBhook
-              </button>
-              <button
-                onClick={() => navigateTo("udaan")}
-                className={`text-left font-medium ${currentPage === "udaan" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                udaanBhook
-              </button>
-              <button
-                onClick={() => navigateTo("subscribe")}
-                className={`text-left font-medium ${currentPage === "subscribe" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                subscribeBhook
-              </button>
-              <button
-                onClick={() => navigateTo("home", "services")}
-                className="text-left font-medium text-slate-600"
-              >
-                Our services
-              </button>
-              <button
-                onClick={() => navigateTo("crewbhook")}
-                className={`text-left font-medium ${currentPage === "crewbhook" || currentPage === "careers" || currentPage === "job-detail" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                crewBhook
-              </button>
-              <button
-                onClick={() => navigateTo("ceo")}
-                className={`text-left font-medium ${currentPage === "ceo" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                CEO's Office
-              </button>
-              <button
-                onClick={() => navigateTo("partner")}
-                className={`text-left font-medium ${currentPage === "partner" ? "text-teal-600" : "text-slate-600"}`}
-              >
-                Partner
-              </button>
-            </div>
-          </div>
-        )}
-      </nav>
+      <SiteNav
+        currentPage={currentPage}
+        dark={dark}
+        onToggleDark={() => setDark((on) => !on)}
+        onNavigate={navigateTo}
+        logo={dark ? logoDark : logoLight}
+      />
 
       <main className="flex-grow">
         {/* Home Page */}
