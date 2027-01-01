@@ -181,7 +181,7 @@ const PAGES = [
       "Pay for a TourBhook Voyager subscription. Prices follow the country you are viewing from.",
     body: `
       <h1>subscribeBhook</h1>
-      <p>subscribeBhook is the TourBhook page for paying a Voyager subscription. The page sells the subscription only. It asks for a name, an email, a phone number, and the country code for that phone number. After Razorpay confirms the payment, the page shows the app download link, the sign-in steps, and a temporary password.</p>
+      <p>subscribeBhook is the TourBhook page for paying a Voyager subscription. The page sells the subscription only. It asks for a name, an email, a phone number, and the country code for that phone number. Before payment, the buyer enters a code sent to that email address. After Razorpay confirms the payment, the page shows the app download link, the sign-in steps, and a temporary password.</p>
       <h2>Plans</h2>
       <p>There are three Voyager plans. Monthly covers up to 2 AI-planned trips per month with unlimited edits. Annual covers up to 10 AI-planned trips per year with unlimited edits. Lifetime covers up to 10 AI-planned trips every year, for life, with unlimited edits. Annual is selected when the page opens. The plan features are the Voyager features already described in the terms: unlimited edits and AI route optimizations, AI destination review digests, 4.5 or higher smart routing, date-matched local events and festivals, custom packing checklists, and priority support.</p>
       <h2>Country prices</h2>

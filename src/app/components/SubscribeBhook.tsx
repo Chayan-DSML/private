@@ -44,6 +44,11 @@ export function SubscribeBhook() {
   const [pending, setPending] = useState(false);
   const [paid, setPaid] = useState<{ email: string; temporaryPassword: string; emailed: boolean } | null>(null);
   const [passwordNote, setPasswordNote] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [codeNote, setCodeNote] = useState("");
+  const [sendingCode, setSendingCode] = useState(false);
+  const emailInput = useRef<HTMLInputElement>(null);
   const countryPicked = useRef(false);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const offer = offerForCountry(country);
@@ -73,6 +78,20 @@ export function SubscribeBhook() {
     };
   }, []);
 
+  const sendCode = async () => {
+    if (!emailInput.current?.reportValidity()) return;
+    setCodeNote("");
+    setSendingCode(true);
+    try {
+      await postJson("/api/subscription-email-code", { email });
+      setCodeNote(`We emailed a 6-digit code to ${email}. Check spam if you do not see it.`);
+    } catch (error) {
+      setCodeNote(error instanceof Error ? error.message : "Could not send the code");
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -84,7 +103,8 @@ export function SubscribeBhook() {
       const place = await deviceLocation();
       const order = await postJson("/api/subscription-orders", {
         name: String(data.get("name") || ""),
-        email: String(data.get("email") || ""),
+        email,
+        emailCode,
         phone,
         dialCode,
         plan: selected.plan,
@@ -270,7 +290,7 @@ export function SubscribeBhook() {
           <div>
             <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">Pay for the subscription</h2>
             <p className="mt-4 max-w-xl text-slate-600">
-              Enter your name, email, phone number, and country code. After Razorpay confirms the payment, this page shows the app download link, sign-in steps, and a temporary password.
+              Enter your name, email, and phone number, then the code we email to you. After Razorpay confirms the payment, this page shows the app download link, sign-in steps, and a temporary password.
             </p>
           </div>
           {paid ? (
@@ -302,9 +322,45 @@ export function SubscribeBhook() {
                 Full name
                 <input name="name" required maxLength={200} className={fieldClass} />
               </label>
+              <div className="grid gap-2">
+                <label htmlFor="subscriber-email" className="text-sm font-semibold text-slate-900">Email</label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <input
+                    ref={emailInput}
+                    id="subscriber-email"
+                    name="email"
+                    type="email"
+                    required
+                    maxLength={320}
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                      setEmailCode("");
+                      setCodeNote("");
+                    }}
+                    className={fieldClass}
+                  />
+                  <button type="button" onClick={sendCode} disabled={sendingCode} className="min-h-11 shrink-0 cursor-pointer rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:opacity-60">
+                    {sendingCode ? "Sending" : "Send code"}
+                  </button>
+                </div>
+                {codeNote ? <p className="text-sm text-slate-600" role="status">{codeNote}</p> : null}
+              </div>
               <label className="grid gap-2 text-sm font-semibold text-slate-900">
-                Email
-                <input name="email" type="email" required maxLength={320} className={fieldClass} />
+                Email code
+                <input
+                  name="emailCode"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  required
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  title="Enter the 6-digit code from your email"
+                  placeholder="6-digit code"
+                  value={emailCode}
+                  onChange={(event) => setEmailCode(event.target.value.replace(/\D+/g, ""))}
+                  className={fieldClass}
+                />
               </label>
               <div className="grid gap-4 sm:grid-cols-[140px_1fr]">
                 <label className="grid gap-2 text-sm font-semibold text-slate-900">

@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -487,6 +488,123 @@ test("a formatted subscription phone reaches the location check", async () => {
   });
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, "Location access is required");
+});
+
+async function withSmtp(run) {
+  const sent = [];
+  const smtp = net.createServer((socket) => {
+    let buffer = "";
+    let message = null;
+    socket.write("220 test\r\n");
+    socket.on("data", (chunk) => {
+      buffer += chunk;
+      let end;
+      while ((end = buffer.indexOf("\r\n")) >= 0) {
+        const line = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        if (message !== null) {
+          if (line === ".") {
+            sent.push(message);
+            message = null;
+            socket.write("250 queued\r\n");
+          } else message += `${line}\n`;
+        } else if (line.startsWith("EHLO")) socket.write("250-test\r\n250 AUTH PLAIN\r\n");
+        else if (line.startsWith("AUTH")) socket.write("235 ok\r\n");
+        else if (line === "DATA") {
+          message = "";
+          socket.write("354 go\r\n");
+        } else if (line === "QUIT") socket.end("221 bye\r\n");
+        else socket.write("250 ok\r\n");
+      }
+    });
+  });
+  await new Promise((resolve) => smtp.listen(0, "127.0.0.1", resolve));
+  Object.assign(process.env, {
+    SMTP_HOST: "127.0.0.1",
+    SMTP_PORT: String(smtp.address().port),
+    SMTP_USER: "sender@example.com",
+    SMTP_PASS: "test",
+    SMTP_IGNORE_TLS: "true",
+  });
+  try {
+    await run(sent);
+  } finally {
+    for (const name of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_IGNORE_TLS"]) delete process.env[name];
+    await new Promise((resolve) => smtp.close(resolve));
+  }
+}
+
+async function postSubscription(path, body, ip) {
+  const response = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+function orderRequest(email, emailCode, ip) {
+  return postSubscription("/api/subscription-orders", {
+    name: "Test User", email, emailCode, phone: "9876543210", dialCode: "+91",
+    plan: "annual", country: "IN", latitude: 12.97, longitude: 77.59,
+  }, ip);
+}
+
+const mailedCode = (message) => message.match(/code is (\d{6})/)[1];
+const otherCode = (code) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
+
+test("a payment order needs the code emailed to that address", async () => {
+  const email = `code-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  await withSmtp(async (sent) => {
+    assert.equal((await orderRequest(email, "123456", "10.1.0.1")).status, 403);
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.1")).status, 200);
+    const code = mailedCode(sent[0]);
+    assert.equal((await orderRequest(email, "", "10.1.0.1")).status, 403);
+    assert.equal((await orderRequest(email, otherCode(code), "10.1.0.1")).status, 403);
+    assert.equal((await orderRequest(`other-${email}`, code, "10.1.0.1")).status, 403);
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options) => (String(url).startsWith("https://api.razorpay.com/")
+      ? new Response(JSON.stringify({ id: `order_${email.slice(5, 13)}`, amount: 141602 }))
+      : realFetch(url, options));
+    try {
+      await withRazorpayKeys(async () => {
+        assert.equal((await orderRequest(email, code, "10.1.0.1")).status, 201);
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+  await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
+  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+});
+
+test("an email code locks after five wrong guesses and expires", async () => {
+  const email = `guess-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  await withSmtp(async (sent) => {
+    await postSubscription("/api/subscription-email-code", { email }, "10.1.0.2");
+    let code = mailedCode(sent[0]);
+    for (let guess = 0; guess < 5; guess += 1) {
+      await orderRequest(email, otherCode(code), "10.1.0.2");
+    }
+    assert.equal((await orderRequest(email, code, "10.1.0.2")).status, 403);
+
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.3")).status, 429);
+    await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.3")).status, 200);
+    code = mailedCode(sent[1]);
+    await started.pool.query("UPDATE subscription_email_codes SET expires_at = CURRENT_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE email = ?", [email]);
+    assert.equal((await orderRequest(email, code, "10.1.0.3")).status, 403);
+
+    await started.pool.query("UPDATE subscription_email_codes SET sends = 5, sent_at = NULL WHERE email = ?", [email]);
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.3")).status, 429);
+    assert.equal(sent.length, 2);
+  });
+  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+});
+
+test("no code can be requested when email sending is not set up", async () => {
+  const result = await postSubscription("/api/subscription-email-code", { email: "nomail@example.com" }, "10.1.0.4");
+  assert.equal(result.status, 503);
 });
 
 test("overlapping confirmations return the stored temporary password", async () => {

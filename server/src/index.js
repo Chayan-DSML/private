@@ -22,6 +22,7 @@ import {
   verifyPaymentSignature,
 } from "./razorpay.js";
 import { refundDuplicate, scheduleDuplicateRefunds } from "./subscriptionRefunds.js";
+import { checkEmailCode, sendEmailCode } from "./subscriptionEmailCode.js";
 import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptionCatalog.js";
 import {
   countryFromRequest,
@@ -844,6 +845,28 @@ export function createApp(pool, uploadDir) {
     }
   });
 
+  app.post("/api/subscription-email-code", publicWrite, async (req, res, next) => {
+    try {
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      if (!email || !EMAIL.test(email)) {
+        return res.status(400).json({ error: "Enter a valid email" });
+      }
+      const result = await sendEmailCode(pool, email);
+      if (result === "unavailable") {
+        return res.status(503).json({ error: "We cannot email a code right now, so payments are paused. Please try again later." });
+      }
+      if (result === "wait") {
+        return res.status(429).json({ error: "A code was sent to this email recently. Wait a minute, or an hour if you have asked several times." });
+      }
+      if (result === "failed") {
+        return res.status(502).json({ error: "The code could not be sent. Check the email address and try again." });
+      }
+      return res.json({ ok: true });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   app.post("/api/subscription-orders", publicWrite, async (req, res, next) => {
     try {
       const name = text(req.body?.name, 200);
@@ -865,6 +888,10 @@ export function createApp(pool, uploadDir) {
       }
       const location = requireLocation(req.body, res);
       if (!location) return;
+      const emailCode = String(req.body?.emailCode ?? "").trim();
+      if (!/^[0-9]{6}$/.test(emailCode) || !(await checkEmailCode(pool, email, emailCode))) {
+        return res.status(403).json({ error: "The email code is wrong or has expired. Request a new code." });
+      }
       const existing = await query(
         pool,
         "SELECT id FROM website_subscriptions WHERE email = ? AND status = 'paid' LIMIT 1",

@@ -70,10 +70,10 @@ export async function countryFromRequest(req) {
   }
 }
 
-export async function sendSubscriptionMail({ email, name, planLabel, password }) {
+export function createMailer() {
   const user = String(process.env.SMTP_USER || "").trim();
   const pass = String(process.env.SMTP_PASS || "");
-  if (!user || !pass) return false;
+  if (!user || !pass) return null;
   const port = Number(process.env.SMTP_PORT || 587);
   const transport = nodemailer.createTransport({
     host: process.env.SMTP_HOST || "smtp.gmail.com",
@@ -81,10 +81,34 @@ export async function sendSubscriptionMail({ email, name, planLabel, password })
     secure: port === 465,
     auth: { user, pass },
     ignoreTLS: process.env.SMTP_IGNORE_TLS === "true",
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
   });
-  const sender = String(process.env.SMTP_FROM || user).trim();
-  await transport.sendMail({
-    from: sender,
+  const from = String(process.env.SMTP_FROM || user).trim();
+  return (message) => transport.sendMail({ from, ...message });
+}
+
+export async function sendVerificationCodeMail(mailer, { email, code, minutes }) {
+  await mailer({
+    to: email,
+    subject: "Your TourBhook email code",
+    text: [
+      `Your TourBhook email code is ${code}`,
+      "",
+      `Enter it on the subscribeBhook page to continue to payment. It is valid for ${minutes} minutes.`,
+      "",
+      "If you did not ask for this code, ignore this email.",
+      "",
+      "TourBhook",
+    ].join("\n"),
+  });
+}
+
+export async function sendSubscriptionMail({ email, name, planLabel, password }) {
+  const mailer = createMailer();
+  if (!mailer) return false;
+  await mailer({
     to: email,
     subject: "Your TourBhook subscription",
     text: [
