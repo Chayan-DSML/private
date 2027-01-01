@@ -1211,6 +1211,66 @@ test("a reused doodle payment cannot refund a saved registration", async () => {
   await started.pool.query("DELETE FROM doodle_email_codes WHERE email IN (?, ?)", [firstEmail, secondEmail]);
 });
 
+test("many doodle payment confirms finish without waiting on the connection pool", async () => {
+  const { doodleWindow } = await import("../../shared/doodleCompetition.js");
+  if (!doodleWindow().registrationOpen) return;
+  const stamp = crypto.randomUUID().slice(0, 8);
+  const count = 12;
+  const people = Array.from({ length: count }, (_, index) => ({
+    email: `doodle-pool-${stamp}-${index}@example.com`,
+    participant: `Pool ${stamp} ${index}`,
+  }));
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    const href = String(url);
+    if (href.startsWith("https://api.razorpay.com/v1/orders")) {
+      const receipt = JSON.parse(options.body).receipt;
+      return new Response(JSON.stringify({ id: `order_${receipt.slice(0, 8)}`, amount: 500 }));
+    }
+    return realFetch(url, options);
+  };
+  try {
+    await withSmtp(async (sent) => {
+      await withRazorpayKeys(async () => {
+        const prepared = [];
+        for (const [index, person] of people.entries()) {
+          const ip = `10.7.0.${index + 1}`;
+          assert.equal((await postSubscription("/api/doodle-email-code", { email: person.email }, ip)).status, 200);
+          const code = mailedCode(sent[index]);
+          const order = await postSubscription("/api/doodle-orders", {
+            email: person.email, emailCode: code, participantName: person.participant, dateOfBirth: "2018-06-01",
+            nationality: "IN", latitude: 12.97, longitude: 77.59,
+          }, ip);
+          assert.equal(order.status, 201);
+          const paymentId = `pay_${stamp}_${index}`;
+          prepared.push({
+            ip,
+            body: {
+              email: person.email, participantName: person.participant, dateOfBirth: "2018-06-01", nationality: "IN",
+              residenceCountry: "IN", residenceRegion: "Karnataka", city: "Bengaluru",
+              participation: "Independent", guardianName: "Parent", relationship: "Parent",
+              mobile: "+91 9876543210", guardianConfirm: "yes", latitude: 12.97, longitude: 77.59,
+              feeId: order.body.feeId,
+              razorpayOrderId: order.body.orderId,
+              razorpayPaymentId: paymentId,
+              razorpaySignature: doodleSignature(order.body.orderId, paymentId),
+            },
+          });
+        }
+        const results = await Promise.all(prepared.map((item) => postSubscription("/api/doodle-registrations", item.body, item.ip)));
+        assert.deepEqual(results.map((result) => result.status), Array(count).fill(201));
+      });
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const person of people) {
+      await started.pool.query("DELETE FROM doodle_registrations WHERE email = ?", [person.email]);
+      await started.pool.query("DELETE FROM doodle_registration_fees WHERE email = ?", [person.email]);
+      await started.pool.query("DELETE FROM doodle_email_codes WHERE email = ?", [person.email]);
+    }
+  }
+});
+
 test("a refunded doodle fee can be retried and a failed refund can finish", async () => {
   const { doodleWindow } = await import("../../shared/doodleCompetition.js");
   if (!doodleWindow().registrationOpen) return;

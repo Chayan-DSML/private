@@ -972,6 +972,8 @@ export function createApp(pool, uploadDir) {
   });
 
   async function withDoodlePaymentLock(paymentId, work) {
+    // Keep the named lock on the same connection that confirms the payment.
+    // Holding one pooled connection and then waiting for another can exhaust the pool.
     const connection = await pool.getConnection();
     const lockName = crypto.createHash("sha256").update(`doodle-pay:${paymentId}`).digest("hex");
     try {
@@ -982,7 +984,7 @@ export function createApp(pool, uploadDir) {
         throw error;
       }
       try {
-        return await work();
+        return await work(connection);
       } finally {
         await connection.query("SELECT RELEASE_LOCK(?)", [lockName]);
       }
@@ -991,8 +993,7 @@ export function createApp(pool, uploadDir) {
     }
   }
 
-  async function refundUnusedDoodleFee(feeId, paymentId, orderId) {
-    const connection = await pool.getConnection();
+  async function refundUnusedDoodleFee(connection, feeId, paymentId, orderId) {
     let shouldRefund = false;
     try {
       await connection.beginTransaction();
@@ -1037,14 +1038,11 @@ export function createApp(pool, uploadDir) {
     } catch (error) {
       await connection.rollback();
       throw error;
-    } finally {
-      connection.release();
     }
     if (!shouldRefund) return { refunded: false };
     const refund = await refundRazorpayPayment(paymentId, "doodleBhook registration could not be saved");
     if (!refund?.refundId) return { refunded: false };
-    await query(
-      pool,
+    await connection.query(
       `UPDATE doodle_registration_fees
        SET status = 'refunded', razorpay_refund_id = ?
        WHERE id = ? AND status = 'refunding' AND razorpay_payment_id = ?`,
@@ -1082,15 +1080,13 @@ export function createApp(pool, uploadDir) {
       if (!feeId || !orderId || !paymentId || !signature || !verifyPaymentSignature(orderId, paymentId, signature)) {
         return res.status(400).json({ error: "The registration fee is required" });
       }
-      return await withDoodlePaymentLock(paymentId, async () => {
-        const paidAlready = await query(
-          pool,
+      return await withDoodlePaymentLock(paymentId, async (connection) => {
+        const [paidAlready] = await connection.query(
           "SELECT id FROM doodle_registrations WHERE razorpay_payment_id = ? LIMIT 1",
           [paymentId],
         );
         if (paidAlready[0]) return res.json({ ok: true, id: paidAlready[0].id, alreadySaved: true });
         const id = crypto.randomUUID();
-        const connection = await pool.getConnection();
         try {
           await connection.beginTransaction();
           const [fees] = await connection.query(
@@ -1112,7 +1108,7 @@ export function createApp(pool, uploadDir) {
             fee.razorpay_order_id !== orderId
           ) {
             await connection.rollback();
-            const outcome = await refundUnusedDoodleFee(feeId, paymentId, orderId);
+            const outcome = await refundUnusedDoodleFee(connection, feeId, paymentId, orderId);
             if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
             if (outcome.foreignPayment) {
               return res.status(400).json({ error: "The registration fee did not match this form." });
@@ -1152,7 +1148,7 @@ export function createApp(pool, uploadDir) {
         } catch (error) {
           await connection.rollback();
           if (error?.code === "ER_DUP_ENTRY") {
-            const outcome = await refundUnusedDoodleFee(feeId, paymentId, orderId);
+            const outcome = await refundUnusedDoodleFee(connection, feeId, paymentId, orderId);
             if (outcome.savedId) return res.json({ ok: true, id: outcome.savedId, alreadySaved: true });
             if (outcome.foreignPayment) {
               return res.status(409).json({ error: "This participant is already registered for this month." });
@@ -1164,8 +1160,6 @@ export function createApp(pool, uploadDir) {
             });
           }
           throw error;
-        } finally {
-          connection.release();
         }
         return res.status(201).json({ ok: true, id });
       });

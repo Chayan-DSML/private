@@ -216,7 +216,8 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
     setSubmitting(true)
     try {
       const place = await deviceLocation()
-      const payload = pendingPayload.current ?? {
+      const pending = readPending()
+      const payload = pendingPayload.current ?? pending?.payload ?? {
         participantName,
         dateOfBirth: dob,
         nationality,
@@ -265,6 +266,7 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
           pendingPayload.current = payload
           feePaid = await payFee(order, guardianName, address, (paid) => {
             captured.current = paid
+            pendingPayload.current = payload
             setPaidFee(paid)
             sessionStorage.setItem(pendingKey, JSON.stringify({ fee: paid, payload }))
             if (checkoutClosed) setFeedback('The fee is paid. Submit the registration to finish.')
@@ -304,8 +306,8 @@ export function DoodleRegistration({ onCheckout, onRegistered }: { onCheckout?: 
         sessionStorage.removeItem(pendingKey)
         pendingPayload.current = null
         setPaidFee(null)
-      } else if (!readPending()) {
-        pendingPayload.current = null
+      } else {
+        pendingPayload.current = readPending()?.payload ?? null
       }
       setFeedback(message)
     } finally {
