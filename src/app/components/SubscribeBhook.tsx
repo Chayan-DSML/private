@@ -357,6 +357,7 @@ export function SubscribeBhook() {
                   required
                   pattern="[0-9]{6}"
                   maxLength={6}
+                  readOnly={sendingCode}
                   title="Enter the 6-digit code from your email"
                   placeholder="6-digit code"
                   value={emailCode}

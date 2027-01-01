@@ -490,7 +490,7 @@ test("a formatted subscription phone reaches the location check", async () => {
   assert.equal((await response.json()).error, "Location access is required");
 });
 
-async function withSmtp(run) {
+async function withSmtp(run, beforeAccept) {
   const sent = [];
   const smtp = net.createServer((socket) => {
     let buffer = "";
@@ -506,7 +506,7 @@ async function withSmtp(run) {
           if (line === ".") {
             sent.push(message);
             message = null;
-            socket.write("250 queued\r\n");
+            Promise.resolve(beforeAccept?.(sent.length - 1)).then(() => socket.write("250 queued\r\n"));
           } else message += `${line}\n`;
         } else if (line.startsWith("EHLO")) socket.write("250-test\r\n250 AUTH PLAIN\r\n");
         else if (line.startsWith("AUTH")) socket.write("235 ok\r\n");
@@ -622,6 +622,36 @@ test("a failed resend keeps the delivered code and does not use up the hourly li
     assert.deepEqual(await stored(), { code_hash: delivered.code_hash, sends: 1, sent_at: null });
     const order = await orderRequest(email, mailedCode(sent[0]), "10.1.0.5");
     assert.notEqual(order.status, 403);
+  });
+  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+});
+
+test("a send that outlasts the cooldown cannot replace a newer code", async () => {
+  const email = `slow-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const stored = async () => {
+    const [rows] = await started.pool.query(
+      "SELECT code_hash, sends FROM subscription_email_codes WHERE email = ?",
+      [email],
+    );
+    return rows[0];
+  };
+  let arrived;
+  let release;
+  const firstArrived = new Promise((resolve) => { arrived = resolve; });
+  const held = new Promise((resolve) => { release = resolve; });
+  await withSmtp(async () => {
+    const slow = postSubscription("/api/subscription-email-code", { email }, "10.1.0.7");
+    await firstArrived;
+    await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.8")).status, 200);
+    const newer = await stored();
+    release();
+    assert.equal((await slow).status, 429);
+    assert.deepEqual(await stored(), newer);
+  }, (index) => {
+    if (index !== 0) return undefined;
+    arrived();
+    return held;
   });
   await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
 });

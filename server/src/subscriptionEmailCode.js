@@ -31,26 +31,32 @@ export async function sendEmailCode(pool, email) {
     [email],
   );
   if (!claimed.affectedRows) return "wait";
+  // A send can outlast the one-minute cooldown, so later writes apply only while this claim is current.
+  const [{ claim }] = await query(
+    pool,
+    "SELECT CAST(sent_at AS CHAR) AS claim FROM subscription_email_codes WHERE email = ?",
+    [email],
+  );
   try {
     await sendVerificationCodeMail(mailer, { email, code, minutes: VALID_MINUTES });
   } catch (error) {
     console.error("verification code email failed:", error.message);
     await query(
       pool,
-      "UPDATE subscription_email_codes SET sent_at = NULL, sends = IF(sends > 0, sends - 1, 0) WHERE email = ?",
-      [email],
+      "UPDATE subscription_email_codes SET sent_at = NULL, sends = IF(sends > 0, sends - 1, 0) WHERE email = ? AND sent_at = ?",
+      [email, claim],
     );
     return "failed";
   }
   // Saved only after delivery, so a failed resend leaves the earlier code usable.
-  await query(
+  const saved = await query(
     pool,
     `UPDATE subscription_email_codes
      SET code_hash = ?, attempts = 0, expires_at = CURRENT_TIMESTAMP(3) + INTERVAL ${VALID_MINUTES} MINUTE
-     WHERE email = ?`,
-    [codeHash(email, code), email],
+     WHERE email = ? AND sent_at = ?`,
+    [codeHash(email, code), email, claim],
   );
-  return "sent";
+  return saved.affectedRows ? "sent" : "wait";
 }
 
 export async function checkEmailCode(pool, email, code) {
