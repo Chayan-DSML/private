@@ -423,16 +423,19 @@ test("one caller cannot trigger unlimited country lookups", async (t) => {
     lookups += 1;
     return Promise.resolve(Response.json({ country_code: "SG" }));
   });
-  const countries = [];
-  for (let i = 0; i < 23; i += 1) {
+  const countryFor = async (visitor) => {
     const response = await fetch(`${base}/api/subscription-offer`, {
-      headers: { "X-Forwarded-For": `198.51.100.${i}, 203.0.113.9` },
+      headers: { "X-Forwarded-For": `${visitor}, 203.0.113.9` },
     });
     assert.equal(response.status, 200);
-    countries.push((await response.json()).country);
-  }
+    return (await response.json()).country;
+  };
+  const countries = [];
+  for (let i = 0; i < 23; i += 1) countries.push(await countryFor(`198.51.100.${i}`));
   assert.equal(lookups, 20);
   assert.deepEqual(countries.slice(19), ["SG", "IN", "IN", "IN"]);
+  assert.equal(await countryFor("198.51.100.0"), "SG");
+  assert.equal(lookups, 20);
 });
 
 test("subscription offer uses the India book price plus GST and the platform fee", async () => {

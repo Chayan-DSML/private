@@ -52,11 +52,18 @@ export function clientIp(req) {
   return raw.replace(/^::ffff:/, "");
 }
 
+const countryCache = new Map();
+const COUNTRY_CACHE_MS = 24 * 60 * 60_000;
+const COUNTRY_CACHE_SIZE = 5000;
+
 export async function countryFromRequest(req, mayLookUp) {
   const header = String(req.headers["cf-ipcountry"] || req.headers["x-appengine-country"] || "").trim().toUpperCase();
   if (/^[A-Z]{2}$/.test(header) && header !== "ZZ") return header;
   const ip = clientIp(req);
-  if (!ip || ip === "127.0.0.1" || ip === "::1" || !mayLookUp()) return null;
+  if (!ip || ip === "127.0.0.1" || ip === "::1") return null;
+  const cached = countryCache.get(ip);
+  if (cached && Date.now() - cached.at < COUNTRY_CACHE_MS) return cached.code;
+  if (!mayLookUp()) return null;
   try {
     const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, {
       signal: AbortSignal.timeout(2500),
@@ -64,7 +71,10 @@ export async function countryFromRequest(req, mayLookUp) {
     if (!response.ok) return null;
     const body = await response.json();
     const code = String(body?.country_code || "").trim().toUpperCase();
-    return /^[A-Z]{2}$/.test(code) ? code : null;
+    if (!/^[A-Z]{2}$/.test(code)) return null;
+    if (countryCache.size >= COUNTRY_CACHE_SIZE) countryCache.delete(countryCache.keys().next().value);
+    countryCache.set(ip, { code, at: Date.now() });
+    return code;
   } catch {
     return null;
   }
