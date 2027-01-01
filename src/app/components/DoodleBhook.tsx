@@ -66,13 +66,6 @@ function followAnchor(event: MouseEvent<HTMLAnchorElement>) {
   if (link.hash === "#main") (target as HTMLElement).focus();
 }
 
-function Brand() {
-  return <a href="#top" onClick={followAnchor} aria-label="doodleBhook home" className="inline-flex min-h-11 items-center gap-2.5">
-    <span className="grid size-9 rotate-[-8deg] place-items-center rounded-[10px] border border-ink bg-brand-bright"><Icon name="star" size={24} /></span>
-    <span className="font-display text-[25px] leading-none font-bold tracking-[-.075em]">doodle<span className="text-brand">Bhook</span></span>
-  </a>
-}
-
 function HeroArt() {
   return <svg className="block h-auto w-full" viewBox="0 0 626 500" role="img" aria-labelledby="hero-art-title">
     <title id="hero-art-title">Illustrated passport poster: a smiling globe, paper plane, mountains, and waves</title>
@@ -159,7 +152,7 @@ const shell = 'mx-auto w-full max-w-[1376px] px-5 sm:px-9 lg:px-14'
 const heading = 'font-display text-[clamp(2.6rem,5vw,4.6rem)] leading-[.98] font-bold tracking-[-.07em]'
 const eyebrow = 'inline-flex items-center gap-2 text-sm font-bold tracking-[.12em] uppercase'
 
-export function DoodleBhook({ onHome }: { onHome: () => void }) {
+export function DoodleBhook() {
   const [registerOpen, setRegisterOpen] = useState(false)
   const registerDialog = useRef<HTMLDialogElement>(null)
   const [month, setMonth] = useState(current)
@@ -215,11 +208,6 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-bright/40 bg-brand-bright/10 px-3 py-1.5 text-sm font-bold tracking-[.075em] text-brand-soft uppercase"><Icon name="star" size={15} /> Monthly art competition</p>
           <h1 className="mt-6 font-display text-[clamp(2.5rem,5.55vw,5.4rem)] leading-[.96] font-extrabold tracking-[-.075em] text-white">Your Creativity.<br /><span className="relative inline-block text-brand-soft">Our Identity.<svg className="absolute -bottom-[9%] left-[2%] h-[14%] w-[96%]" viewBox="0 0 410 19" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C111 2 264-3 406 8M81 17c120-8 211-10 278-5" stroke="var(--color-brand-bright)" strokeWidth="3.5" strokeLinecap="round" fill="none" /></svg></span></h1>
           <p className="mt-7 max-w-[490px] text-base leading-[1.65] text-slate-300 lg:text-lg">doodleBhook invites artists ages 5–12 to reimagine the TourBhook logo by hand, using their imagination, travel experiences, and what they’ve learned about different cultures.</p>
-          <div className="mt-7 flex flex-wrap gap-3.5">
-            <button type="button" className={`${primary} focus-visible:outline-white`} onClick={openRegister}>Register now <Icon name="diagonal" size={18} /></button>
-            <a className={`${secondary} focus-visible:outline-white`} href="#how-it-works" onClick={followAnchor}>How it works <Icon name="arrow" size={18} /></a>
-          </div>
-          <p className="mt-5 flex flex-wrap items-center gap-x-2 text-sm font-semibold text-slate-300"><span className="size-2.5 rounded-full border border-ink bg-brand-bright" /> ₹5 Indian nationals <span aria-hidden="true">·</span> US$2.00 foreign nationals</p>
         </div>
         <div className="overflow-hidden rounded-[18px] border-[1.5px] border-brand-soft/40 shadow-[5px_6px_0_var(--color-ink)]"><HeroArt /></div>
         </div>
@@ -232,13 +220,10 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
       </div>
 
       <section id="themes" className={`${shell} scroll-mt-5 py-13 lg:py-[72px]`}>
-        <div className="flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <p className={`${eyebrow} text-brand`}><Icon name="star" size={17} /> The creative calendar</p>
-            <h2 className={`${heading} mt-2.5`}>2027 Monthly Themes</h2>
-            <p className="mt-3 text-base text-copy">Twelve months, twelve ways to see the world differently.</p>
-          </div>
-          <label className="flex items-center gap-2.5 rounded-lg border border-ink bg-white pl-3 text-brand"><Icon name="calendar" size={19} /><span className="sr-only">Choose a theme month</span><select value={month} onChange={e => setMonth(Number(e.target.value))} className="min-h-11 rounded-r-lg bg-white pr-3.5 text-sm font-bold text-ink">{months.map((name, index) => <option key={name} value={index}>{name} 2027</option>)}</select></label>
+        <div>
+          <p className={`${eyebrow} text-brand`}><Icon name="star" size={17} /> The creative calendar</p>
+          <h2 className={`${heading} mt-2.5`}>2027 Monthly Themes</h2>
+          <p className="mt-3 text-base text-copy">Twelve months, twelve ways to see the world differently.</p>
         </div>
         <div className="mt-7 grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12" aria-label="2027 theme months">
           {months.map((name, index) => <button key={name} aria-pressed={month === index} aria-controls="month-theme" aria-label={`${name}: ${themes[index]}`} className={`min-h-11 rounded-lg border border-ink/30 text-sm font-bold ${month === index ? 'border-brand bg-brand text-white focus-visible:outline-ink' : 'bg-white hover:bg-brand-wash'}`} onClick={() => setMonth(index)}>{name.slice(0, 3)}</button>)}
@@ -307,14 +292,6 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
         </div>
       </section>
     </div>
-
-    <footer className="border-t border-ink/20 bg-slate-100">
-      <div className={`${shell} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-5`}>
-        <Brand />
-        <p className="text-sm font-semibold">A TourBhook initiative for artists everywhere.</p>
-        <button type="button" onClick={onHome} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand hover:underline">Visit TourBhook <Icon name="diagonal" size={17} /></button>
-      </div>
-    </footer>
 
     <dialog ref={registerDialog} onClose={closeRegister} aria-labelledby="registration-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-6xl scroll-pt-20 overflow-auto rounded-2xl border border-ink bg-brand-wash p-0 text-ink shadow-[5px_5px_0_var(--color-ink)] backdrop:bg-[#0f172aaa]">
       {registerOpen ? <>

@@ -5461,7 +5461,7 @@ export default function App() {
 
         {currentPage === "subscribe" && <SubscribeBhook />}
 
-        {currentPage === "doodle" && <DoodleBhook onHome={() => navigateTo("home")} />}
+        {currentPage === "doodle" && <DoodleBhook />}
 
         {!["home","about","crewbhook","careers","partner","job-detail","roadmap","press","ceo","faqs","pulse","seed","miles","udaan","subscribe","doodle"].includes(currentPage) && (
           <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center animate-in fade-in duration-500">
