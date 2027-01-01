@@ -415,6 +415,26 @@ test("feature wishlist votes only increase", async () => {
   assert.equal(missing.status, 404);
 });
 
+test("one caller cannot trigger unlimited country lookups", async (t) => {
+  const realFetch = globalThis.fetch;
+  let lookups = 0;
+  t.mock.method(globalThis, "fetch", (input, init) => {
+    if (!String(input).startsWith("https://ipwho.is/")) return realFetch(input, init);
+    lookups += 1;
+    return Promise.resolve(Response.json({ country_code: "SG" }));
+  });
+  const countries = [];
+  for (let i = 0; i < 23; i += 1) {
+    const response = await fetch(`${base}/api/subscription-offer`, {
+      headers: { "X-Forwarded-For": `198.51.100.${i}, 203.0.113.9` },
+    });
+    assert.equal(response.status, 200);
+    countries.push((await response.json()).country);
+  }
+  assert.equal(lookups, 20);
+  assert.deepEqual(countries.slice(19), ["SG", "IN", "IN", "IN"]);
+});
+
 test("subscription offer uses the India book price plus GST and the platform fee", async () => {
   const response = await fetch(`${base}/api/subscription-offer?country=IN`);
   assert.equal(response.status, 200);

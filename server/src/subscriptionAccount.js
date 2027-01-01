@@ -52,11 +52,11 @@ export function clientIp(req) {
   return raw.replace(/^::ffff:/, "");
 }
 
-export async function countryFromRequest(req) {
+export async function countryFromRequest(req, mayLookUp) {
   const header = String(req.headers["cf-ipcountry"] || req.headers["x-appengine-country"] || "").trim().toUpperCase();
   if (/^[A-Z]{2}$/.test(header) && header !== "ZZ") return header;
   const ip = clientIp(req);
-  if (!ip || ip === "127.0.0.1" || ip === "::1") return null;
+  if (!ip || ip === "127.0.0.1" || ip === "::1" || !mayLookUp()) return null;
   try {
     const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`, {
       signal: AbortSignal.timeout(2500),

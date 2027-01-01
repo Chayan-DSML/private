@@ -101,18 +101,22 @@ function optionalUrl(value) {
   return trimmed;
 }
 
+function takeHit(key, max, windowMs) {
+  const now = Date.now();
+  const recent = (hits.get(key) || []).filter((time) => now - time < windowMs);
+  if (recent.length >= max) return false;
+  recent.push(now);
+  hits.set(key, recent);
+  return true;
+}
+
 function rateLimit(max, windowMs) {
   return (req, res, next) => {
-    const key = `${req.ip}:${req.path}`;
-    const now = Date.now();
-    const recent = (hits.get(key) || []).filter((time) => now - time < windowMs);
-    if (recent.length >= max) {
+    if (!takeHit(`${req.ip}:${req.path}`, max, windowMs)) {
       return res
         .status(429)
         .json({ error: "Too many requests. Try again shortly." });
     }
-    recent.push(now);
-    hits.set(key, recent);
     return next();
   };
 }
@@ -834,7 +838,8 @@ export function createApp(pool, uploadDir) {
   app.get("/api/subscription-offer", async (req, res, next) => {
     try {
       const requested = text(req.query?.country, 8);
-      const detected = requested || (await countryFromRequest(req)) || "IN";
+      const mayLookUp = () => takeHit(`${req.ip}:country-lookup`, 20, 10 * 60_000);
+      const detected = requested || (await countryFromRequest(req, mayLookUp)) || "IN";
       res.json({
         ...offerForCountry(detected),
         detectedCountry: requested ? null : detected,
