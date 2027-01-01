@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS job_applications (
   id CHAR(36) NOT NULL PRIMARY KEY,
   role_id VARCHAR(80) NOT NULL,
   role_title VARCHAR(200) NOT NULL,
+  level VARCHAR(120) NULL,
   full_name VARCHAR(200) NOT NULL,
   email VARCHAR(320) NOT NULL,
   phone VARCHAR(40) NULL,
@@ -125,6 +126,35 @@ CREATE TABLE IF NOT EXISTS creator_registration_fees (
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
 );
 
+CREATE TABLE IF NOT EXISTS website_subscriptions (
+  id CHAR(36) NOT NULL PRIMARY KEY,
+  name VARCHAR(200) NOT NULL,
+  email VARCHAR(320) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  dial_code VARCHAR(8) NOT NULL,
+  country VARCHAR(8) NOT NULL,
+  plan VARCHAR(20) NOT NULL,
+  currency CHAR(3) NOT NULL,
+  base_minor INT NOT NULL,
+  gst_minor INT NOT NULL,
+  platform_minor INT NOT NULL,
+  total_minor INT NOT NULL,
+  password_hash VARCHAR(255) NULL,
+  razorpay_order_id VARCHAR(64) NOT NULL,
+  razorpay_payment_id VARCHAR(64) NULL,
+  razorpay_refund_id VARCHAR(64) NULL,
+  temporary_password_seal VARCHAR(255) NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'pending',
+  latitude DECIMAL(9,6) NOT NULL,
+  longitude DECIMAL(9,6) NOT NULL,
+  created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  paid_at TIMESTAMP(3) NULL,
+  paid_email VARCHAR(320) GENERATED ALWAYS AS (CASE WHEN status = 'paid' THEN email ELSE NULL END) STORED,
+  KEY subscription_email (email),
+  KEY subscription_order (razorpay_order_id),
+  UNIQUE KEY subscription_paid_email (paid_email)
+);
+
 CREATE TABLE IF NOT EXISTS admin_users (
   id CHAR(36) NOT NULL PRIMARY KEY,
   email VARCHAR(320) NOT NULL,
@@ -132,3 +162,13 @@ CREATE TABLE IF NOT EXISTS admin_users (
   created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   UNIQUE KEY admin_email (email)
 );
+
+CREATE TABLE IF NOT EXISTS subscription_email_codes (
+  email VARCHAR(320) NOT NULL PRIMARY KEY,
+  code_hash CHAR(64) NULL,
+  expires_at TIMESTAMP(3) NULL,
+  sent_at TIMESTAMP(3) NULL,
+  attempts INT UNSIGNED NOT NULL DEFAULT 0,
+  sends INT UNSIGNED NOT NULL DEFAULT 0,
+  window_started_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

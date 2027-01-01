@@ -84,26 +84,87 @@ export async function migrate(pool) {
     "VARCHAR(64) NULL",
   );
   await ensureSeedPayments(pool);
+  await ensureWebsiteSubscriptions(pool);
   await ensurePulseReads(pool);
   await ensureFeatureVotes(pool);
 }
 
-const PULSE_READ_START = {
-  "pramahar-editorial": 561,
-  "android-live": 512,
-  "beyond-bookings": 624,
-  "jaipur-vision": 487,
+async function ensureWebsiteSubscriptions(pool) {
+  await ensureColumn(
+    pool,
+    "website_subscriptions",
+    "temporary_password_seal",
+    "VARCHAR(255) NULL",
+  );
+  await ensureColumn(
+    pool,
+    "website_subscriptions",
+    "razorpay_refund_id",
+    "VARCHAR(64) NULL",
+  );
+  const [columns] = await pool.query(
+    "SHOW COLUMNS FROM website_subscriptions LIKE 'paid_email'",
+  );
+  if (columns.length === 0) {
+    await pool.query(
+      `ALTER TABLE website_subscriptions
+       ADD COLUMN paid_email VARCHAR(320)
+       GENERATED ALWAYS AS (CASE WHEN status = 'paid' THEN email ELSE NULL END) STORED`,
+    );
+  }
+  await pool.query(
+    `UPDATE website_subscriptions AS extra
+     INNER JOIN website_subscriptions AS keeper
+       ON keeper.email = extra.email
+      AND keeper.status = 'paid'
+      AND extra.status = 'paid'
+      AND (
+        COALESCE(keeper.paid_at, keeper.created_at) < COALESCE(extra.paid_at, extra.created_at)
+        OR (
+          COALESCE(keeper.paid_at, keeper.created_at) = COALESCE(extra.paid_at, extra.created_at)
+          AND keeper.id < extra.id
+        )
+      )
+     SET extra.status = 'duplicate'`,
+  );
+  const [indexes] = await pool.query(
+    "SHOW INDEX FROM website_subscriptions WHERE Key_name = 'subscription_paid_email'",
+  );
+  if (indexes.length === 0) {
+    await pool.query(
+      "ALTER TABLE website_subscriptions ADD UNIQUE KEY subscription_paid_email (paid_email)",
+    );
+  }
+}
+
+const PULSE_READ_FLOOR = 150001;
+const PULSE_READ_CEILING = 199999;
+
+const PULSE_READ_SLUGS = {
+  "pramahar-editorial": true,
+  "android-live": true,
+  "beyond-bookings": true,
+  "jaipur-vision": true,
 };
 
 export function pulseReadSlugs() {
-  return PULSE_READ_START;
+  return PULSE_READ_SLUGS;
+}
+
+export function randomPulseReads() {
+  return PULSE_READ_FLOOR + Math.floor(Math.random() * (PULSE_READ_CEILING - PULSE_READ_FLOOR + 1));
 }
 
 async function ensurePulseReads(pool) {
-  for (const [slug, reads] of Object.entries(PULSE_READ_START)) {
+  for (const slug of Object.keys(PULSE_READ_SLUGS)) {
+    const reads = randomPulseReads();
     await pool.query(
       "INSERT IGNORE INTO pulse_reads (slug, read_count) VALUES (?, ?)",
       [slug, reads],
+    );
+    await pool.query(
+      "UPDATE pulse_reads SET read_count = ? WHERE slug = ? AND read_count < ?",
+      [reads, slug, PULSE_READ_FLOOR],
     );
   }
 }
@@ -173,6 +234,7 @@ async function ensureWaitlistReferrals(pool) {
     await ensureColumn(pool, table, "latitude", "DECIMAL(9,6) NULL");
     await ensureColumn(pool, table, "longitude", "DECIMAL(9,6) NULL");
   }
+  await ensureColumn(pool, "job_applications", "level", "VARCHAR(120) NULL");
 
   const [missing] = await pool.query(
     "SELECT id FROM waitlist_signups WHERE referral_code IS NULL",

@@ -5,6 +5,13 @@
 
 @theme {
   --font-sans: "Montserrat", sans-serif;
+  --animate-market-pulse: market-pulse 2.05s ease-out 2;
+
+  @keyframes market-pulse {
+    0% { opacity: 0; r: 3px; }
+    12% { opacity: .62; }
+    75%, 100% { opacity: 0; r: 10px; }
+  }
   --color-teal-50: #e8fbfe;
   --color-teal-100: #c5f6fc;
   --color-teal-200: #8eecf8;

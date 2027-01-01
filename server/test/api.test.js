@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -16,6 +17,8 @@ process.env.PORT = "0";
 process.env.UPLOAD_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "tourbhook-uploads-"));
 
 const { start } = await import("../src/index.js");
+const { migrate } = await import("../src/db.js");
+const { refundDuplicates } = await import("../src/subscriptionRefunds.js");
 
 const started = await start();
 const base = `http://127.0.0.1:${started.port}`;
@@ -304,6 +307,7 @@ test("job application stores the resume for an admin download", async () => {
   const items = (await list.json()).items;
   assert.equal(items[0].id, id);
   assert.equal(items[0].resume_filename, "avery-chen-resume.pdf");
+  assert.equal(items[0].level, null);
 
   const resume = await fetch(`${base}/api/admin/applications/${id}/resume`, {
     headers,
@@ -313,6 +317,48 @@ test("job application stores the resume for an admin download", async () => {
 
   const missing = await fetch(`${base}/api/admin/applications/${id}/resume`);
   assert.equal(missing.status, 401);
+});
+
+test("doomscrolling applications require a level and store it", async () => {
+  const form = new FormData();
+  form.set("roleId", "doomscrolling-social-media-intelligence");
+  form.set("roleTitle", "Doomscrolling & Social Media Intelligence — Level 2 - Social Media Intelligence Intern");
+  form.set("fullName", "Riya Shah");
+  form.set("email", "riya@example.com");
+  form.set("phone", "+91 90000 00001");
+  form.set("experience", "Fresher");
+  form.set("whyJoin", "I want to turn social media research into useful insights.");
+  form.set("latitude", "12.97");
+  form.set("longitude", "77.59");
+  form.set(
+    "resume",
+    new File(["%PDF-1.1 resume"], "riya-shah-resume.pdf", {
+      type: "application/pdf",
+    }),
+  );
+
+  const missingLevel = await fetch(`${base}/api/applications`, {
+    method: "POST",
+    body: form,
+  });
+  assert.equal(missingLevel.status, 400);
+  assert.equal((await missingLevel.json()).error, "Choose the level you are applying for");
+
+  form.set("level", "Level 2 - Social Media Intelligence Intern");
+  const created = await fetch(`${base}/api/applications`, {
+    method: "POST",
+    body: form,
+  });
+  assert.equal(created.status, 201);
+  const { id } = await created.json();
+
+  const token = await login();
+  const list = await fetch(`${base}/api/admin/applications`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const item = (await list.json()).items.find((row) => row.id === id);
+  assert.equal(item.level, "Level 2 - Social Media Intelligence Intern");
+  assert.match(item.role_title, /Level 2/);
 });
 
 test("admin login stops password guessing", async () => {
@@ -342,10 +388,10 @@ test("opening a pulse story adds one read", async () => {
   const listedResponse = await fetch(`${base}/api/pulse-reads`);
   assert.equal(listedResponse.status, 200);
   const listed = await listedResponse.json();
-  assert.ok(listed.reads["pramahar-editorial"] >= 400);
-  assert.ok(listed.reads["android-live"] >= 400);
-  assert.ok(listed.reads["beyond-bookings"] >= 400);
-  assert.ok(listed.reads["jaipur-vision"] >= 400);
+  assert.ok(listed.reads["pramahar-editorial"] > 150000);
+  assert.ok(listed.reads["android-live"] > 150000);
+  assert.ok(listed.reads["beyond-bookings"] > 150000);
+  assert.ok(listed.reads["jaipur-vision"] > 150000);
   const opened = await fetch(`${base}/api/pulse-reads/beyond-bookings`, { method: "POST" });
   assert.equal(opened.status, 200);
   const body = await opened.json();
@@ -367,6 +413,448 @@ test("feature wishlist votes only increase", async () => {
   assert.equal((await again.json()).votes, before + 2);
   const missing = await fetch(`${base}/api/feature-votes/nope`, { method: "POST" });
   assert.equal(missing.status, 404);
+});
+
+test("one caller cannot trigger unlimited country lookups", async (t) => {
+  const realFetch = globalThis.fetch;
+  let lookups = 0;
+  t.mock.method(globalThis, "fetch", (input, init) => {
+    if (!String(input).startsWith("https://ipwho.is/")) return realFetch(input, init);
+    lookups += 1;
+    return Promise.resolve(Response.json({ country_code: "SG" }));
+  });
+  const countryFor = async (visitor) => {
+    const response = await fetch(`${base}/api/subscription-offer`, {
+      headers: { "X-Forwarded-For": `${visitor}, 203.0.113.9` },
+    });
+    assert.equal(response.status, 200);
+    return (await response.json()).country;
+  };
+  const countries = [];
+  for (let i = 0; i < 23; i += 1) countries.push(await countryFor(`198.51.100.${i}`));
+  assert.equal(lookups, 20);
+  assert.deepEqual(countries.slice(19), ["SG", "IN", "IN", "IN"]);
+  assert.equal(await countryFor("198.51.100.0"), "SG");
+  assert.equal(lookups, 20);
+});
+
+test("subscription offer uses the India book price plus GST and the platform fee", async () => {
+  const response = await fetch(`${base}/api/subscription-offer?country=IN`);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.country, "IN");
+  const monthly = body.plans.find((plan) => plan.plan === "monthly");
+  assert.equal(monthly.baseMinor, 14900);
+  assert.equal(monthly.totalMinor, 17597);
+  const lifetime = body.plans.find((plan) => plan.plan === "lifetime");
+  assert.equal(lifetime.baseMinor, 699900);
+});
+
+function withRazorpayKeys(run) {
+  const previousId = process.env.RAZORPAY_KEY_ID;
+  const previousSecret = process.env.RAZORPAY_KEY_SECRET;
+  process.env.RAZORPAY_KEY_ID = "rzp_test_key";
+  process.env.RAZORPAY_KEY_SECRET = "test-secret";
+  return Promise.resolve()
+    .then(run)
+    .finally(() => {
+      if (previousId === undefined) delete process.env.RAZORPAY_KEY_ID;
+      else process.env.RAZORPAY_KEY_ID = previousId;
+      if (previousSecret === undefined) delete process.env.RAZORPAY_KEY_SECRET;
+      else process.env.RAZORPAY_KEY_SECRET = previousSecret;
+    });
+}
+
+function paymentSignature(orderId, paymentId) {
+  return crypto.createHmac("sha256", "test-secret").update(`${orderId}|${paymentId}`).digest("hex");
+}
+
+async function insertPendingSubscription(id, email, orderId) {
+  await started.pool.query(
+    `INSERT INTO website_subscriptions
+      (id, name, email, phone, dial_code, country, plan, currency,
+       base_minor, gst_minor, platform_minor, total_minor,
+       razorpay_order_id, status, latitude, longitude)
+     VALUES (?, 'Test User', ?, '9876543210', '+91', 'IN', 'annual', 'INR',
+       119900, 21582, 120, 141602, ?, 'pending', 12.970000, 77.590000)`,
+    [id, email, orderId],
+  );
+}
+
+async function verifySubscription(id, orderId, paymentId) {
+  const response = await fetch(`${base}/api/subscription-payments/verify`, {
+    method: "POST",
+    // A separate client address per subscription stays under the public write limit.
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": `10.0.${parseInt(id.slice(0, 2), 16)}.${parseInt(id.slice(2, 4), 16)}` },
+    body: JSON.stringify({
+      subscriptionId: id,
+      razorpayOrderId: orderId,
+      razorpayPaymentId: paymentId,
+      razorpaySignature: paymentSignature(orderId, paymentId),
+    }),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+test("a formatted subscription phone reaches the location check", async () => {
+  const response = await fetch(`${base}/api/subscription-orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Test User",
+      email: "phone-format@example.com",
+      phone: "(98765) 43210",
+      dialCode: "+91",
+      plan: "annual",
+      country: "IN",
+    }),
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "Location access is required");
+});
+
+async function withSmtp(run, beforeAccept) {
+  const sent = [];
+  const smtp = net.createServer((socket) => {
+    let buffer = "";
+    let message = null;
+    socket.write("220 test\r\n");
+    socket.on("data", (chunk) => {
+      buffer += chunk;
+      let end;
+      while ((end = buffer.indexOf("\r\n")) >= 0) {
+        const line = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        if (message !== null) {
+          if (line === ".") {
+            sent.push(message);
+            message = null;
+            Promise.resolve(beforeAccept?.(sent.length - 1)).then(() => socket.write("250 queued\r\n"));
+          } else message += `${line}\n`;
+        } else if (line.startsWith("EHLO")) socket.write("250-test\r\n250 AUTH PLAIN\r\n");
+        else if (line.startsWith("AUTH")) socket.write("235 ok\r\n");
+        else if (line === "DATA") {
+          message = "";
+          socket.write("354 go\r\n");
+        } else if (line === "QUIT") socket.end("221 bye\r\n");
+        else socket.write("250 ok\r\n");
+      }
+    });
+  });
+  await new Promise((resolve) => smtp.listen(0, "127.0.0.1", resolve));
+  Object.assign(process.env, {
+    SMTP_HOST: "127.0.0.1",
+    SMTP_PORT: String(smtp.address().port),
+    SMTP_USER: "sender@example.com",
+    SMTP_PASS: "test",
+    SMTP_IGNORE_TLS: "true",
+  });
+  try {
+    await run(sent);
+  } finally {
+    for (const name of ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_IGNORE_TLS"]) delete process.env[name];
+    await new Promise((resolve) => smtp.close(resolve));
+  }
+}
+
+async function postSubscription(path, body, ip) {
+  const response = await fetch(`${base}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+function orderRequest(email, emailCode, ip) {
+  return postSubscription("/api/subscription-orders", {
+    name: "Test User", email, emailCode, phone: "9876543210", dialCode: "+91",
+    plan: "annual", country: "IN", latitude: 12.97, longitude: 77.59,
+  }, ip);
+}
+
+const mailedCode = (message) => message.match(/code is (\d{6})/)[1];
+const otherCode = (code) => String((Number(code) + 1) % 1_000_000).padStart(6, "0");
+
+test("a payment order needs the code emailed to that address", async () => {
+  const email = `code-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  await withSmtp(async (sent) => {
+    assert.equal((await orderRequest(email, "123456", "10.1.0.1")).status, 403);
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.1")).status, 200);
+    const code = mailedCode(sent[0]);
+    assert.equal((await orderRequest(email, "", "10.1.0.1")).status, 403);
+    assert.equal((await orderRequest(email, otherCode(code), "10.1.0.1")).status, 403);
+    assert.equal((await orderRequest(`other-${email}`, code, "10.1.0.1")).status, 403);
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options) => (String(url).startsWith("https://api.razorpay.com/")
+      ? new Response(JSON.stringify({ id: `order_${email.slice(5, 13)}`, amount: 141602 }))
+      : realFetch(url, options));
+    try {
+      await withRazorpayKeys(async () => {
+        assert.equal((await orderRequest(email, code, "10.1.0.1")).status, 201);
+      });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+  await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
+  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+});
+
+test("an email code locks after five wrong guesses and expires", async () => {
+  const email = `guess-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  await withSmtp(async (sent) => {
+    await postSubscription("/api/subscription-email-code", { email }, "10.1.0.2");
+    let code = mailedCode(sent[0]);
+    for (let guess = 0; guess < 5; guess += 1) {
+      await orderRequest(email, otherCode(code), "10.1.0.2");
+    }
+    assert.equal((await orderRequest(email, code, "10.1.0.2")).status, 403);
+
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.3")).status, 429);
+    await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.3")).status, 200);
+    code = mailedCode(sent[1]);
+    assert.notEqual((await orderRequest(email, code, "10.1.0.3")).status, 403);
+    await started.pool.query("UPDATE subscription_email_codes SET expires_at = CURRENT_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE email = ?", [email]);
+    assert.equal((await orderRequest(email, code, "10.1.0.3")).status, 403);
+
+    await started.pool.query("UPDATE subscription_email_codes SET sends = 5, sent_at = NULL WHERE email = ?", [email]);
+    assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.3")).status, 429);
+    assert.equal(sent.length, 2);
+  });
+  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+});
+
+test("a failed resend keeps the delivered code and does not use up the hourly limit", async () => {
+  const email = `resend-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const stored = async () => {
+    const [rows] = await started.pool.query(
+      "SELECT code_hash, sends, sent_at FROM subscription_email_codes WHERE email = ?",
+      [email],
+    );
+    return rows[0];
+  };
+  await withSmtp(async (sent) => {
+    await postSubscription("/api/subscription-email-code", { email }, "10.1.0.5");
+    const delivered = await stored();
+    await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
+    process.env.SMTP_PORT = "1";
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      assert.equal((await postSubscription("/api/subscription-email-code", { email }, "10.1.0.6")).status, 502);
+    }
+    assert.deepEqual(await stored(), { code_hash: delivered.code_hash, sends: 1, sent_at: null });
+    const order = await orderRequest(email, mailedCode(sent[0]), "10.1.0.5");
+    assert.notEqual(order.status, 403);
+  });
+  await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+});
+
+test("a slow send stays valid whether a later resend succeeds or fails", async () => {
+  for (const [laterFails, ip] of [[false, "10.1.0.7"], [true, "10.1.0.8"]]) {
+    const email = `slow-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    let arrived;
+    let release;
+    const firstArrived = new Promise((resolve) => { arrived = resolve; });
+    const held = new Promise((resolve) => { release = resolve; });
+    await withSmtp(async (sent) => {
+      const slow = postSubscription("/api/subscription-email-code", { email }, ip);
+      await firstArrived;
+      await started.pool.query("UPDATE subscription_email_codes SET sent_at = sent_at - INTERVAL 2 MINUTE WHERE email = ?", [email]);
+      const port = process.env.SMTP_PORT;
+      if (laterFails) process.env.SMTP_PORT = "1";
+      const later = await postSubscription("/api/subscription-email-code", { email }, ip);
+      assert.equal(later.status, laterFails ? 502 : 200);
+      process.env.SMTP_PORT = port;
+      release();
+      assert.equal((await slow).status, 200);
+      if (!laterFails) assert.equal(mailedCode(sent[1]), mailedCode(sent[0]));
+      assert.notEqual((await orderRequest(email, mailedCode(sent[0]), ip)).status, 403);
+    }, (index) => {
+      if (index !== 0) return undefined;
+      arrived();
+      return held;
+    });
+    await started.pool.query("DELETE FROM subscription_email_codes WHERE email = ?", [email]);
+  }
+});
+
+test("no code can be requested when email sending is not set up", async () => {
+  const result = await postSubscription("/api/subscription-email-code", { email: "nomail@example.com" }, "10.1.0.4");
+  assert.equal(result.status, 503);
+});
+
+test("overlapping confirmations return the stored temporary password", async () => {
+  await withRazorpayKeys(async () => {
+    const id = crypto.randomUUID();
+    const orderId = `order_${id.slice(0, 8)}`;
+    const paymentId = `pay_${id.slice(0, 8)}`;
+    await insertPendingSubscription(id, `overlap-${id.slice(0, 8)}@example.com`, orderId);
+    const [first, second] = await Promise.all([
+      verifySubscription(id, orderId, paymentId),
+      verifySubscription(id, orderId, paymentId),
+    ]);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.ok(first.body.temporaryPassword);
+    assert.equal(first.body.temporaryPassword, second.body.temporaryPassword);
+    const again = await verifySubscription(id, orderId, paymentId);
+    assert.equal(again.body.temporaryPassword, first.body.temporaryPassword);
+    await started.pool.query(
+      "UPDATE website_subscriptions SET paid_at = paid_at - INTERVAL 11 MINUTE WHERE id = ?",
+      [id],
+    );
+    const late = await verifySubscription(id, orderId, paymentId);
+    assert.equal(late.status, 200);
+    assert.equal(late.body.temporaryPassword, undefined);
+    await started.pool.query("DELETE FROM website_subscriptions WHERE id = ?", [id]);
+  });
+});
+
+test("changing the password stops a later confirmation from returning it", async () => {
+  await withRazorpayKeys(async () => {
+    const id = crypto.randomUUID();
+    const email = `changed-${id.slice(0, 8)}@example.com`;
+    const orderId = `order_${id.slice(0, 8)}`;
+    const paymentId = `pay_${id.slice(0, 8)}`;
+    await insertPendingSubscription(id, email, orderId);
+    const confirmed = await verifySubscription(id, orderId, paymentId);
+    assert.equal(confirmed.status, 200);
+    const changed = await fetch(`${base}/api/subscription-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        currentPassword: confirmed.body.temporaryPassword,
+        newPassword: "new-password-1",
+      }),
+    });
+    assert.equal(changed.status, 200);
+    const again = await verifySubscription(id, orderId, paymentId);
+    assert.equal(again.status, 200);
+    assert.equal(again.body.temporaryPassword, undefined);
+    await started.pool.query("DELETE FROM website_subscriptions WHERE id = ?", [id]);
+  });
+});
+
+test("the same email cannot finish two paid subscriptions", async () => {
+  await withRazorpayRefunds(() => ({ id: "rfnd_duplicate" }), async () => {
+    const email = `twice-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    const firstId = crypto.randomUUID();
+    const secondId = crypto.randomUUID();
+    await insertPendingSubscription(firstId, email, `order_${firstId.slice(0, 8)}`);
+    await insertPendingSubscription(secondId, email, `order_${secondId.slice(0, 8)}`);
+    const first = await verifySubscription(firstId, `order_${firstId.slice(0, 8)}`, `pay_${firstId.slice(0, 8)}`);
+    const second = await verifySubscription(secondId, `order_${secondId.slice(0, 8)}`, `pay_${secondId.slice(0, 8)}`);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 409);
+    const [rows] = await started.pool.query(
+      "SELECT status FROM website_subscriptions WHERE email = ? ORDER BY status",
+      [email],
+    );
+    assert.deepEqual(rows.map((row) => row.status).sort(), ["paid", "refunded"]);
+    assert.match(second.body.error, /was refunded/);
+    await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
+  });
+});
+
+async function withRazorpayRefunds(reply, run) {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).startsWith("https://api.razorpay.com/")) return realFetch(url, options);
+    const body = reply(String(url).split("/v1/payments/")[1], options?.method || "GET");
+    return new Response(JSON.stringify(body || {}), { status: body ? 200 : 400 });
+  };
+  try {
+    await withRazorpayKeys(run);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+async function subscriptionRow(id) {
+  const [rows] = await started.pool.query(
+    "SELECT status, razorpay_refund_id FROM website_subscriptions WHERE id = ?",
+    [id],
+  );
+  return rows[0];
+}
+
+test("a failed duplicate refund is retried until it is recorded", async () => {
+  const email = `retry-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const firstId = crypto.randomUUID();
+  const secondId = crypto.randomUUID();
+  const orderId = `order_${secondId.slice(0, 8)}`;
+  const paymentId = `pay_${secondId.slice(0, 8)}`;
+  let razorpayUp = false;
+  await withRazorpayRefunds(
+    (path) => (razorpayUp && path === `${paymentId}/refund` ? { id: "rfnd_retry" } : null),
+    async () => {
+      await insertPendingSubscription(firstId, email, `order_${firstId.slice(0, 8)}`);
+      await insertPendingSubscription(secondId, email, orderId);
+      await verifySubscription(firstId, `order_${firstId.slice(0, 8)}`, `pay_${firstId.slice(0, 8)}`);
+      const failed = await verifySubscription(secondId, orderId, paymentId);
+      assert.match(failed.body.error, /will be refunded/);
+      assert.equal((await subscriptionRow(secondId)).status, "duplicate");
+      razorpayUp = true;
+      await refundDuplicates(started.pool);
+      assert.deepEqual(await subscriptionRow(secondId), { status: "refunded", razorpay_refund_id: "rfnd_retry" });
+      const again = await verifySubscription(secondId, orderId, paymentId);
+      assert.equal(again.status, 409);
+      assert.match(again.body.error, /was refunded/);
+    },
+  );
+  await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
+});
+
+test("a refund that was made but not saved is recorded without a second refund", async () => {
+  const id = crypto.randomUUID();
+  const paymentId = `pay_${id.slice(0, 8)}`;
+  await insertPendingSubscription(id, `saved-${id.slice(0, 8)}@example.com`, `order_${id.slice(0, 8)}`);
+  await started.pool.query(
+    "UPDATE website_subscriptions SET status = 'duplicate', razorpay_payment_id = ? WHERE id = ?",
+    [paymentId, id],
+  );
+  await withRazorpayRefunds(
+    (path) => {
+      if (path === paymentId) return { refund_status: "full" };
+      if (path === `${paymentId}/refunds`) return { items: [{ id: "rfnd_earlier" }] };
+      return null;
+    },
+    () => refundDuplicates(started.pool),
+  );
+  assert.deepEqual(await subscriptionRow(id), { status: "refunded", razorpay_refund_id: "rfnd_earlier" });
+  await started.pool.query("DELETE FROM website_subscriptions WHERE id = ?", [id]);
+});
+
+test("paid email migration keeps the earlier paid subscription", async () => {
+  const email = `migrate-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const firstId = crypto.randomUUID();
+  const secondId = crypto.randomUUID();
+  await started.pool.query("ALTER TABLE website_subscriptions DROP INDEX subscription_paid_email");
+  await insertPendingSubscription(firstId, email, `order_${firstId.slice(0, 8)}`);
+  await insertPendingSubscription(secondId, email, `order_${secondId.slice(0, 8)}`);
+  await started.pool.query(
+    "UPDATE website_subscriptions SET status = 'paid', paid_at = '2026-01-01 00:00:00.000' WHERE id = ?",
+    [firstId],
+  );
+  await started.pool.query(
+    "UPDATE website_subscriptions SET status = 'paid', paid_at = '2026-01-02 00:00:00.000' WHERE id = ?",
+    [secondId],
+  );
+  await migrate(started.pool);
+  const [rows] = await started.pool.query(
+    "SELECT id, status FROM website_subscriptions WHERE email = ?",
+    [email],
+  );
+  const byId = Object.fromEntries(rows.map((row) => [row.id, row.status]));
+  assert.equal(byId[firstId], "paid");
+  assert.equal(byId[secondId], "duplicate");
+  const [indexes] = await started.pool.query(
+    "SHOW INDEX FROM website_subscriptions WHERE Key_name = 'subscription_paid_email'",
+  );
+  assert.ok(indexes.length > 0);
+  await started.pool.query("DELETE FROM website_subscriptions WHERE email = ?", [email]);
 });
 
 test("invalid public payloads are rejected", async () => {

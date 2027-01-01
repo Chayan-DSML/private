@@ -7,7 +7,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
 import multer from "multer";
-import { ensureAdmin, loginAdmin, requireAdmin } from "./auth.js";
+import { ensureAdmin, jwtSecret, loginAdmin, requireAdmin } from "./auth.js";
 import { createPool, featureVoteIds, migrate, pulseReadSlugs, query } from "./db.js";
 import { sendCeoOfficeNote } from "./ceoMail.js";
 import { CREATOR_FEE_INR } from "./creatorFee.js";
@@ -21,6 +21,18 @@ import {
   createRazorpayOrder,
   verifyPaymentSignature,
 } from "./razorpay.js";
+import { refundDuplicate, scheduleDuplicateRefunds } from "./subscriptionRefunds.js";
+import { checkEmailCode, sendEmailCode } from "./subscriptionEmailCode.js";
+import { DIAL_CODES, offerForCountry, quotePlan } from "../../shared/subscriptionCatalog.js";
+import {
+  countryFromRequest,
+  hashPassword,
+  openPassword,
+  passwordMatches,
+  sealPassword,
+  sendSubscriptionMail,
+  temporaryPassword,
+} from "./subscriptionAccount.js";
 
 const serverRoot = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -36,7 +48,36 @@ function requireLocation(body, res) {
   }
   return location;
 }
+
+function duplicatePaymentMessage(refunded) {
+  return refunded
+    ? "This email already has a subscription. The extra payment was refunded."
+    : "This email already has a subscription. The extra payment was recorded and will be refunded.";
+}
+
+// The confirmation request can be replayed, so it repeats the password only briefly.
+const PASSWORD_REPLAY_COLUMN = "paid_at >= CURRENT_TIMESTAMP(3) - INTERVAL 10 MINUTE AS password_replayable";
+
+function paidSubscriptionResponse(row, paymentId) {
+  const password = row.razorpay_payment_id === paymentId && row.password_replayable
+    ? openPassword(row.temporary_password_seal)
+    : null;
+  return {
+    ok: true,
+    alreadyPaid: true,
+    email: row.email,
+    ...(password ? { temporaryPassword: password } : {}),
+    playStoreUrl: "https://play.google.com/store/apps/details?id=com.tourbhookmobile",
+  };
+}
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const APPLICATION_LEVELS = {
+  "doomscrolling-social-media-intelligence": [
+    "Level 1 - Doomscroller Intern",
+    "Level 2 - Social Media Intelligence Intern",
+    "Level 3 - Advanced Social Media Intelligence Intern",
+  ],
+};
 const INSTAGRAM_HANDLE = /^@?[A-Za-z0-9._]{1,30}$/;
 const CEO_TOPICS = new Set([
   "Product improvement",
@@ -60,18 +101,22 @@ function optionalUrl(value) {
   return trimmed;
 }
 
+function takeHit(key, max, windowMs) {
+  const now = Date.now();
+  const recent = (hits.get(key) || []).filter((time) => now - time < windowMs);
+  if (recent.length >= max) return false;
+  recent.push(now);
+  hits.set(key, recent);
+  return true;
+}
+
 function rateLimit(max, windowMs) {
   return (req, res, next) => {
-    const key = `${req.ip}:${req.path}`;
-    const now = Date.now();
-    const recent = (hits.get(key) || []).filter((time) => now - time < windowMs);
-    if (recent.length >= max) {
+    if (!takeHit(`${req.ip}:${req.path}`, max, windowMs)) {
       return res
         .status(429)
         .json({ error: "Too many requests. Try again shortly." });
     }
-    recent.push(now);
-    hits.set(key, recent);
     return next();
   };
 }
@@ -545,6 +590,10 @@ export function createApp(pool, uploadDir) {
         const whyJoin = text(req.body?.whyJoin, 5000);
         const linkedinUrl = optionalUrl(req.body?.linkedinUrl);
         const githubUrl = optionalUrl(req.body?.githubUrl);
+        const level = text(req.body?.level, 120) || "";
+        const requiredLevels = Object.hasOwn(APPLICATION_LEVELS, roleId)
+          ? APPLICATION_LEVELS[roleId]
+          : null;
         if (
           !roleId ||
           !roleTitle ||
@@ -561,6 +610,12 @@ export function createApp(pool, uploadDir) {
           if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {});
           return res.status(400).json({
             error: "Name, email, experience, resume, and a short note are required",
+          });
+        }
+        if (requiredLevels && !requiredLevels.includes(level)) {
+          if (req.file?.path) await fs.promises.unlink(req.file.path).catch(() => {});
+          return res.status(400).json({
+            error: "Choose the level you are applying for",
           });
         }
         const place = requireLocation(req.body, res);
@@ -585,14 +640,15 @@ export function createApp(pool, uploadDir) {
           await query(
             pool,
             `INSERT INTO job_applications (
-               id, role_id, role_title, full_name, email, phone, linkedin_url,
+               id, role_id, role_title, level, full_name, email, phone, linkedin_url,
                experience, github_url, why_join, resume_filename, resume_stored_name,
                latitude, longitude
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               id,
               roleId,
               roleTitle,
+              requiredLevels ? level : null,
               fullName,
               email,
               phone,
@@ -779,6 +835,236 @@ export function createApp(pool, uploadDir) {
     },
   );
 
+  app.get("/api/subscription-offer", async (req, res, next) => {
+    try {
+      const requested = text(req.query?.country, 8);
+      const mayLookUp = () => takeHit(`${req.ip}:country-lookup`, 20, 10 * 60_000);
+      const detected = requested || (await countryFromRequest(req, mayLookUp)) || "IN";
+      res.json({
+        ...offerForCountry(detected),
+        detectedCountry: requested ? null : detected,
+        dialCodes: DIAL_CODES,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/subscription-email-code", publicWrite, async (req, res, next) => {
+    try {
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      if (!email || !EMAIL.test(email)) {
+        return res.status(400).json({ error: "Enter a valid email" });
+      }
+      const result = await sendEmailCode(pool, email);
+      if (result === "unavailable") {
+        return res.status(503).json({ error: "We cannot email a code right now, so payments are paused. Please try again later." });
+      }
+      if (result === "wait") {
+        return res.status(429).json({ error: "A code was sent to this email recently. Wait a minute, or an hour if you have asked several times." });
+      }
+      if (result === "failed") {
+        return res.status(502).json({ error: "The code could not be sent. Check the email address and try again." });
+      }
+      return res.json({ ok: true });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post("/api/subscription-orders", publicWrite, async (req, res, next) => {
+    try {
+      const name = text(req.body?.name, 200);
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      const phoneRaw = String(req.body?.phone ?? "").trim();
+      const phone = phoneRaw.replace(/\D+/g, "");
+      const dialCode = text(req.body?.dialCode, 8);
+      const plan = text(req.body?.plan, 20);
+      const country = text(req.body?.country, 8);
+      if (!name || !email || !EMAIL.test(email)) {
+        return res.status(400).json({ error: "Name and a valid email are required" });
+      }
+      if (!phoneRaw || phoneRaw.length > 40 || !/^[0-9]{6,15}$/.test(phone) || !dialCode || !/^\+[0-9]{1,4}$/.test(dialCode)) {
+        return res.status(400).json({ error: "Phone number and country code are required" });
+      }
+      const quote = quotePlan(country, plan);
+      if (!quote) {
+        return res.status(400).json({ error: "Choose monthly, annual, or lifetime" });
+      }
+      const location = requireLocation(req.body, res);
+      if (!location) return;
+      const emailCode = String(req.body?.emailCode ?? "").trim();
+      if (!/^[0-9]{6}$/.test(emailCode) || !(await checkEmailCode(pool, email, emailCode))) {
+        return res.status(403).json({ error: "The email code is wrong or has expired. Request a new code." });
+      }
+      const existing = await query(
+        pool,
+        "SELECT id FROM website_subscriptions WHERE email = ? AND status = 'paid' LIMIT 1",
+        [email],
+      );
+      if (existing[0]) {
+        return res.status(409).json({ error: "This email already has a subscription. Sign in and change the password if needed." });
+      }
+      const id = crypto.randomUUID();
+      let order;
+      try {
+        order = await createRazorpayOrder({
+          amountMinor: quote.totalMinor,
+          currency: quote.currency,
+          receipt: id,
+        });
+      } catch (error) {
+        return res.status(error.status || 502).json({ error: error.message });
+      }
+      await query(
+        pool,
+        `INSERT INTO website_subscriptions
+           (id, name, email, phone, dial_code, country, plan, currency,
+            base_minor, gst_minor, platform_minor, total_minor,
+            razorpay_order_id, status, latitude, longitude)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`,
+        [
+          id, name, email, phone, dialCode, quote.country, quote.plan, quote.currency,
+          quote.baseMinor, quote.gstMinor, quote.platformMinor, quote.totalMinor,
+          order.orderId, location.latitude, location.longitude,
+        ],
+      );
+      return res.status(201).json({
+        ok: true,
+        subscriptionId: id,
+        orderId: order.orderId,
+        amountMinor: order.amountPaise,
+        currency: quote.currency,
+        keyId: order.keyId,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post("/api/subscription-payments/verify", publicWrite, async (req, res, next) => {
+    try {
+      const subscriptionId = text(req.body?.subscriptionId, 36);
+      const orderId = text(req.body?.razorpayOrderId, 64);
+      const paymentId = text(req.body?.razorpayPaymentId, 64);
+      const signature = text(req.body?.razorpaySignature, 128);
+      if (!subscriptionId || !orderId || !paymentId || !signature) {
+        return res.status(400).json({ error: "Payment confirmation is incomplete" });
+      }
+      if (!verifyPaymentSignature(orderId, paymentId, signature)) {
+        return res.status(400).json({ error: "Payment could not be verified" });
+      }
+      const rows = await query(
+        pool,
+        `SELECT id, name, email, plan, razorpay_order_id, razorpay_payment_id, status, temporary_password_seal,
+           ${PASSWORD_REPLAY_COLUMN}
+         FROM website_subscriptions WHERE id = ?`,
+        [subscriptionId],
+      );
+      const row = rows[0];
+      if (!row || row.razorpay_order_id !== orderId) {
+        return res.status(404).json({ error: "Subscription was not found" });
+      }
+      if (row.status === "paid") {
+        return res.json(paidSubscriptionResponse(row, paymentId));
+      }
+      if (row.status !== "pending") {
+        const refunded = row.status === "refunded"
+          || (row.status === "duplicate" && await refundDuplicate(pool, row.id, row.razorpay_payment_id));
+        return res.status(409).json({ error: duplicatePaymentMessage(refunded) });
+      }
+      const password = temporaryPassword();
+      const passwordHash = await hashPassword(password);
+      let updated;
+      try {
+        updated = await query(
+          pool,
+          `UPDATE website_subscriptions
+           SET status = 'paid', razorpay_payment_id = ?, password_hash = ?, temporary_password_seal = ?, paid_at = CURRENT_TIMESTAMP(3)
+           WHERE id = ? AND razorpay_order_id = ? AND status = 'pending'`,
+          [paymentId, passwordHash, sealPassword(password), subscriptionId, orderId],
+        );
+      } catch (error) {
+        if (error?.code !== "ER_DUP_ENTRY") throw error;
+        await query(
+          pool,
+          `UPDATE website_subscriptions
+           SET status = 'duplicate', razorpay_payment_id = ?
+           WHERE id = ? AND status = 'pending'`,
+          [paymentId, subscriptionId],
+        );
+        const refunded = await refundDuplicate(pool, subscriptionId, paymentId);
+        return res.status(409).json({ error: duplicatePaymentMessage(refunded) });
+      }
+      if (!updated.affectedRows) {
+        const again = await query(
+          pool,
+          `SELECT email, razorpay_payment_id, status, temporary_password_seal,
+             ${PASSWORD_REPLAY_COLUMN}
+           FROM website_subscriptions WHERE id = ?`,
+          [subscriptionId],
+        );
+        if (again[0]?.status === "paid") {
+          return res.json(paidSubscriptionResponse(again[0], paymentId));
+        }
+        return res.status(409).json({ error: "This subscription cannot be confirmed" });
+      }
+      const planLabel = quotePlan("IN", row.plan)?.label || row.plan;
+      let emailed = false;
+      try {
+        emailed = await sendSubscriptionMail({
+          email: row.email,
+          name: row.name,
+          planLabel,
+          password,
+        });
+      } catch (error) {
+        console.error(error);
+      }
+      return res.json({
+        ok: true,
+        email: row.email,
+        temporaryPassword: password,
+        emailed,
+        playStoreUrl: "https://play.google.com/store/apps/details?id=com.tourbhookmobile",
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
+  app.post("/api/subscription-password", publicWrite, async (req, res, next) => {
+    try {
+      const email = text(req.body?.email, 320)?.toLowerCase();
+      const currentPassword = text(req.body?.currentPassword, 80);
+      const newPassword = text(req.body?.newPassword, 80);
+      if (!email || !EMAIL.test(email) || !currentPassword || !newPassword) {
+        return res.status(400).json({ error: "Email, current password, and new password are required" });
+      }
+      if (newPassword.length < 8) {
+        return res.status(400).json({ error: "Use a new password of at least 8 characters" });
+      }
+      const rows = await query(
+        pool,
+        `SELECT id, password_hash FROM website_subscriptions
+         WHERE email = ? AND status = 'paid' ORDER BY paid_at DESC LIMIT 1`,
+        [email],
+      );
+      const row = rows[0];
+      if (!row?.password_hash || !(await passwordMatches(currentPassword, row.password_hash))) {
+        return res.status(401).json({ error: "Email or current password is incorrect" });
+      }
+      await query(
+        pool,
+        "UPDATE website_subscriptions SET password_hash = ?, temporary_password_seal = NULL WHERE id = ?",
+        [await hashPassword(newPassword), row.id],
+      );
+      return res.json({ ok: true });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   app.post("/api/admin/login", adminLogin, async (req, res, next) => {
     try {
       const session = await loginAdmin(pool, req.body?.email, req.body?.password);
@@ -875,7 +1161,7 @@ export function createApp(pool, uploadDir) {
     try {
       const items = await query(
         pool,
-        `SELECT id, role_id, role_title, full_name, email, phone, linkedin_url,
+        `SELECT id, role_id, role_title, level, full_name, email, phone, linkedin_url,
                 experience, github_url, why_join, resume_filename, created_at
          FROM job_applications ORDER BY created_at DESC`,
       );
@@ -1014,7 +1300,8 @@ export function createApp(pool, uploadDir) {
     res.type("text/plain; charset=utf-8");
     return res.sendFile(file);
   });
-  app.get(["/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/"], sendAppHtml);
+  app.get(["/about", "/about/", "/partner", "/partner/", "/faqs", "/faqs/", "/pulsebhook", "/pulsebhook/", "/seedbhook", "/seedbhook/", "/milesbhook", "/milesbhook/", "/udaanbhook", "/udaanbhook/", "/subscribebhook", "/subscribebhook/", "/crewbhook", "/crewbhook/", "/crewbhook/careers", "/crewbhook/careers/"], sendAppHtml);
+  app.get("/crewbhook/roles/:role", sendAppHtml);
 
   if (fs.existsSync(path.join(distDir, "index.html"))) {
     app.use(express.static(distDir));
@@ -1043,6 +1330,7 @@ export function createApp(pool, uploadDir) {
 }
 
 export async function start() {
+  jwtSecret();
   const pool = createPool();
   await migrate(pool);
   await ensureAdmin(pool);
@@ -1058,6 +1346,7 @@ export async function start() {
   const address = server.address();
   const boundPort = typeof address === "object" && address ? address.port : port;
   scheduleSheetSync(pool);
+  scheduleDuplicateRefunds(pool);
   return { server, pool, port: boundPort };
 }
 

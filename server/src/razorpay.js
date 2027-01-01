@@ -22,7 +22,7 @@ export function verifyPaymentSignature(orderId, paymentId, signature) {
   return crypto.timingSafeEqual(left, right);
 }
 
-export async function createRazorpayOrder({ amountInr, receipt }) {
+export async function createRazorpayOrder({ amountInr, amountMinor, currency = "INR", receipt }) {
   const keys = razorpayKeys();
   if (!keys) {
     const error = new Error("Payments are not ready yet");
@@ -37,8 +37,8 @@ export async function createRazorpayOrder({ amountInr, receipt }) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      amount: amountInr * 100,
-      currency: "INR",
+      amount: amountMinor ?? amountInr * 100,
+      currency,
       receipt,
     }),
   });
@@ -49,4 +49,37 @@ export async function createRazorpayOrder({ amountInr, receipt }) {
     throw error;
   }
   return { orderId: body.id, amountPaise: body.amount, keyId: keys.keyId };
+}
+
+export async function refundRazorpayPayment(paymentId) {
+  const keys = razorpayKeys();
+  if (!keys || !paymentId) return null;
+  const auth = Buffer.from(`${keys.keyId}:${keys.keySecret}`).toString("base64");
+  const call = async (suffix, options = {}) => {
+    const response = await fetch(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}${suffix}`,
+      {
+        ...options,
+        headers: {
+          Authorization: `Basic ${auth}`,
+          "Content-Type": "application/json",
+        },
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+    return response.ok ? response.json().catch(() => null) : null;
+  };
+
+  const created = await call("/refund", {
+    method: "POST",
+    body: JSON.stringify({ notes: { reason: "duplicate subscription payment" } }),
+  });
+  if (created?.id) return { refundId: created.id };
+
+  // An earlier attempt may have refunded the payment without the result being saved.
+  const payment = await call("");
+  if (payment?.refund_status !== "full") return null;
+  const refunds = await call("/refunds");
+  const existing = refunds?.items?.[0]?.id;
+  return existing ? { refundId: existing } : null;
 }
