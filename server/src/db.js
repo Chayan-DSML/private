@@ -87,6 +87,38 @@ export async function migrate(pool) {
   await ensureWebsiteSubscriptions(pool);
   await ensurePulseReads(pool);
   await ensureFeatureVotes(pool);
+  await ensureDoodleSubmissions(pool);
+}
+
+async function ensureDoodleSubmissions(pool) {
+  const [tables] = await pool.query("SHOW TABLES LIKE 'doodle_registrations'");
+  if (!tables.length) return;
+  await pool.query(
+    `ALTER TABLE doodle_registrations
+       MODIFY artwork_title VARCHAR(200) NULL,
+       MODIFY paper_size VARCHAR(20) NULL,
+       MODIFY materials VARCHAR(255) NULL,
+       MODIFY artwork_filename VARCHAR(255) NULL,
+       MODIFY artwork_stored_name VARCHAR(255) NULL`,
+  );
+  await ensureColumn(pool, "doodle_registrations", "submitted_at", "TIMESTAMP(3) NULL");
+  await pool.query(
+    `UPDATE doodle_registrations
+     SET submitted_at = created_at
+     WHERE submitted_at IS NULL AND artwork_stored_name IS NOT NULL`,
+  );
+  const [feeTables] = await pool.query("SHOW TABLES LIKE 'doodle_registration_fees'");
+  if (feeTables.length) {
+    await ensureColumn(pool, "doodle_registration_fees", "razorpay_refund_id", "VARCHAR(64) NULL");
+    await ensureUniqueIndex(pool, "doodle_registration_fees", "doodle_fee_payment", "razorpay_payment_id");
+  }
+  await ensureUniqueIndex(pool, "doodle_registrations", "doodle_registration_payment", "razorpay_payment_id");
+}
+
+async function ensureUniqueIndex(pool, table, name, column) {
+  const [indexes] = await pool.query(`SHOW INDEX FROM ${table} WHERE Key_name = ?`, [name]);
+  if (indexes.length) return;
+  await pool.query(`ALTER TABLE ${table} ADD UNIQUE KEY ${name} (${column})`);
 }
 
 async function ensureWebsiteSubscriptions(pool) {

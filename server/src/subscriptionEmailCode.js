@@ -16,15 +16,24 @@ function codeFor(email, seed) {
   return String(digest.readUInt32BE(0) % 1_000_000).padStart(6, "0");
 }
 
+const CODE_TABLES = new Set(["subscription_email_codes", "doodle_email_codes"]);
+
+function codeTable(table) {
+  if (!CODE_TABLES.has(table)) throw new Error("Unknown email code table");
+  return table;
+}
+
 // Returns "sent", "wait", "unavailable" (no mail settings), or "failed".
-export async function sendEmailCode(pool, email) {
+export async function sendEmailCode(pool, email, options = {}) {
+  const table = codeTable(options.table || "subscription_email_codes");
+  const sendMail = options.sendMail || sendVerificationCodeMail;
   const mailer = createMailer();
   if (!mailer) return "unavailable";
-  await query(pool, "INSERT IGNORE INTO subscription_email_codes (email) VALUES (?)", [email]);
+  await query(pool, `INSERT IGNORE INTO ${table} (email) VALUES (?)`, [email]);
   // MySQL assigns left to right, so each IF reads the values from before this update.
   const claimed = await query(
     pool,
-    `UPDATE subscription_email_codes
+    `UPDATE ${table}
      SET sends = IF(${WINDOW_EXPIRED}, 1, sends + 1),
        window_started_at = IF(${WINDOW_EXPIRED}, CURRENT_TIMESTAMP(3), window_started_at),
        code_hash = IF(${NEEDS_NEW_CODE}, ?, code_hash),
@@ -39,16 +48,16 @@ export async function sendEmailCode(pool, email) {
   if (!claimed.affectedRows) return "wait";
   const [row] = await query(
     pool,
-    "SELECT code_hash AS seed, CAST(sent_at AS CHAR) AS claim FROM subscription_email_codes WHERE email = ?",
+    `SELECT code_hash AS seed, CAST(sent_at AS CHAR) AS claim FROM ${table} WHERE email = ?`,
     [email],
   );
   try {
-    await sendVerificationCodeMail(mailer, { email, code: codeFor(email, row.seed), minutes: VALID_MINUTES });
+    await sendMail(mailer, { email, code: codeFor(email, row.seed), minutes: VALID_MINUTES });
   } catch (error) {
     console.error("verification code email failed:", error.message);
     await query(
       pool,
-      `UPDATE subscription_email_codes
+      `UPDATE ${table}
        SET sends = IF(sends > 0, sends - 1, 0), sent_at = IF(sent_at = ?, NULL, sent_at)
        WHERE email = ?`,
       [row.claim, email],
@@ -58,22 +67,23 @@ export async function sendEmailCode(pool, email) {
   return "sent";
 }
 
-export async function checkEmailCode(pool, email, code) {
+export async function checkEmailCode(pool, email, code, options = {}) {
+  const table = codeTable(options.table || "subscription_email_codes");
   // Counting the attempt before comparing keeps parallel guesses within the limit.
   const reserved = await query(
     pool,
-    `UPDATE subscription_email_codes SET attempts = attempts + 1
+    `UPDATE ${table} SET attempts = attempts + 1
      WHERE email = ? AND expires_at > CURRENT_TIMESTAMP(3) AND attempts < ${MAX_ATTEMPTS}`,
     [email],
   );
   if (!reserved.affectedRows) return false;
-  const [row] = await query(pool, "SELECT code_hash AS seed FROM subscription_email_codes WHERE email = ?", [email]);
+  const [row] = await query(pool, `SELECT code_hash AS seed FROM ${table} WHERE email = ?`, [email]);
   const expected = Buffer.from(codeFor(email, row.seed));
   const given = Buffer.from(code);
   if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return false;
   await query(
     pool,
-    "UPDATE subscription_email_codes SET attempts = attempts - 1 WHERE email = ? AND attempts > 0",
+    `UPDATE ${table} SET attempts = attempts - 1 WHERE email = ? AND attempts > 0`,
     [email],
   );
   return true;

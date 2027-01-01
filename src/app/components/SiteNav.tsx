@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 
-export type NavPage = "about" | "pulse" | "subscribe" | "seed" | "miles" | "udaan" | "crewbhook" | "partner" | "ceo";
+export type NavPage = "about" | "pulse" | "subscribe" | "seed" | "miles" | "udaan" | "doodle" | "crewbhook" | "partner" | "ceo";
 
 type NavItem = {
   label: string;
@@ -42,7 +42,7 @@ const GROUPS: NavGroup[] = [
     heading: "Events & Competitions",
     items: [
       { label: "TourBhook Hackathon", note: "Innovate. Build. Shape the future of travel.", comingSoon: true },
-      { label: "doodleBhook", note: "A monthly drawing competition for young creative minds.", comingSoon: true },
+      { label: "doodleBhook", note: "A monthly drawing competition for young creative minds.", page: "doodle" },
     ],
   },
   {

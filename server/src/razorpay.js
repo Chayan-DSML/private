@@ -51,7 +51,7 @@ export async function createRazorpayOrder({ amountInr, amountMinor, currency = "
   return { orderId: body.id, amountPaise: body.amount, keyId: keys.keyId };
 }
 
-export async function refundRazorpayPayment(paymentId) {
+export async function refundRazorpayPayment(paymentId, reason = "duplicate subscription payment") {
   const keys = razorpayKeys();
   if (!keys || !paymentId) return null;
   const auth = Buffer.from(`${keys.keyId}:${keys.keySecret}`).toString("base64");
@@ -72,7 +72,7 @@ export async function refundRazorpayPayment(paymentId) {
 
   const created = await call("/refund", {
     method: "POST",
-    body: JSON.stringify({ notes: { reason: "duplicate subscription payment" } }),
+    body: JSON.stringify({ notes: { reason } }),
   });
   if (created?.id) return { refundId: created.id };
 

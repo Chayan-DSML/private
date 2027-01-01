@@ -193,6 +193,26 @@ const PAGES = [
     `,
   },
   {
+    path: "/doodlebhook",
+    title: "doodleBhook | TourBhook by PRAMAHAR",
+    description:
+      "doodleBhook is TourBhook’s monthly drawing competition for artists aged 5 to 12.",
+    body: `
+      <h1>doodleBhook</h1>
+      <p>doodleBhook is a monthly art competition from TourBhook for artists aged 5 to 12. Each month has a new theme, and children reimagine the TourBhook logo by hand, using their imagination, travel experiences, and what they have learned about different cultures. The page lists the twelve themes for 2027, how each month runs, the winner's reward, and a gallery.</p>
+      <h2>2027 themes</h2>
+      <p>January is A World Waiting to Be Explored. February is For the Love of Travel. March is Colours Across Cultures. April is Our Planet, Our Responsibility. May is Beyond the Horizon. June is Oceans Without Borders. July is Adventures Untold. August is Celebrating Cultural Heritage. September is The World Through Your Eyes. October is Festivals Without Borders. November is A World Full of Light. December is A Journey to Remember.</p>
+      <h2>How it works</h2>
+      <p>A new theme is announced on the 1st of each month. Registration, payment, and submissions are open from the 1st to the 20th of that month. February artwork is submitted in February, and each later month works the same way. The TourBhook team reviews eligible entries from the 21st to the 24th, and an internal judging panel selects one winner from the 25th to the 27th. The winner is announced on the 28th. The next month, the winning artwork is featured in the TourBhook app and the winner's kit is sent.</p>
+      <h2>Rules</h2>
+      <p>Each child may send one individual entry each month. Junior Artists aged 5 to 8 and Young Artists aged 9 to 12 are judged in their own age categories. A parent may help with the written fields, but the child must make the artwork independently. Digital art, computer-generated graphics, and artwork generated or enhanced with AI are not allowed. Drawing tablets and tools such as Photoshop, Illustrator, Canva, and Procreate are not allowed either. Families should keep the original drawing until results are announced.</p>
+      <h2>Registration and fee</h2>
+      <p>A parent or legal guardian completes registration. The fee is 5 rupees for Indian nationals and 2 US dollars for foreign nationals. The form asks for the child's name, date of birth, country and state of residence, and city, plus the parent or guardian's name, email, and mobile number. It also asks for the artwork title, paper size, materials used, and a clear photo or scan of the drawing as a JPG or PNG of up to 20 MB. A work-in-progress photo and a short note on the inspiration are optional.</p>
+      <h2>Rewards and gallery</h2>
+      <p>One winner is chosen each month. The winner's kit contains a TourBhook cap, a TourBhook mug, and a TourBhook T-shirt. Winning artwork is featured on the TourBhook platform, subject to publication permissions. TourBhook will publish its artwork ownership and publication permissions before live entries open. After launch, the gallery will show winning artworks, introduce the artists, and share what inspired each piece.</p>
+    `,
+  },
+  {
     path: "/crewbhook",
     title: "crewBhook | TourBhook by PRAMAHAR",
     description:
