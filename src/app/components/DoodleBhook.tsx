@@ -152,6 +152,7 @@ export function DoodleBhook() {
   const [submitOpen, setSubmitOpen] = useState(false)
   const submitDialog = useRef<HTMLDialogElement>(null)
   const [portalOpen, setPortalOpen] = useState(() => doodleWindow().open)
+  const checkoutOpen = useRef(false)
   const [month, setMonth] = useState(current)
   const [modal, setModal] = useState<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -194,8 +195,15 @@ export function DoodleBhook() {
   }, [])
 
   function closeRegister() {
+    if (checkoutOpen.current) return
     setRegisterOpen(false)
     if (returnFocus.current?.getClientRects().length) returnFocus.current.focus()
+  }
+
+  function setCheckout(active: boolean) {
+    checkoutOpen.current = active
+    if (active) registerDialog.current?.close()
+    else if (registerOpen) registerDialog.current?.showModal()
   }
 
   function closeSubmit() {
@@ -318,14 +326,12 @@ export function DoodleBhook() {
     </div>
 
     <dialog ref={registerDialog} onClose={closeRegister} aria-labelledby="registration-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-5xl scroll-pt-20 overflow-auto rounded-2xl border border-ink bg-brand-wash p-0 text-ink shadow-[5px_5px_0_var(--color-ink)] backdrop:bg-[#0f172aaa]">
-      {registerOpen ? <>
-        <div className="sticky top-0 z-10 flex justify-end bg-brand-wash/95 px-4 pt-4 sm:px-6">
-          <button type="button" aria-label="Close registration" autoFocus onClick={() => registerDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
-        </div>
-        <div className="[&_:is(input,select,textarea,button,fieldset)]:scroll-mt-20">
-          <DoodleRegistration />
-        </div>
-      </> : null}
+      <div className="sticky top-0 z-10 flex justify-end bg-brand-wash/95 px-4 pt-4 sm:px-6">
+        <button type="button" aria-label="Close registration" onClick={() => registerDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
+      </div>
+      <div className="[&_:is(input,select,textarea,button,fieldset)]:scroll-mt-20">
+        <DoodleRegistration onCheckout={setCheckout} />
+      </div>
     </dialog>
 
     <dialog ref={submitDialog} onClose={closeSubmit} aria-labelledby="submission-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-5xl scroll-pt-20 overflow-auto rounded-2xl border border-ink bg-brand-wash p-0 text-ink shadow-[5px_5px_0_var(--color-ink)] backdrop:bg-[#0f172aaa]">

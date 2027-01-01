@@ -193,6 +193,7 @@ CREATE TABLE IF NOT EXISTS doodle_registration_fees (
   amount_minor INT NOT NULL,
   razorpay_order_id VARCHAR(64) NOT NULL,
   razorpay_payment_id VARCHAR(64) NULL,
+  razorpay_refund_id VARCHAR(64) NULL,
   status VARCHAR(16) NOT NULL,
   latitude DECIMAL(9,6) NOT NULL,
   longitude DECIMAL(9,6) NOT NULL,

@@ -869,6 +869,13 @@ function doodlePng() {
 }
 
 test("doodle registration needs the emailed code and a paid fee", async () => {
+  const { doodleWindow } = await import("../../shared/doodleCompetition.js");
+  const window = doodleWindow();
+  if (!window.registrationOpen) {
+    const closed = await postSubscription("/api/doodle-email-code", { email: "closed@example.com" }, "10.2.0.9");
+    assert.equal(closed.status, 403);
+    return;
+  }
   const email = `doodle-${crypto.randomUUID().slice(0, 8)}@example.com`;
   const participant = `Asha ${crypto.randomUUID().slice(0, 6)}`;
   await withSmtp(async (sent) => {
@@ -930,6 +937,13 @@ test("doodle registration needs the emailed code and a paid fee", async () => {
       }, "10.2.0.3");
       assert.equal(again.status, 409);
 
+      if (!window.open) {
+        const closed = await postSubscription("/api/doodle-submission-lookup", {
+          participantName: participant, email,
+        }, "10.2.0.4");
+        assert.equal(closed.status, 403);
+        return;
+      }
       const missing = await postSubscription("/api/doodle-submission-lookup", {
         participantName: participant, email: `other-${email}`,
       }, "10.2.0.4");

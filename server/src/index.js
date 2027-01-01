@@ -19,6 +19,7 @@ import { scheduleSheetSync } from "./sheetSync.js";
 import { applyCrawlTemplate } from "./crawlHtml.js";
 import {
   createRazorpayOrder,
+  refundRazorpayPayment,
   verifyPaymentSignature,
 } from "./razorpay.js";
 import { refundDuplicate, scheduleDuplicateRefunds } from "./subscriptionRefunds.js";
@@ -970,6 +971,19 @@ export function createApp(pool, uploadDir) {
     }
   });
 
+  async function refundUnusedDoodleFee(feeId, paymentId) {
+    const refund = await refundRazorpayPayment(paymentId, "doodleBhook registration could not be saved");
+    if (!refund?.refundId) return false;
+    await query(
+      pool,
+      `UPDATE doodle_registration_fees
+       SET status = 'refunded', razorpay_payment_id = ?, razorpay_refund_id = ?
+       WHERE id = ? AND status = 'pending'`,
+      [paymentId, refund.refundId, feeId],
+    );
+    return true;
+  }
+
   app.post("/api/doodle-registrations", publicWrite, async (req, res, next) => {
     try {
       const entry = readDoodleRegistration(req.body);
@@ -1012,7 +1026,12 @@ export function createApp(pool, uploadDir) {
           fee.razorpay_order_id !== orderId
         ) {
           await connection.rollback();
-          return res.status(400).json({ error: "The registration fee is required" });
+          const refunded = await refundUnusedDoodleFee(feeId, paymentId);
+          return res.status(400).json({
+            error: refunded
+              ? "The registration fee did not match this form. The payment was refunded."
+              : "The registration fee did not match this form. The payment will be refunded.",
+          });
         }
         await connection.query(
           `INSERT INTO doodle_registrations (
@@ -1043,7 +1062,12 @@ export function createApp(pool, uploadDir) {
       } catch (error) {
         await connection.rollback();
         if (error?.code === "ER_DUP_ENTRY") {
-          return res.status(409).json({ error: "This participant is already registered for this month. Open the submission portal to send the artwork." });
+          const refunded = await refundUnusedDoodleFee(feeId, paymentId);
+          return res.status(409).json({
+            error: refunded
+              ? "This participant is already registered for this month. The extra payment was refunded."
+              : "This participant is already registered for this month. The extra payment will be refunded.",
+          });
         }
         throw error;
       } finally {
@@ -1126,41 +1150,49 @@ export function createApp(pool, uploadDir) {
           return res.status(409).json({ error: "Artwork for this registration has already been submitted." });
         }
         const progress = req.files?.progress?.[0];
+        const cloudNames = [];
         const saveImage = async (file) => {
           const ext = path.extname(file.originalname).toLowerCase();
           const storedName = resumeBucket ? `doodle/${crypto.randomUUID()}${ext}` : file.filename;
           if (resumeBucket) {
             await saveResume(resumeBucket, storedName, file.buffer, DOODLE_TYPES[ext]);
+            cloudNames.push(storedName);
           }
           return {
             filename: path.basename(file.originalname).replace(/[\r\n"]/g, ""),
             storedName,
           };
         };
-        const artworkFile = await saveImage(artwork);
-        const progressFile = progress ? await saveImage(progress) : null;
-        const updated = await query(
-          pool,
-          `UPDATE doodle_registrations
-           SET artwork_title = ?, paper_size = ?, inspiration = ?, story = ?, completed_on = ?,
-               materials = ?, artwork_filename = ?, artwork_stored_name = ?,
-               progress_filename = ?, progress_stored_name = ?, submitted_at = CURRENT_TIMESTAMP(3)
-           WHERE id = ? AND submitted_at IS NULL`,
-          [
-            entry.artworkTitle, entry.paperSize, entry.inspiration, entry.story, entry.completedOn,
-            entry.materials, artworkFile.filename, artworkFile.storedName,
-            progressFile?.filename || null, progressFile?.storedName || null, rows[0].id,
-          ],
-        );
-        if (!updated.affectedRows) {
-          await removeUploads();
-          if (resumeBucket) {
-            await deleteResume(resumeBucket, artworkFile.storedName);
-            if (progressFile) await deleteResume(resumeBucket, progressFile.storedName);
+        const removeCloud = async () => {
+          if (!resumeBucket) return;
+          await Promise.all(cloudNames.map((name) => deleteResume(resumeBucket, name)));
+        };
+        try {
+          const artworkFile = await saveImage(artwork);
+          const progressFile = progress ? await saveImage(progress) : null;
+          const updated = await query(
+            pool,
+            `UPDATE doodle_registrations
+             SET artwork_title = ?, paper_size = ?, inspiration = ?, story = ?, completed_on = ?,
+                 materials = ?, artwork_filename = ?, artwork_stored_name = ?,
+                 progress_filename = ?, progress_stored_name = ?, submitted_at = CURRENT_TIMESTAMP(3)
+             WHERE id = ? AND submitted_at IS NULL`,
+            [
+              entry.artworkTitle, entry.paperSize, entry.inspiration, entry.story, entry.completedOn,
+              entry.materials, artworkFile.filename, artworkFile.storedName,
+              progressFile?.filename || null, progressFile?.storedName || null, rows[0].id,
+            ],
+          );
+          if (!updated.affectedRows) {
+            await removeUploads();
+            await removeCloud();
+            return res.status(409).json({ error: "Artwork for this registration has already been submitted." });
           }
-          return res.status(409).json({ error: "Artwork for this registration has already been submitted." });
+          return res.status(201).json({ ok: true, id: rows[0].id });
+        } catch (error) {
+          await removeCloud();
+          throw error;
         }
-        return res.status(201).json({ ok: true, id: rows[0].id });
       } catch (error) {
         await removeUploads();
         return next(error);

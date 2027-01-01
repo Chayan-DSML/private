@@ -114,7 +114,20 @@ function payFee(order: { keyId: string; amountMinor: number; currency: string; o
   })
 }
 
-export function DoodleRegistration() {
+const pendingKey = 'doodle-pending-registration'
+
+type PendingRegistration = { fee: PaidFee; payload: Record<string, unknown> }
+
+function readPending(): PendingRegistration | null {
+  try {
+    const raw = sessionStorage.getItem(pendingKey)
+    return raw ? JSON.parse(raw) as PendingRegistration : null
+  } catch {
+    return null
+  }
+}
+
+export function DoodleRegistration({ onCheckout }: { onCheckout?: (active: boolean) => void }) {
   const [dob, setDob] = useState('')
   const [nationality, setNationality] = useState('')
   const [feeClass, setFeeClass] = useState('')
@@ -131,9 +144,31 @@ export function DoodleRegistration() {
   const [paidFee, setPaidFee] = useState<PaidFee | null>(null)
   const confirmation = useRef<HTMLParagraphElement>(null)
   const emailInput = useRef<HTMLInputElement>(null)
+  const pendingPayload = useRef<Record<string, unknown> | null>(readPending()?.payload ?? null)
   useEffect(() => {
     if (saved) confirmation.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [saved])
+  useEffect(() => {
+    const pending = readPending()
+    if (!pending) return
+    setPaidFee(pending.fee)
+    setFeedback('The fee is paid. Finishing the registration.')
+    postJson('/api/doodle-registrations', {
+      ...pending.payload,
+      feeId: pending.fee.feeId,
+      razorpayOrderId: pending.fee.orderId,
+      razorpayPaymentId: pending.fee.paymentId,
+      razorpaySignature: pending.fee.signature,
+    }).then(() => {
+      sessionStorage.removeItem(pendingKey)
+      pendingPayload.current = null
+      setPaidFee(null)
+      setSaved(true)
+      setFeedback('Registration received. The fee is paid. Submit the artwork from the submission portal between the 1st and the 20th.')
+    }).catch(error => {
+      setFeedback(error instanceof Error ? error.message : 'Could not finish the registration')
+    })
+  }, [])
   useEffect(() => {
     fetch('/api/doodle-window').then(response => response.json()).then(body => {
       if (typeof body?.registrationOpen === 'boolean') setOpen(body.registrationOpen)
@@ -164,6 +199,7 @@ export function DoodleRegistration() {
     event.preventDefault()
     const form = event.currentTarget
     setFeedback('')
+    if (submitting || saved) return
     if (!form.reportValidity()) return
     const data = new FormData(form)
     const participantName = String(data.get('participantName') || '')
@@ -173,38 +209,7 @@ export function DoodleRegistration() {
     setSubmitting(true)
     try {
       const place = await deviceLocation()
-      let feePaid = paidFee
-      if (!feePaid) {
-        const order = await postJson('/api/doodle-orders', {
-          email: address,
-          emailCode,
-          participantName,
-          dateOfBirth: dob,
-          nationality,
-          feeCategory: feeClass,
-          latitude: place.latitude,
-          longitude: place.longitude,
-        })
-        const ready = await loadRazorpay()
-        if (!ready) throw new Error('Could not open the payment window')
-        setSubmitting(false)
-        const captured = { current: null as PaidFee | null }
-        let checkoutClosed = false
-        feePaid = await payFee(order, guardianName, address, (paid) => {
-          captured.current = paid
-          setPaidFee(paid)
-          if (checkoutClosed) setFeedback('The fee is paid. Submit the registration to finish.')
-        })
-        checkoutClosed = true
-        feePaid = feePaid || captured.current
-        if (!feePaid) {
-          setFeedback('The registration fee is required.')
-          return
-        }
-        setPaidFee(feePaid)
-        setSubmitting(true)
-      }
-      await postJson('/api/doodle-registrations', {
+      const payload = pendingPayload.current ?? {
         participantName,
         dateOfBirth: dob,
         nationality,
@@ -231,16 +236,63 @@ export function DoodleRegistration() {
         guardianConfirm: data.get('guardianConfirm') ? 'yes' : '',
         latitude: place.latitude,
         longitude: place.longitude,
+      }
+      let feePaid = paidFee ?? readPending()?.fee ?? null
+      if (!feePaid) {
+        const order = await postJson('/api/doodle-orders', {
+          email: address,
+          emailCode,
+          participantName,
+          dateOfBirth: dob,
+          nationality,
+          feeCategory: feeClass,
+          latitude: place.latitude,
+          longitude: place.longitude,
+        })
+        const ready = await loadRazorpay()
+        if (!ready) throw new Error('Could not open the payment window')
+        const captured = { current: null as PaidFee | null }
+        let checkoutClosed = false
+        onCheckout?.(true)
+        try {
+          feePaid = await payFee(order, guardianName, address, (paid) => {
+            captured.current = paid
+            setPaidFee(paid)
+            if (checkoutClosed) setFeedback('The fee is paid. Submit the registration to finish.')
+          })
+        } finally {
+          onCheckout?.(false)
+        }
+        checkoutClosed = true
+        feePaid = feePaid || captured.current
+        if (!feePaid) {
+          setFeedback('The registration fee is required.')
+          return
+        }
+        pendingPayload.current = payload
+        sessionStorage.setItem(pendingKey, JSON.stringify({ fee: feePaid, payload }))
+        setPaidFee(feePaid)
+      }
+      await postJson('/api/doodle-registrations', {
+        ...payload,
         feeId: feePaid.feeId,
         razorpayOrderId: feePaid.orderId,
         razorpayPaymentId: feePaid.paymentId,
         razorpaySignature: feePaid.signature,
       })
+      sessionStorage.removeItem(pendingKey)
+      pendingPayload.current = null
       setPaidFee(null)
       setSaved(true)
       setFeedback('Registration received. The fee is paid. Submit the artwork from the submission portal between the 1st and the 20th.')
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : 'Could not send the registration')
+      const message = error instanceof Error ? error.message : 'Could not send the registration'
+      if (message.includes('refunded')) {
+        sessionStorage.removeItem(pendingKey)
+        pendingPayload.current = null
+        setPaidFee(null)
+      }
+      setFeedback(message)
     } finally {
       setSubmitting(false)
     }
