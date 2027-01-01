@@ -154,6 +154,7 @@ export function DoodleBhook() {
   const [submitOpen, setSubmitOpen] = useState(false)
   const submitDialog = useRef<HTMLDialogElement>(null)
   const [portalOpen, setPortalOpen] = useState(() => doodleWindow().open)
+  const [portalMonth, setPortalMonth] = useState(() => doodleWindow().month - 1)
   const checkoutOpen = useRef(false)
   const [month, setMonth] = useState(current)
   const [modal, setModal] = useState<number | null>(null)
@@ -193,6 +194,8 @@ export function DoodleBhook() {
   useEffect(() => {
     fetch("/api/doodle-window").then(response => response.json()).then(body => {
       if (typeof body?.open === "boolean") setPortalOpen(body.open)
+      const monthIndex = months.findIndex(name => body?.competitionMonth === `${name} 2027`)
+      if (monthIndex >= 0) setPortalMonth(monthIndex)
     }).catch(() => {})
   }, [])
 
@@ -268,8 +271,9 @@ export function DoodleBhook() {
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="button" className={primary} onClick={openRegister}>Register now <Icon name="arrow" size={18} /></button>
-            <button type="button" className={secondary} disabled={!portalOpen} onClick={openSubmit}>{portalOpen ? "Submission portal" : "Submission portal closed"} <Icon name="arrow" size={18} /></button>
+            <button type="button" className={secondary} disabled={!portalOpen || month !== portalMonth} onClick={openSubmit}>{month !== portalMonth || !portalOpen ? "Submission portal closed" : "Submission portal"} <Icon name="arrow" size={18} /></button>
           </div>
+          {month !== portalMonth && <p className="basis-full text-sm font-bold text-copy">{months[month]} submissions open in {months[month]}, from the 1st to the 20th.</p>}
         </article>
       </section>
 
@@ -345,7 +349,7 @@ export function DoodleBhook() {
         <div className="sticky top-0 z-10 flex justify-end bg-brand-wash/95 px-4 pt-4 sm:px-6">
           <button type="button" aria-label="Close submission portal" autoFocus onClick={() => submitDialog.current?.close()} className="grid size-11 place-items-center rounded-lg border border-ink bg-paper hover:bg-brand-wash"><Icon name="close" /></button>
         </div>
-        <DoodleSubmission open={portalOpen} competitionMonth={`${months[current]} 2027`} theme={themes[current]} />
+        <DoodleSubmission open={portalOpen} competitionMonth={`${months[portalMonth]} 2027`} theme={themes[portalMonth] ?? ""} />
       </> : null}
     </dialog>
 

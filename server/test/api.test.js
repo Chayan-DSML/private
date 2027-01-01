@@ -872,10 +872,67 @@ test("doodle registration and the submission portal share the 1st to 20th window
   const { doodleWindow } = await import("../../shared/doodleCompetition.js");
   const openDay = doodleWindow(new Date("2027-01-20T12:00:00+05:30"));
   const closedDay = doodleWindow(new Date("2027-01-21T12:00:00+05:30"));
+  const february = doodleWindow(new Date("2027-02-01T12:00:00+05:30"));
   assert.equal(openDay.open, true);
   assert.equal(openDay.registrationOpen, true);
+  assert.equal(openDay.monthKey, "2027-01");
+  assert.equal(openDay.competitionMonth, "January 2027");
   assert.equal(closedDay.open, false);
   assert.equal(closedDay.registrationOpen, false);
+  assert.equal(february.open, true);
+  assert.equal(february.monthKey, "2027-02");
+  assert.equal(february.competitionMonth, "February 2027");
+  assert.equal(february.theme, "For the Love of Travel");
+});
+
+test("a later month's doodle registration cannot be submitted in the current month", async () => {
+  const { doodleWindow } = await import("../../shared/doodleCompetition.js");
+  const window = doodleWindow();
+  if (!window.open || window.monthKey !== "2027-01") return;
+  const email = `doodle-feb-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  const participant = `Feb ${crypto.randomUUID().slice(0, 6)}`;
+  await started.pool.query(
+    `INSERT INTO doodle_registrations (
+       id, participant_name, date_of_birth, age, age_category, residence_country, residence_region, city,
+       participation, guardian_name, relationship, email, mobile, competition_month, theme,
+       fee_class, currency, amount_minor, razorpay_order_id, razorpay_payment_id, status, participant_key,
+       latitude, longitude
+     ) VALUES (?, ?, '2018-06-01', 8, 'Junior Artists (5–8)', 'IN', 'Karnataka', 'Bengaluru',
+       'Independent', 'Parent', 'Parent', ?, '+91 9876543210', '2027-02', 'For the Love of Travel',
+       'indian', 'INR', 500, ?, ?, 'paid', ?, 12.97, 77.59)`,
+    [crypto.randomUUID(), participant, email, `order_${email.slice(11, 19)}`, `pay_${email.slice(11, 19)}`, `${participant.toLowerCase()}|2018-06-01`],
+  );
+  await withSmtp(async (sent) => {
+    assert.equal((await postSubscription("/api/doodle-email-code", { email }, "10.6.0.1")).status, 200);
+    const code = mailedCode(sent[0]);
+    const lookup = await postSubscription("/api/doodle-submission-lookup", {
+      participantName: participant, email, emailCode: code,
+    }, "10.6.0.2");
+    assert.equal(lookup.status, 404);
+    assert.match(lookup.body.error, /January 2027/);
+    assert.match(lookup.body.error, /only during that month/);
+    const artwork = new FormData();
+    artwork.set("participantName", participant);
+    artwork.set("email", email);
+    artwork.set("emailCode", code);
+    artwork.set("artworkTitle", "River");
+    artwork.set("paperSize", "A4");
+    artwork.set("materials", "Crayons");
+    artwork.set("artwork", new Blob([doodlePng()], { type: "image/png" }), "river.png");
+    const submitted = await fetch(`${base}/api/doodle-submissions`, {
+      method: "POST",
+      headers: { "X-Forwarded-For": "10.6.0.3" },
+      body: artwork,
+    });
+    assert.equal(submitted.status, 404);
+    const [rows] = await started.pool.query(
+      "SELECT submitted_at FROM doodle_registrations WHERE email = ?",
+      [email],
+    );
+    assert.equal(rows[0].submitted_at, null);
+  });
+  await started.pool.query("DELETE FROM doodle_registrations WHERE email = ?", [email]);
+  await started.pool.query("DELETE FROM doodle_email_codes WHERE email = ?", [email]);
 });
 
 test("doodle registration needs the emailed code and a paid fee", async () => {

@@ -28,6 +28,8 @@ function ImageInput({ label, name, required }: { label: string; name: string; re
 }
 
 export function DoodleSubmission({ open, competitionMonth, theme }: { open: boolean; competitionMonth: string; theme: string }) {
+  const [assignedMonth, setAssignedMonth] = useState(competitionMonth)
+  const [assignedTheme, setAssignedTheme] = useState(theme)
   const [participantName, setParticipantName] = useState('')
   const [email, setEmail] = useState('')
   const [dateOfBirth, setDateOfBirth] = useState('')
@@ -69,6 +71,8 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
       const result = await postJson('/api/doodle-submission-lookup', { participantName, email, emailCode, dateOfBirth })
       setMatched(true)
       setNeedBirth(false)
+      if (result.competitionMonth) setAssignedMonth(result.competitionMonth)
+      if (result.theme) setAssignedTheme(result.theme)
       setFeedback(`Registration found for ${result.participantName}.`)
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Could not find that registration'
@@ -111,8 +115,8 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
   return <div className="bg-brand-wash px-5 pt-2 pb-8 sm:px-9">
     <p className="text-sm font-bold tracking-[.12em] text-brand uppercase">Submission portal</p>
     <h2 id="submission-title" className="mt-3 font-display text-[clamp(1.7rem,2.4vw,2.35rem)] leading-tight font-extrabold tracking-[-.04em]">Submit artwork</h2>
-    <p className="mt-4 max-w-2xl text-base leading-relaxed text-copy">Enter the participant name as registered and the registered email, then the code sent to that email. A code from registration still works if it has not expired. Artwork information and files are accepted from the 1st to the 20th of each month.</p>
-    {!open && <p role="status" className="mt-4 text-sm font-bold">The submission portal is closed. It opens again on the 1st.</p>}
+    <p className="mt-4 max-w-2xl text-base leading-relaxed text-copy">This portal accepts {competitionMonth} artwork only, from the 1st to the 20th. Artwork for another month is submitted during that month. Enter the participant name as registered and the registered email, then the code sent to that email. A code from registration still works if it has not expired.</p>
+    {!open && <p role="status" className="mt-4 text-sm font-bold">The submission portal is closed. It opens again on the 1st of the next month.</p>}
 
     <form className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2" onSubmit={lookup}>
       <Field label="Participant name (as registered) *" required><input className={inputStyle} required disabled={!open || matched} value={participantName} onChange={event => setParticipantName(event.currentTarget.value)} /></Field>
@@ -133,8 +137,8 @@ export function DoodleSubmission({ open, competitionMonth, theme }: { open: bool
         <legend className="px-2 text-lg font-bold">Artwork information</legend>
         <p className="mb-4 text-sm leading-relaxed text-copy">Parents may help with the written fields. The child must create the artwork independently.</p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Competition month (assigned)" required><input className={inputStyle} readOnly value={competitionMonth} /></Field>
-          <Field label="Competition theme (assigned)" required><textarea className={`${inputStyle} resize-none`} rows={2} readOnly value={theme} /></Field>
+          <Field label="Competition month (assigned)" required><input className={inputStyle} readOnly value={assignedMonth} /></Field>
+          <Field label="Competition theme (assigned)" required><textarea className={`${inputStyle} resize-none`} rows={2} readOnly value={assignedTheme} /></Field>
           <Field label="Artwork title *" required><input className={inputStyle} name="artworkTitle" required /></Field>
           <Field label="Paper size *" required><select name="paperSize" className={inputStyle} defaultValue="" required><option value="">Select an option</option><option>A4</option><option>A3</option><option>Other</option></select></Field>
           <div className="sm:col-span-2">

@@ -1191,7 +1191,7 @@ export function createApp(pool, uploadDir) {
       return "More than one registration matches that name and email. Enter the participant date of birth.";
     }
     if (rows.length > 1) return "More than one registration matches that name, email, and date of birth.";
-    return "No paid registration matches that participant name and email for this month.";
+    return `No paid registration matches that participant name and email for ${doodleWindow().competitionMonth}. Artwork for each month is submitted only during that month.`;
   }
 
   app.post("/api/doodle-submission-lookup", publicWrite, async (req, res, next) => {
@@ -1199,7 +1199,7 @@ export function createApp(pool, uploadDir) {
       const lookup = readDoodleLookup(req.body);
       if (lookup.error) return res.status(400).json({ error: lookup.error });
       if (!lookup.window.open) {
-        return res.status(403).json({ error: "The submission portal is open from the 1st to the 20th of each month." });
+        return res.status(403).json({ error: `${lookup.window.competitionMonth} artwork can be submitted only from the 1st to the 20th of that month.` });
       }
       if (!(await requireDoodleEmailCode(lookup.email, String(req.body?.emailCode ?? "").trim(), res))) return;
       const rows = await findPaidRegistration(lookup.participantName, lookup.email, lookup.window.monthKey, lookup.dateOfBirth);

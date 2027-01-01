@@ -128,7 +128,7 @@ export function readDoodleSubmission(body) {
   const lookup = readDoodleLookup(body);
   if (lookup.error) return lookup;
   const window = lookup.window;
-  if (!window.open) return { error: "The submission portal is open from the 1st to the 20th of each month." };
+  if (!window.open) return { error: `${window.competitionMonth} artwork can be submitted only from the 1st to the 20th of that month.` };
   const artworkTitle = text(body?.artworkTitle, 200);
   const paperSize = text(body?.paperSize, 20);
   const materials = String(body?.materials ?? "")
