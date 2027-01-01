@@ -69,7 +69,7 @@ function followAnchor(event: MouseEvent<HTMLAnchorElement>) {
 function Brand() {
   return <a href="#top" onClick={followAnchor} aria-label="doodleBhook home" className="inline-flex min-h-11 items-center gap-2.5">
     <span className="grid size-9 rotate-[-8deg] place-items-center rounded-[10px] border border-ink bg-brand-bright"><Icon name="star" size={24} /></span>
-    <span className="font-display text-[25px] leading-none font-bold tracking-[-.075em]">Doodle<span className="text-brand">Bhook</span></span>
+    <span className="font-display text-[25px] leading-none font-bold tracking-[-.075em]">doodle<span className="text-brand">Bhook</span></span>
   </a>
 }
 
@@ -214,7 +214,7 @@ export function DoodleBhook({ onHome }: { onHome: () => void }) {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-brand-bright/40 bg-brand-bright/10 px-3 py-1.5 text-sm font-bold tracking-[.075em] text-brand-soft uppercase"><Icon name="star" size={15} /> Monthly art competition</p>
           <h1 className="mt-6 font-display text-[clamp(2.5rem,5.55vw,5.4rem)] leading-[.96] font-extrabold tracking-[-.075em] text-white">Your Creativity.<br /><span className="relative inline-block text-brand-soft">Our Identity.<svg className="absolute -bottom-[9%] left-[2%] h-[14%] w-[96%]" viewBox="0 0 410 19" preserveAspectRatio="none" aria-hidden="true"><path d="M3 13C111 2 264-3 406 8M81 17c120-8 211-10 278-5" stroke="var(--color-brand-bright)" strokeWidth="3.5" strokeLinecap="round" fill="none" /></svg></span></h1>
-          <p className="mt-7 max-w-[490px] text-base leading-[1.65] text-slate-300 lg:text-lg">DoodleBhook invites artists ages 5–12 to reimagine the TourBhook logo by hand, using their imagination, travel experiences, and what they’ve learned about different cultures.</p>
+          <p className="mt-7 max-w-[490px] text-base leading-[1.65] text-slate-300 lg:text-lg">doodleBhook invites artists ages 5–12 to reimagine the TourBhook logo by hand, using their imagination, travel experiences, and what they’ve learned about different cultures.</p>
           <div className="mt-7 flex flex-wrap gap-3.5">
             <button type="button" className={`${primary} focus-visible:outline-white`} onClick={openRegister}>Register now <Icon name="diagonal" size={18} /></button>
             <a className={`${secondary} focus-visible:outline-white`} href="#how-it-works" onClick={followAnchor}>How it works <Icon name="arrow" size={18} /></a>
