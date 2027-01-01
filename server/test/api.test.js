@@ -505,6 +505,13 @@ test("overlapping confirmations return the stored temporary password", async () 
     assert.equal(first.body.temporaryPassword, second.body.temporaryPassword);
     const again = await verifySubscription(id, orderId, paymentId);
     assert.equal(again.body.temporaryPassword, first.body.temporaryPassword);
+    await started.pool.query(
+      "UPDATE website_subscriptions SET paid_at = paid_at - INTERVAL 11 MINUTE WHERE id = ?",
+      [id],
+    );
+    const late = await verifySubscription(id, orderId, paymentId);
+    assert.equal(late.status, 200);
+    assert.equal(late.body.temporaryPassword, undefined);
     await started.pool.query("DELETE FROM website_subscriptions WHERE id = ?", [id]);
   });
 });

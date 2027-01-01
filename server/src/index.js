@@ -54,8 +54,11 @@ function duplicatePaymentMessage(refunded) {
     : "This email already has a subscription. The extra payment was recorded and will be refunded.";
 }
 
+// The confirmation request can be replayed, so it repeats the password only briefly.
+const PASSWORD_REPLAY_COLUMN = "paid_at >= CURRENT_TIMESTAMP(3) - INTERVAL 10 MINUTE AS password_replayable";
+
 function paidSubscriptionResponse(row, paymentId) {
-  const password = row.razorpay_payment_id === paymentId
+  const password = row.razorpay_payment_id === paymentId && row.password_replayable
     ? openPassword(row.temporary_password_seal)
     : null;
   return {
@@ -921,7 +924,8 @@ export function createApp(pool, uploadDir) {
       }
       const rows = await query(
         pool,
-        `SELECT id, name, email, plan, razorpay_order_id, razorpay_payment_id, status, temporary_password_seal
+        `SELECT id, name, email, plan, razorpay_order_id, razorpay_payment_id, status, temporary_password_seal,
+           ${PASSWORD_REPLAY_COLUMN}
          FROM website_subscriptions WHERE id = ?`,
         [subscriptionId],
       );
@@ -963,7 +967,8 @@ export function createApp(pool, uploadDir) {
       if (!updated.affectedRows) {
         const again = await query(
           pool,
-          `SELECT email, razorpay_payment_id, status, temporary_password_seal
+          `SELECT email, razorpay_payment_id, status, temporary_password_seal,
+             ${PASSWORD_REPLAY_COLUMN}
            FROM website_subscriptions WHERE id = ?`,
           [subscriptionId],
         );
